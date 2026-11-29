@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-11-29
+
+### Changed
+
+- Refreshed the vendored pins to their upstream HEADs: `diagnosing-bugs`,
+  `improve-codebase-architecture`, and `codebase-design` from
+  `mattpocock/skills`, plus `shadcn` and `frontend-design`. Only shadcn's
+  screenshot assets changed; the new `domain-modeling` cross-reference stays
+  prose because the kit does not ship that skill.
+
 ## [0.3.0] - 2026-11-29
 
 ### Added
@@ -113,6 +123,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README quick start installs the contract the skills reference, and the
   commit caveat for tarball installs is documented.
 
+[0.3.1]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.3.1
 [0.3.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.1.1
