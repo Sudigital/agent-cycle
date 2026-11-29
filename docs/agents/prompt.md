@@ -54,7 +54,9 @@ ticket, set it to the adapter's planned state, write the ticket body
 Use skill://tdd. Read the handoff first. Write the failing test first, one
 acceptance criterion per slice, then the smallest change that passes it. Tick a
 plan step only where its proof exists. Run the narrowest test, typecheck, lint,
-and format; do not run the full suite unless I ask.
+and format; do not run the full suite unless I ask. Rename any generated Drizzle
+migration to a deterministic `<sequence>_<snake_case>.sql` name and update its
+journal tag; never keep the random suffix.
 
 ## Verify
 Use skill://code-review-and-quality in a fresh context. Review `git diff` only:

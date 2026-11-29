@@ -250,6 +250,14 @@ not part of that chain: the adapter skill is the only transport, and
 - A change that touches only docs or config skips red/green:
   `<FORMAT_CHECK_COMMAND>` and scoped lint on the touched paths are its test.
 
+## Migrations
+
+- **Drizzle migrations are never randomly named.** `drizzle-kit generate`
+  writes a random suffix; rename the SQL file to the next zero-padded sequence
+  plus a snake_case description of the change (`0042_add_notes_field.sql`) and
+  update that file's `tag` in `meta/_journal.json` to match. Never leave the
+  generated random name and never invent one for a hand-written migration.
+
 ## Decisions and ADRs
 
 A decision becomes an ADR only when all three hold: hard to reverse, surprising
