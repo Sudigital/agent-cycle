@@ -86,7 +86,8 @@ between sessions. The todo list is the shared cursor: print it at session start
 and after every status change, and keep the active stage visible in each reply.
 
 A merge needs the approving verdict, green checks, and the user's explicit
-approval; the agent never self-merges.
+approval; the agent never self-merges. Opening the pull request is a gate too:
+the agent asks first, then pushes and opens it only after the answer.
 
 ## Run it from one prompt
 

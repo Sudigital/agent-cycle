@@ -7,7 +7,7 @@ description: Conducts multi-axis code review. Use before merging any change. Use
 
 ## Start and finish
 
-Start: read the handoff per `skill://handoff`, compare its `HEAD` with `git rev-parse HEAD`; a mismatch means read `git diff --stat` and only the hunks that change the review. Do not read the previous transcript, the whole repository, or the ticket's whole history. Finish: overwrite the handoff with findings by severity, open risks, the verdict (**Approve** or **Request changes**), and the `gh pr checks` command. Do not merge; the merge gate needs the user's explicit approval (`CLAUDE.md` → **Pull requests**).
+Start: read the handoff per `skill://handoff`, compare its `HEAD` with `git rev-parse HEAD`; a mismatch means read `git diff --stat` and only the hunks that change the review. Do not read the previous transcript, the whole repository, or the ticket's whole history. Finish: overwrite the handoff with findings by severity, open risks, the verdict (**Approve** or **Request changes**), and the `gh pr checks` command. Do not merge; the merge gate needs the user's explicit approval (`CLAUDE.md` → **Pull requests**). If no pull request exists, do not push or open one either: ask first.
 
 ## Overview
 

@@ -67,7 +67,8 @@ the task changes a frontend workspace, never for backend-only or docs work.
 - `pentest` runs the Strix CLI headless against an authorized local or staging
   target only; it never replaces `security-audit`'s source-first review.
 - Interviews are always interactive: one form per round, one field per
-  question, recommendation pre-selected.
+  question, recommendation pre-selected, plus one optional `notes` field so the
+  user can ask before submitting.
 
 ## Review policy
 

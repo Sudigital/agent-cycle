@@ -28,6 +28,13 @@ gates stay on the five-stage path. On GitHub the base branch is protected:
 pull requests require the CI checks, and repository admins may bypass the
 ruleset for this lane.
 
+## Pull request gate
+
+The agent never pushes the task branch or opens a pull request on its own. It
+asks in one form — open it now or hold, plus the optional `notes` field — and
+runs `git push` and `gh pr create` only after an explicit yes. One pull request
+per ticket.
+
 ## Merge gate
 
 A green suite and an approving review are necessary, not sufficient. Merge only
