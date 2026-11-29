@@ -74,6 +74,11 @@ falls back to numbered questions with a recommendation. Prose-only questions
 are a bug. Ask the whole frontier of settled-prerequisite questions per round,
 then wait.
 
+Every form in the cycle — interview round, plan approval, ticket
+create-vs-reuse, pull-request confirmation — ends with one optional `notes`
+field: free text, never required. A note is a question, not an answer. Answer
+it and re-ask the round its answer changes before acting on the submission.
+
 No code before the plan is agreed. If the request already carries all five,
 say so in one line and move on.
 
@@ -213,6 +218,10 @@ not part of that chain: the adapter skill is the only transport, and
 
 - Base `<BASE_BRANCH>`; title `type(<TICKET_PREFIX>-<n>): description`.
 - The body carries `## Risk`, `## Standards`, and `## Spec`.
+- **Create gate.** Never push the task branch or open a pull request on your
+  own. Ask in one form — open it now or hold, recommendation open — plus the
+  optional `notes` field, and push and run `gh pr create` only after an
+  explicit yes. One pull request per ticket.
 - The CI gate and the human risk lane are in `docs/agents/review.md`; a
   risk-lane change needs the review it names, not just green checks.
 - **Merge gate.** Merge only when all three hold: `code-review-and-quality`
@@ -240,6 +249,14 @@ not part of that chain: the adapter skill is the only transport, and
   format. A root-wide check dumps context you then pay for on every turn.
 - A change that touches only docs or config skips red/green:
   `<FORMAT_CHECK_COMMAND>` and scoped lint on the touched paths are its test.
+
+## Migrations
+
+- **Drizzle migrations are never randomly named.** `drizzle-kit generate`
+  writes a random suffix; rename the SQL file to the next zero-padded sequence
+  plus a snake_case description of the change (`0042_add_notes_field.sql`) and
+  update that file's `tag` in `meta/_journal.json` to match. Never leave the
+  generated random name and never invent one for a hand-written migration.
 
 ## Decisions and ADRs
 

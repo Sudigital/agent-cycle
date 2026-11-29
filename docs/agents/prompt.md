@@ -37,22 +37,26 @@ write the handoff and continue in a fresh session.
 
 ## Plan
 Use skill://grill-with-docs. Ask one form per round, one field per question, with
-the recommendation pre-selected. Do not write code, a ticket, or a branch until I
-approve the plan. The plan must name the goal, non-goals, files and workspaces,
-the contracts that move, the test that proves it, and the rollback. Settle the
-seams now; do not re-negotiate them during Build.
+the recommendation pre-selected and one optional `notes` field last so I can ask
+before submitting. Do not write code, a ticket, or a branch until I approve the
+plan. The plan must name the goal, non-goals, files and workspaces, the contracts
+that move, the test that proves it, and the rollback. Settle the seams now; do not
+re-negotiate them during Build.
 
 ## Task
 After I approve the plan: search the tracker, show the candidates, ask one
-create-vs-reuse form, then create exactly one ticket, set it to the adapter's
-planned state, write the ticket body (Description, acceptance criteria, Plan,
-Verify), and cut `<type>/<PREFIX>-<n>` from `origin/<BASE>` on a clean tree.
+create-vs-reuse form (optional `notes` field last), then create exactly one
+ticket, set it to the adapter's planned state, write the ticket body
+(Description, acceptance criteria, Plan, Verify), and cut
+`<type>/<PREFIX>-<n>` from `origin/<BASE>` on a clean tree.
 
 ## Build
 Use skill://tdd. Read the handoff first. Write the failing test first, one
 acceptance criterion per slice, then the smallest change that passes it. Tick a
 plan step only where its proof exists. Run the narrowest test, typecheck, lint,
-and format; do not run the full suite unless I ask.
+and format; do not run the full suite unless I ask. Rename any generated Drizzle
+migration to a deterministic `<sequence>_<snake_case>.sql` name and update its
+journal tag; never keep the random suffix.
 
 ## Verify
 Use skill://code-review-and-quality in a fresh context. Review `git diff` only:
@@ -70,14 +74,17 @@ context, continue here and skip the mid-phase write.
 
 ## Completion
 Continue automatically from each stage to the next. Do not stop at the plan, the
-ticket, the branch, or green tests. Stop only when the change is merged, or when
-you are blocked and have reported the exact missing input.
+ticket, the branch, or green tests. Stop only at the plan approval, the
+pull-request approval, the merge approval, or a real blocker whose missing input
+you have reported.
 
 Merge only when all three hold: the review says Approve with no Required
 findings, every check is green, and I explicitly say "merge". Use
 `gh pr merge <n> --squash --delete-branch`. Never self-merge.
 
-One ticket, one commit, one PR. Commit `type(<PREFIX>-<n>): description`. The PR
-body carries `## Risk`, `## Standards`, and `## Spec`. Begin with the Plan
-interview now.
+Ask me before you push the branch or open the pull request: one form, open it now
+or hold, optional `notes` field last. Never push or run `gh pr create` without an
+explicit yes. One ticket, one commit, one PR. Commit
+`type(<PREFIX>-<n>): description`. The PR body carries `## Risk`, `## Standards`,
+and `## Spec`. Begin with the Plan interview now.
 ```
