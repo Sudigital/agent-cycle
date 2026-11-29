@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Handoff
 
-The canonical writer of the boundary file. `CLAUDE.md` sets the contract; this skill is the exact procedure. Build, Verify, and Reset each read or write it once per boundary. If the next phase continues in the same context, write nothing — the transcript already carries the state.
+The canonical writer of the boundary file. `CLAUDE.md` sets the contract; this skill is the exact procedure. Build, Verify, and Reset each read or write it once per boundary. Write it at every boundary, even when the next phase continues in the same context: the file is what a fresh session reads.
 
 The file is `$TMPDIR/<ticket>-handoff.md` (`/tmp` when `TMPDIR` is unset), `<ticket>` the `<PREFIX>-<n>` in the branch name. One file per ticket, overwritten at every boundary.
 
@@ -40,4 +40,4 @@ The next phase does this before anything else:
 
 ## Finish
 
-Overwrite the same file for the next phase, after the phase's own checks pass. Never commit it: it lives in the temp directory, not the repo. When a PR is open and green, write **Next command** as `gh pr checks <n>`, record the review verdict, and stop for the user's explicit merge approval. Do not put `gh pr merge` in the handoff until the user approves; the merge gate is `CLAUDE.md` → **Pull requests**. Same for a push or `gh pr create`: write that command only after the user approves it, per the create gate.
+Overwrite the same file for the next phase, after the phase's own checks pass. Never commit it: it lives in the temp directory, not the repo. Say that the next phase starts in a fresh session from that file; when the host cannot start one, say so and continue here. When a PR is open and green, write **Next command** as `gh pr checks <n>`, record the review verdict, and stop for the user's explicit merge approval. Do not put `gh pr merge` in the handoff until the user approves; the merge gate is `CLAUDE.md` → **Pull requests**. Same for a push or `gh pr create`: write that command only after the user approves it, per the create gate.
