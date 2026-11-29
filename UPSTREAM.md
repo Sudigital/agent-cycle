@@ -1,9 +1,29 @@
 # Upstream lineage
 
-This file records where each adapted or vendored skill came from. It is
-lineage, not an update procedure: skills are edited in place, and the
-installer's lock detects drift in a consumer's copy. Repo-owned skills are
-authored here and have no upstream row.
+This file records where each adapted or vendored skill came from. The installer
+copies these files and its lock detects drift in a consumer's copy. Repo-owned
+skills are authored here and have no upstream row.
+
+## Refreshing
+
+Vendored skills are refreshed by script, never linked:
+
+```bash
+node scripts/sync-skills.mjs --check   # pins behind upstream HEAD; exit 1
+node scripts/sync-skills.mjs --write   # copy upstream HEAD, bump every pin
+```
+
+`--write` reads `source`, `commit`, and `upstreamPath` from `provenance.json`,
+rewrites `skills/<name>/` from the source's HEAD, keeps each skill's local
+`LICENSE.txt` and any local-only file, and updates the pin here, in
+`provenance.json`, and in `THIRD-PARTY-NOTICES.md`. Review the diff, re-apply the
+packaging adjustments the skill needs, and run the checks before opening a pull
+request. `--only <skill>` refreshes one skill. The scheduled `Upstream` workflow
+runs `--check` weekly; it needs a `GITHUB_TOKEN` for the API calls.
+
+Adapted skills are never refreshed automatically: their deltas are the
+harness-neutral contract, so an upstream change is ported by hand. The `commit`
+column stays the lineage pin.
 
 | Skill                           | Classification | Source                                                                                    | Commit                                     | Upstream path                                      |
 | ------------------------------- | -------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------- |
