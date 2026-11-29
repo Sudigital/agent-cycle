@@ -40,4 +40,4 @@ The next phase does this before anything else:
 
 ## Finish
 
-Overwrite the same file for the next phase, after the phase's own checks pass. Never commit it: it lives in the temp directory, not the repo. When a PR is open and green, write **Next command** as `gh pr checks <n>`, record the review verdict, and stop for the user's explicit merge approval. Do not put `gh pr merge` in the handoff until the user approves; the merge gate is `CLAUDE.md` → **Pull requests**.
+Overwrite the same file for the next phase, after the phase's own checks pass. Never commit it: it lives in the temp directory, not the repo. When a PR is open and green, write **Next command** as `gh pr checks <n>`, record the review verdict, and stop for the user's explicit merge approval. Do not put `gh pr merge` in the handoff until the user approves; the merge gate is `CLAUDE.md` → **Pull requests**. Same for a push or `gh pr create`: write that command only after the user approves it, per the create gate.
