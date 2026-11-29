@@ -49,6 +49,22 @@ before writing or pruning.
 The lock is a contract. Bump the package minor version if you change its shape,
 and update `--check`, the contract lock, and the CI fixtures in the same change.
 
+## Refreshing a vendored skill
+
+`provenance.json` carries the pin (`source`, `commit`) and the upstream
+directory (`upstreamPath`) for every vendored skill. Run
+`node scripts/sync-skills.mjs --write --only <skill>`, then review the diff: the
+script rewrites `skills/<skill>/` from the source's HEAD, keeps `LICENSE.txt`
+and local-only files, and bumps the pin in `provenance.json`, `UPSTREAM.md`, and
+`THIRD-PARTY-NOTICES.md`. Re-apply the packaging adjustments the skill needs
+(frontmatter, kit wording) and run the checks below. `--check` reports pins that
+are behind upstream; the scheduled `Upstream` workflow runs it weekly.
+
+Never replace a vendored skill with a link or a submodule: the installer copies
+files into the target, hashes them, and works offline, and consumers install a
+tag rather than a branch. Adapted skills are ported by hand, because their
+deltas are the contract.
+
 ## Upstreaming a consumer change
 
 A consumer copies the prose and may edit its copy in place; that copy is a fork,
