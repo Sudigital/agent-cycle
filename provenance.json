@@ -61,6 +61,7 @@
       "classification": "vendored",
       "source": "https://github.com/mattpocock/skills",
       "commit": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
+      "upstreamPath": "skills/engineering/diagnosing-bugs",
       "license": "MIT",
       "licenseFile": "LICENSE.txt"
     },
@@ -69,6 +70,7 @@
       "classification": "vendored",
       "source": "https://github.com/mattpocock/skills",
       "commit": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
+      "upstreamPath": "skills/engineering/improve-codebase-architecture",
       "license": "MIT",
       "licenseFile": "LICENSE.txt"
     },
@@ -77,6 +79,7 @@
       "classification": "vendored",
       "source": "https://github.com/mattpocock/skills",
       "commit": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
+      "upstreamPath": "skills/engineering/codebase-design",
       "license": "MIT",
       "licenseFile": "LICENSE.txt"
     },
@@ -85,6 +88,7 @@
       "classification": "vendored",
       "source": "https://github.com/shadcn-ui/ui",
       "commit": "dd41d19e2f80ff6891951f7ced74c2c9a650b065",
+      "upstreamPath": "skills/shadcn",
       "license": "MIT",
       "licenseFile": "LICENSE.txt"
     },
@@ -93,6 +97,7 @@
       "classification": "vendored",
       "source": "https://github.com/anthropics/skills",
       "commit": "2c5958ecac7cee2b583967a2c4981d0f4a75c579",
+      "upstreamPath": "skills/frontend-design",
       "license": "Apache-2.0",
       "licenseFile": "LICENSE.txt"
     },
@@ -101,6 +106,7 @@
       "classification": "vendored",
       "source": "https://github.com/cloudflare/security-audit-skill",
       "commit": "c1c8a8c1471069fb0e188eeaff69b8e8db6564a8",
+      "upstreamPath": "skills/security-audit",
       "license": "MIT",
       "licenseFile": "LICENSE.txt"
     },
@@ -109,6 +115,7 @@
       "classification": "vendored",
       "source": "https://github.com/anthropics/knowledge-work-plugins",
       "commit": "a518709449b0a32276af38c9b2a2f38c3219f5bc",
+      "upstreamPath": "product-management/skills/product-brainstorming",
       "license": "Apache-2.0",
       "licenseFile": "LICENSE.txt"
     },
