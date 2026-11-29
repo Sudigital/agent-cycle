@@ -60,7 +60,7 @@
       "path": "skills/diagnosing-bugs",
       "classification": "vendored",
       "source": "https://github.com/mattpocock/skills",
-      "commit": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
+      "commit": "f3fc5632f401156837ee3872f14fe33ccf1024ea",
       "upstreamPath": "skills/engineering/diagnosing-bugs",
       "license": "MIT",
       "licenseFile": "LICENSE.txt"
@@ -69,7 +69,7 @@
       "path": "skills/improve-codebase-architecture",
       "classification": "vendored",
       "source": "https://github.com/mattpocock/skills",
-      "commit": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
+      "commit": "7739eaed7f8f3915437a8def198a6d0d7206dbc7",
       "upstreamPath": "skills/engineering/improve-codebase-architecture",
       "license": "MIT",
       "licenseFile": "LICENSE.txt"
@@ -78,7 +78,7 @@
       "path": "skills/codebase-design",
       "classification": "vendored",
       "source": "https://github.com/mattpocock/skills",
-      "commit": "4ae2317ddb22b046e26455e4f9c9b3aaaf62212d",
+      "commit": "7739eaed7f8f3915437a8def198a6d0d7206dbc7",
       "upstreamPath": "skills/engineering/codebase-design",
       "license": "MIT",
       "licenseFile": "LICENSE.txt"
