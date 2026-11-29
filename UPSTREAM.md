@@ -38,7 +38,7 @@ column stays the lineage pin.
 | `improve-codebase-architecture` | vendored       | [mattpocock/skills](https://github.com/mattpocock/skills)                                 | `7739eaed7f8f3915437a8def198a6d0d7206dbc7` | `skills/engineering/improve-codebase-architecture` |
 | `codebase-design`               | vendored       | [mattpocock/skills](https://github.com/mattpocock/skills)                                 | `7739eaed7f8f3915437a8def198a6d0d7206dbc7` | `skills/engineering/codebase-design`               |
 | `shadcn`                        | vendored       | [shadcn-ui/ui](https://github.com/shadcn-ui/ui)                                           | `4233ed1caded8c38f4bc14b14afe1f93ebcaf966` | `skills/shadcn`                                    |
-| `frontend-design`               | vendored       | [anthropics/skills](https://github.com/anthropics/skills)                                 | `2c5958ecac7cee2b583967a2c4981d0f4a75c579` | `skills/frontend-design`                           |
+| `frontend-design`               | vendored       | [anthropics/skills](https://github.com/anthropics/skills)                                 | `41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f` | `skills/frontend-design`                           |
 | `security-audit`                | vendored       | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill)     | `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8` | `skills/security-audit`                            |
 | `product-brainstorming`         | vendored       | [anthropics/knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins) | `a518709449b0a32276af38c9b2a2f38c3219f5bc` | `product-management/skills/product-brainstorming`  |
 
