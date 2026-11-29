@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-11-29
+
 ### Added
 
 - `scripts/check-release.mjs` and the tag-triggered `Release` workflow: the
@@ -24,6 +26,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Node 20/22/24 CI matrix, `.nvmrc`, and README status badges.
 - Branch protection on `dev`: pull requests require CI, and force-pushes and
   deletion are blocked.
+- A pull-request creation gate: the agent asks before pushing a task branch or
+  opening a PR, with one pull request per ticket.
+- An optional `notes` field on every interactive form, so the user can ask a
+  question before submitting.
+- `scripts/sync-skills.mjs` with `--check` and `--write`, `upstreamPath` pins in
+  `provenance.json`, and the weekly `Upstream` workflow: report vendored skills
+  that fell behind their source and refresh them into a reviewable diff. Adapted
+  skills stay manual ports.
 
 ### Changed
 
@@ -32,8 +42,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `.omp/skills/` is gitignored as an install target, never a second skill tree.
 - `LICENSE` is the canonical MIT text, so GitHub detects it; third-party terms
   stay in `THIRD-PARTY-NOTICES.md`.
-- `SECURITY.md` tracks `0.2.x` and the `dev` integration branch.
+- `SECURITY.md` tracks the latest minor and the `dev` integration branch.
 - The `Release` workflow runs the test suite and formatting before it publishes.
+- Every stage boundary writes the handoff, even when the next phase continues in
+  the same context; a boundary that waits on the user proposes a fresh session
+  from it.
+- Drizzle migrations are renamed to a deterministic
+  `<sequence>_<snake_case>.sql` and never keep the generator's random suffix.
 
 ## [0.2.0] - 2026-11-19
 
@@ -98,6 +113,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README quick start installs the contract the skills reference, and the
   commit caveat for tarball installs is documented.
 
+[0.3.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.2.0
 [0.1.1]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.1.1
 
