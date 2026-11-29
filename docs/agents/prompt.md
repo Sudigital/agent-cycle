@@ -68,9 +68,10 @@ when one exists, otherwise to the handoff. Do not merge.
 ## Reset
 Use skill://handoff. Write the 40-line handoff with the active todo, HEAD, what
 landed, the next unticked step and its seam, one executable next command, files
-touched, open risks, and invariants. Never commit the handoff. At a fresh-context
-boundary, write it and start the next stage; if the host cannot start a fresh
-context, continue here and skip the mid-phase write.
+touched, open risks, and invariants. Never commit the handoff. Write it at every
+stage boundary, even when the next stage continues in this context, and say the
+next stage starts in a fresh session from the file; if the host cannot start one,
+say so and continue here.
 
 ## Completion
 Continue automatically from each stage to the next. Do not stop at the plan, the

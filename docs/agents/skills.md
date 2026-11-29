@@ -26,10 +26,12 @@ the adapted and vendored ones.
 | `llm-wiki`                      | Before Plan — optional   | current session | user (`/skill:llm-wiki ingest`, `query`, or `lint`)                          |
 
 **Context resets at phase boundaries.** Plan and Task run in one session;
-Build, Verify, and Reset each start fresh. A fresh phase reads
-`$TMPDIR/<ticket>-handoff.md`, compares its `HEAD` with `git rev-parse HEAD`,
-and overwrites the file when it ends; `skill://handoff` owns the format. A phase
-that continues the same context writes nothing.
+Build, Verify, and Reset each start fresh. Every boundary writes
+`$TMPDIR/<ticket>-handoff.md` — including a phase that continues in the same
+context — compares its `HEAD` with `git rev-parse HEAD`, and overwrites the file
+when it ends; `skill://handoff` owns the format. A boundary that waits on the
+user says the next phase starts in a fresh session from that file, or that the
+host cannot start one and the work continues here.
 
 **The tracker is a skill, not a script.** `docs/agents/tracker.md` is the
 interface; an adapter skill is the only transport. `grill-with-docs` loads the

@@ -156,8 +156,8 @@ not part of that chain: the adapter skill is the only transport, and
 `docs/agents/tracker.md` is the interface.
 
 1. **Boundaries.** [interview → approval → ticket/branch] is one session.
-   Build, Verify, and Reset each start fresh; only those three boundaries write
-   a handoff.
+   Build, Verify, and Reset each start fresh; every stage boundary writes a
+   handoff, including when the next phase continues in the same context.
 2. **File.** `$TMPDIR/<ticket>-handoff.md` (`/tmp` when `TMPDIR` is unset),
    `<ticket>` the `<TICKET_PREFIX>-<n>` in the branch name. One file per
    ticket, overwritten at every boundary — never one per step.
@@ -175,8 +175,9 @@ not part of that chain: the adapter skill is the only transport, and
    plan from the ticket, or re-run checks to reconstruct state.
 5. **Staleness.** A HEAD mismatch makes the handoff stale. Start from the stat
    diff; read a full diff only for the files it names.
-6. **No mid-phase write.** If the next phase continues in the same context, skip
-   the write; it duplicates context and costs tokens.
+6. **Always write it.** Every stage boundary overwrites the handoff, even when
+   the next phase continues in the same context: the file is what a fresh
+   session reads. Respect the 40-line cap instead of copying the plan.
 7. **Never commit the handoff.** Generated docs stay out of the repository.
 8. **Token discipline.** Read the handoff, then only what the next command
    names. Prefer `git diff --stat` before a full diff, one test file, scoped
@@ -191,6 +192,11 @@ not part of that chain: the adapter skill is the only transport, and
      one handoff, one final answer.
    - **Soft budget.** If a stage grows past roughly 200k input tokens, stop at
      the next safe point, write the handoff, and continue in a fresh session.
+9. **Fresh session.** When a boundary waits on the user — plan approval, ticket
+   choice, pull-request creation, merge — say in the same message that the next
+   phase starts in a fresh session from `$TMPDIR/<ticket>-handoff.md`. If the
+   host cannot start one, say so and continue here with the handoff already
+   written.
 
 ## Tracker
 
