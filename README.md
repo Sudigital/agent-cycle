@@ -77,13 +77,16 @@ Every adapted or vendored skill carries its upstream license text as
 4. **Verify** — one review pass over the diff, findings labeled; the verdict is
    Approve or Request changes, and the risk lane in `docs/agents/review.md`
    decides who must look.
-5. **Reset** — a 40-line handoff with the active todo and the exact next
-   command.
+5. **Reset** — a compact handoff kept current, full at stage boundaries: the
+   active todo and the exact next command.
 
 Build, Verify, and Reset each run in a fresh context. The only link between
 them is one handoff per ticket; the tracker is the record, not the transport
-between sessions. The todo list is the shared cursor: print it at session start
-and after every status change, and keep the active stage visible in each reply.
+between sessions. Every reply keeps that handoff current — a 12-line rewrite
+when state changed, the full format at a stage boundary — so a session can be
+forked at any turn or continued in place. The todo list is the shared cursor:
+print it at session start and after every status change, and keep the active
+stage visible in each reply.
 
 A merge needs the approving verdict, green checks, and the user's explicit
 approval; the agent never self-merges. Opening the pull request is a gate too:

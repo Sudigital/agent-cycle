@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The handoff stays current before every reply without a full rewrite: a
+  state-changing turn writes a compact 12-line turn handoff with derived
+  ticket, branch, and files, and every stage boundary writes the full 40-line
+  format. A delegated agent returns a `## Handoff` block instead of writing the
+  shared file; the parent folds it in. The every-turn rule is stated once in
+  `CLAUDE.md`; the skill owns both formats.
+
 ## [0.3.1] - 2026-11-29
 
 ### Changed

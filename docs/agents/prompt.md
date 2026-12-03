@@ -32,8 +32,11 @@ Read the handoff first; read only what the next command names. Use
 `git diff --stat` before a full diff, and range reads before whole files. Cap
 tool output to failing lines and scoped tests; no full suite or watch mode.
 Batch independent reads, searches, and checks into one turn. Do not restate the
-plan, diff, or previous reply. If a stage grows past roughly 200k input tokens,
-write the handoff and continue in a fresh session.
+plan, diff, or previous reply. Keep the handoff current before every reply:
+rewrite the compact 12-line turn handoff when state changed, and write the full
+40-line handoff at every stage boundary. Build it from state already held; never
+re-read it to rewrite it. If a stage grows past roughly 200k input tokens, write
+the handoff and continue in a fresh session.
 
 ## Plan
 Use skill://grill-with-docs. Ask one form per round, one field per question, with
@@ -66,12 +69,16 @@ and end with a verdict: Approve or Request changes. Post the findings to the PR
 when one exists, otherwise to the handoff. Do not merge.
 
 ## Reset
-Use skill://handoff. Write the 40-line handoff with the active todo, HEAD, what
-landed, the next unticked step and its seam, one executable next command, files
-touched, open risks, and invariants. Never commit the handoff. Write it at every
-stage boundary, even when the next stage continues in this context, and say the
-next stage starts in a fresh session from the file; if the host cannot start one,
-say so and continue here.
+Use skill://handoff. Keep the handoff current before every reply: rewrite the
+compact 12-line turn handoff only when the turn changed files, HEAD, the todo,
+the next step, the failing test, or a risk; a pure question leaves it as-is.
+Record only non-derivable state and derive ticket, branch, files, and suggested
+skills. At every stage boundary write the full 40-line stage handoff. Never
+commit it. Say the handoff is current so I can continue here or start a fresh
+session; at a boundary, say the next stage starts fresh from the file, or that
+the host cannot start one. When you delegate, require the subagent's final
+message to end with a `## Handoff` block on the compact fields, and fold it in
+before your next reply.
 
 ## Completion
 Continue automatically from each stage to the next. Do not stop at the plan, the

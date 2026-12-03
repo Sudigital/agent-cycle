@@ -7,31 +7,36 @@ disagree.
 `repo-owned`, `adapted`, or `vendored`; `UPSTREAM.md` records the source pin for
 the adapted and vendored ones.
 
-| Skill                           | Stage                    | Context         | Written by                                                                   |
-| ------------------------------- | ------------------------ | --------------- | ---------------------------------------------------------------------------- |
-| `grill-with-docs`               | Plan + Task              | one session     | user (`/skill:grill-with-docs`)                                              |
-| `grilling`                      | Plan                     | same session    | agent, called from `grill-with-docs`                                         |
-| `notion-cli`                    | Plan + Task              | same session    | agent loads it by default from `grill-with-docs`; one worked tracker adapter |
-| `tdd`                           | Build                    | **fresh**       | agent reads `skill://tdd`                                                    |
-| `code-review-and-quality`       | Verify                   | **fresh**       | agent reads `skill://code-review-and-quality`                                |
-| `handoff`                       | Reset                    | **fresh**       | user (`/skill:handoff`); canonical boundary writer                           |
-| `diagnosing-bugs`               | On demand — debugging    | current session | user or agent reads it                                                       |
-| `improve-codebase-architecture` | On demand — audits       | current session | user (`/skill:improve-codebase-architecture`)                                |
-| `codebase-design`               | On demand — vocabulary   | current session | agent reads `skill://codebase-design`                                        |
-| `security-audit`                | On demand — security     | current session | agent reads `skill://security-audit` (guidance); user requests a full audit  |
-| `pentest`                       | On demand — dynamic test | current session | user, on an authorized local or staging target                               |
-| `shadcn`                        | On demand — frontend     | current session | agent, only when a frontend workspace changes                                |
-| `frontend-design`               | On demand — frontend     | current session | agent, only when a frontend workspace changes                                |
-| `product-brainstorming`         | Before Plan — optional   | current session | user (`/skill:product-brainstorming`)                                        |
-| `llm-wiki`                      | Before Plan — optional   | current session | user (`/skill:llm-wiki ingest`, `query`, or `lint`)                          |
+| Skill                           | Stage                    | Context          | Written by                                                                   |
+| ------------------------------- | ------------------------ | ---------------- | ---------------------------------------------------------------------------- |
+| `grill-with-docs`               | Plan + Task              | one session      | user (`/skill:grill-with-docs`)                                              |
+| `grilling`                      | Plan                     | same session     | agent, called from `grill-with-docs`                                         |
+| `notion-cli`                    | Plan + Task              | same session     | agent loads it by default from `grill-with-docs`; one worked tracker adapter |
+| `tdd`                           | Build                    | **fresh**        | agent reads `skill://tdd`                                                    |
+| `code-review-and-quality`       | Verify                   | **fresh**        | agent reads `skill://code-review-and-quality`                                |
+| `handoff`                       | Reset + every turn       | same + **fresh** | user (`/skill:handoff`) or the agent's state-change write                    |
+| `diagnosing-bugs`               | On demand — debugging    | current session  | user or agent reads it                                                       |
+| `improve-codebase-architecture` | On demand — audits       | current session  | user (`/skill:improve-codebase-architecture`)                                |
+| `codebase-design`               | On demand — vocabulary   | current session  | agent reads `skill://codebase-design`                                        |
+| `security-audit`                | On demand — security     | current session  | agent reads `skill://security-audit` (guidance); user requests a full audit  |
+| `pentest`                       | On demand — dynamic test | current session  | user, on an authorized local or staging target                               |
+| `shadcn`                        | On demand — frontend     | current session  | agent, only when a frontend workspace changes                                |
+| `frontend-design`               | On demand — frontend     | current session  | agent, only when a frontend workspace changes                                |
+| `product-brainstorming`         | Before Plan — optional   | current session  | user (`/skill:product-brainstorming`)                                        |
+| `llm-wiki`                      | Before Plan — optional   | current session  | user (`/skill:llm-wiki ingest`, `query`, or `lint`)                          |
 
-**Context resets at phase boundaries.** Plan and Task run in one session;
-Build, Verify, and Reset each start fresh. Every boundary writes
-`$TMPDIR/<ticket>-handoff.md` — including a phase that continues in the same
-context — compares its `HEAD` with `git rev-parse HEAD`, and overwrites the file
-when it ends; `skill://handoff` owns the format. A boundary that waits on the
-user says the next phase starts in a fresh session from that file, or that the
-host cannot start one and the work continues here.
+**Every turn is resumable.** Plan and Task run in one session; Build, Verify,
+and Reset each start fresh. The handoff is current before every reply: a
+state-changing turn rewrites it as the compact 12-line turn handoff
+(`$TMPDIR/<repo>-handoff.md` before the ticket branch,
+`$TMPDIR/<ticket>-handoff.md` after, and the repo file is deleted on the first
+ticket write); a pure question leaves it as-is. Every stage boundary writes the
+full 40-line format. The next session compares the handoff's `HEAD` with
+`git rev-parse HEAD`; `skill://handoff` owns both formats and the stale-diff
+rule. A delegated agent never writes either file: its final message ends with a
+`## Handoff` block the parent folds in. Every reply says the handoff is current,
+so the user can continue here or start a fresh session; a boundary that waits on
+the user proposes the fresh session, or says the host cannot start one.
 
 **The tracker is a skill, not a script.** `docs/agents/tracker.md` is the
 interface; an adapter skill is the only transport. `grill-with-docs` loads the
@@ -56,8 +61,9 @@ the task changes a frontend workspace, never for backend-only or docs work.
 - `tdd` and `code-review-and-quality` are read by the agent to drive Build and
   Verify; each states its start (read the handoff, check `HEAD`) and finish
   (overwrite it for the next phase).
-- `handoff` is the canonical writer of the boundary file: path, 40-line cap,
-  fields, `HEAD` guard, and the rule never to commit it.
+- `handoff` is the canonical writer: ticket path and repo fallback, compact
+  12-line turn format, full 40-line stage format, `HEAD` guard, subagent block,
+  and the rule never to commit it.
 - `diagnosing-bugs` runs on demand for hard bugs; it requires a failing
   reproduction command before any code edit.
 - `improve-codebase-architecture` reads `skill://codebase-design` and

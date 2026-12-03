@@ -7,6 +7,10 @@
 > only here. Never write into the symlink and never replace it with a copy.
 > A consumer may replace the placeholder values below with its own overlay,
 > add product invariants, and keep this file's cycle intact.
+>
+> **Every turn is resumable.** The handoff is current before every reply;
+> rewrite it when the turn changed state. One file per ticket, repo fallback
+> before the ticket.
 
 ## Configuration
 
@@ -26,9 +30,10 @@ environment; no skill hard-codes a board id, a ticket prefix, or a command.
 
 ## Read first
 
-- **A handoff wins.** When `$TMPDIR/<ticket>-handoff.md` exists, read it first
-  and treat it as the whole context for this phase. Read the glossary, ticket,
-  ADRs, or source only when the next command or next step needs them.
+- **A handoff wins.** When it exists — the ticket file when the branch names a
+  ticket, otherwise the repo handoff — read it first and treat it as the whole
+  context for this turn. Read the glossary, ticket, ADRs, or source only when
+  the next command or next step needs them.
 - Read the project glossary (`GLOSSARY.md`) before exploring source; if it does
   not exist, proceed without it.
 - Never read build output, dependency trees, coverage, or lockfiles. They are
@@ -151,35 +156,40 @@ lane uses the repository-admin bypass of the ruleset.
 ## Context and handoffs
 
 Plan and Task share one session. Build, Verify, and Reset each start in a fresh
-session; the only link between them is one handoff per ticket. The tracker is
-not part of that chain: the adapter skill is the only transport, and
-`docs/agents/tracker.md` is the interface.
+session; the only link between them is one handoff per ticket. The handoff is
+current before every reply, so any reply can be the last one in this session.
+The tracker is not part of that chain: the adapter skill is the only transport,
+and `docs/agents/tracker.md` is the interface.
 
 1. **Boundaries.** [interview → approval → ticket/branch] is one session.
-   Build, Verify, and Reset each start fresh; every stage boundary writes a
-   handoff, including when the next phase continues in the same context.
-2. **File.** `$TMPDIR/<ticket>-handoff.md` (`/tmp` when `TMPDIR` is unset),
-   `<ticket>` the `<TICKET_PREFIX>-<n>` in the branch name. One file per
-   ticket, overwritten at every boundary — never one per step.
-3. **Format.** At most 40 lines, one fact per line: phase and the active todo;
-   ticket URL; branch; HEAD (`git rev-parse HEAD`); what landed; the next
-   unticked plan step and its seam; one executable next command (or `none`);
-   failing test or repro; files touched; open risks; invariants to keep;
-   suggested skills. Link the plan, ADRs, and ticket; never copy them. A full
-   plan or diff in the handoff is a bug.
-4. **Start.** The branch is the task marker. Read the branch and the handoff
-   before anything else. Compare the handoff's HEAD with `git rev-parse HEAD`:
-   equal means run the next command; different means read
+   Build, Verify, and Reset each start fresh. Every stage boundary writes the
+   full 40-line handoff (`skill://handoff`), even when the next phase continues
+   in the same context.
+2. **File.** `$TMPDIR/<ticket>-handoff.md` (`/tmp` when `TMPDIR` is unset) once
+   the branch names `<TICKET_PREFIX>-<n>`; before that,
+   `$TMPDIR/<repo>-handoff.md`, `<repo>` the repository directory name. One file
+   per ticket (one per repo before the ticket). Delete the repo file when the
+   ticket file is first written.
+3. **Every turn.** Rewrite the handoff at most 12 lines when the turn changed
+   files, `HEAD`, the active todo, the next step, the failing test, or a risk; a
+   pure question or read that changes none of these leaves the file as-is and
+   still current. Record only non-derivable state: phase and active todo,
+   `HEAD`, what landed, next step and seam, one next command, failing test or
+   repro, new risks, invariants only if changed. Derive the ticket from the
+   branch, files from `git status --short`, and suggested skills from the phase.
+   Never append a history.
+4. **Start.** The branch is the task marker. Read the branch and its handoff
+   before anything else. Compare the handoff's `HEAD` with `git rev-parse HEAD`:
+   equal means run **Next command**; different means read
    `git diff --stat <handoff-head>..HEAD` and open only the files it names that
    change the next command. Do not read the previous transcript, re-derive the
-   plan from the ticket, or re-run checks to reconstruct state.
-5. **Staleness.** A HEAD mismatch makes the handoff stale. Start from the stat
-   diff; read a full diff only for the files it names.
-6. **Always write it.** Every stage boundary overwrites the handoff, even when
-   the next phase continues in the same context: the file is what a fresh
-   session reads. Respect the 40-line cap instead of copying the plan.
-7. **Never commit the handoff.** Generated docs stay out of the repository.
-8. **Token discipline.** Read the handoff, then only what the next command
+   plan, or re-run checks to reconstruct state.
+5. **Subagents.** A delegated agent never overwrites the handoff: parallel
+   slices would clobber it. Its final message ends with a `## Handoff` block on
+   the compact fields in **Every turn**; the parent folds it in before its next
+   reply.
+6. **Never commit the handoff.** Generated docs stay out of the repository.
+7. **Token discipline.** Read the handoff, then only what the next command
    names. Prefer `git diff --stat` before a full diff, one test file, scoped
    lint/format, and range reads before whole files. Never re-read content
    already in context, never re-run a check to confirm it, and never paste a
@@ -189,12 +199,15 @@ not part of that chain: the adapter skill is the only transport, and
    - **Round trips.** Batch independent reads, searches, and checks into one
      turn.
    - **Output.** Do not restate the plan, diff, or previous reply. One verdict,
-     one handoff, one final answer.
+     one handoff, one final answer. The handoff is one short file, not a second
+     reply; never paste it into the message.
    - **Soft budget.** If a stage grows past roughly 200k input tokens, stop at
      the next safe point, write the handoff, and continue in a fresh session.
-9. **Fresh session.** When a boundary waits on the user — plan approval, ticket
-   choice, pull-request creation, merge — say in the same message that the next
-   phase starts in a fresh session from `$TMPDIR/<ticket>-handoff.md`. If the
+8. **Same or fresh.** Before every reply, say the handoff is current at the
+   ticket path when the branch names a ticket, otherwise the repo path, so the
+   user can continue here or start a fresh session from it. At a boundary that
+   waits on the user — plan approval, ticket choice, pull-request creation,
+   merge — say the next phase starts in a fresh session from that file. If the
    host cannot start one, say so and continue here with the handoff already
    written.
 
