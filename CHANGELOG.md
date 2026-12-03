@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Compressed the five-stage contract to the gate and skill link per stage; the
+  detailed playbook stays in `grill-with-docs`, `tdd`, `code-review-and-quality`,
+  and `handoff`.
+
 ## [0.4.0] - 2026-12-03
 
 ### Changed
