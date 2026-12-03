@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-03
+
 ### Changed
 
 - The handoff stays current before every reply without a full rewrite: a
@@ -132,6 +134,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README quick start installs the contract the skills reference, and the
   commit caveat for tarball installs is documented.
 
+[0.4.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.4.0
 [0.3.1]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.3.1
 [0.3.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.3.0
 [0.2.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.2.0
