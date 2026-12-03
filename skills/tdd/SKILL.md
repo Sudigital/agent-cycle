@@ -39,7 +39,7 @@ The acceptance criteria are the test list: each observable condition gets at lea
 
 ## Rules of the loop
 
-- **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
+- **Red before green.** Write the failing test first, watch it fail for the right reason (not a bad import, fixture, or environment), then only enough code to pass it. Don't anticipate future tests or add speculative features.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
 - **Tick as you land.** Tick the ticket's plan step in the session where its proof passes, not in a batch at the end. A fix found in review appends to the same step list; it does not start a second plan.
 - **Refactor in Build, after green.** Clean up with the test passing, then move on; Verify reports findings and does not rewrite the change.

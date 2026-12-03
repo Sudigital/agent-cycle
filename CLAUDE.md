@@ -65,72 +65,38 @@ when the request benefits, then start the cycle:
 
 ### 1. Plan — `skill://grill-with-docs`
 
-Interview the request until the work is unambiguous. The plan must name:
-
-- the goal and the explicit non-goals;
-- the files and workspaces that change;
-- the contracts that move (types, routes, queries, components);
-- the test that proves it works;
-- the rollback, or the reason none is needed.
-
-Every interview round is one interactive form: one field per question, the
-recommendation pre-selected, so "yes" accepts it. A host without a form tool
-falls back to numbered questions with a recommendation. Prose-only questions
-are a bug. Ask the whole frontier of settled-prerequisite questions per round,
-then wait.
-
-Every form in the cycle — interview round, plan approval, ticket
-create-vs-reuse, pull-request confirmation — ends with one optional `notes`
-field: free text, never required. A note is a question, not an answer. Answer
-it and re-ask the round its answer changes before acting on the submission.
-
-No code before the plan is agreed. If the request already carries all five,
-say so in one line and move on.
+Interview via `skill://grill-with-docs` (which runs `skill://grilling`) until
+the goal, non-goals, files, contracts, proof, and rollback are unambiguous. No
+code before approval; if the request already names them, say so and move on.
 
 ### 2. Task — one ticket, then a branch
 
-No Build before the ticket exists; no branch before it either. The tracker
-adapter skill is the only transport: search the board, show the candidates, one
-form for create-vs-reuse, then create exactly one ticket, set it to the
-adapter's planned state, write its body (see **Tracker**), and cut
-`<type>/<TICKET_PREFIX>-<n>` from `origin/<BASE_BRANCH>` on a clean tree.
-`docs/agents/tracker.md` is the interface, never a script to run.
-
-If the adapter cannot run, stop and report: never `curl`, never fabricate a
-ticket, never create the branch. Write the approved ADRs and glossary now, then
-close this session with the Build handoff.
+No Build before the ticket; no branch before it. Search the board, ask
+create-vs-reuse, create one ticket, set its planned state, write its body (see
+**Tracker**), and cut `<type>/<TICKET_PREFIX>-<n>` from `origin/<BASE_BRANCH>`
+on a clean tree. `docs/agents/tracker.md` is the interface; the adapter skill is
+the only transport. If the adapter cannot run, stop: no `curl`, no fabricated
+ticket, no branch; write the approved ADRs and glossary and close with the
+Build handoff.
 
 ### 3. Build — `skill://tdd` (fresh context)
 
-Red, green, refactor, in the smallest workspace that owns the change.
-
-- Write the failing test first. No test, no feature.
-- Run the one test file, `<TYPECHECK_COMMAND>`, and scoped `<LINT_COMMAND>` /
-  `<FORMAT_COMMAND>`; the full suite and the release build belong to the user.
-- Watch it fail for the right reason, make the smallest change that passes, then
-  refactor with the test green.
-- The seams are the ticket's plan; do not re-negotiate them mid-run.
-- Do not mock the unit under test.
-- Never broaden the ticket: no drive-by refactors, no new abstractions "while
-  here".
+Failing test first, then the smallest change that passes; refactor green. Run
+the one test file, `<TYPECHECK_COMMAND>`, and scoped lint/format; the full suite
+and release build are the user's. Keep the ticket's seams, do not mock the unit
+under test, and never broaden the ticket.
 
 ### 4. Verify — `skill://code-review-and-quality` (fresh context)
 
-One pass over `git diff` only. Do not review the whole repository, and do not
-re-run the review to confirm findings.
-
-Check, in order: correctness, readability, architecture, security,
-performance. Label each finding Required, Recommended, or Optional. Report the
-findings; do not silently rewrite the change. Post them to the pull request when
-one exists, otherwise to the handoff document. End with a verdict: **Approve**
-or **Request changes**. The verdict is not merge authorization; the merge gate
-is in **Pull requests**.
+One `git diff` pass: correctness, readability, architecture, security,
+performance. Label findings Required/Recommended/Optional, never rewrite
+silently, and post them to the PR or handoff. End with **Approve** or **Request
+changes**; the verdict is not merge authorization.
 
 ### 5. Reset — `skill://handoff` (fresh context)
 
-Capture the state before context runs out: the active todo, what shipped, what
-is open, the exact next command. Then stop. A handoff is a deliverable, not a
-failure.
+Write the full handoff with the active todo, what shipped, what is open, and the
+exact next command. Then stop.
 
 ## Maintenance lane
 
