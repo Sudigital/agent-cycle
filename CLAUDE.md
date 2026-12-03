@@ -67,7 +67,7 @@ when the request benefits, then start the cycle:
 
 Interview via `skill://grill-with-docs` (which runs `skill://grilling`) until
 the goal, non-goals, files, contracts, proof, and rollback are unambiguous. No
-code before approval; if the request already names all five, say so and move on.
+code before approval; if the request already names them, say so and move on.
 
 ### 2. Task — one ticket, then a branch
 

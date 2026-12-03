@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Compressed the five-stage contract to the gate and skill link per stage; the
+- Compressed the five-stage contract to the gate and owning skill per stage; the
   detailed playbook stays in `grill-with-docs`, `tdd`, `code-review-and-quality`,
   and `handoff`.
 
