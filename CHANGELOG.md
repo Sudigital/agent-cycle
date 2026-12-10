@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Reverted the harness edit to the adapted `code-review-and-quality` skill; the
+  review-status rule stays in the repo-owned contract, prompt, and review
+  policy, so the adapted upstream prose is unmodified.
+
 ## [0.5.1] - 2026-12-10
 
 ### Added
