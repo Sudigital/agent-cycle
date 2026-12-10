@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The review keeps findings in the handoff while any is open and posts a PR
+  status comment only after every finding is fixed, then as **Approve**, in
+  `CLAUDE.md`, the review skill, the prompt, and the review policy.
+
 ## [0.5.0] - 2026-12-10
 
 ### Added

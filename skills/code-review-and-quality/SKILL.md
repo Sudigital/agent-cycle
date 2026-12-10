@@ -360,11 +360,13 @@ Triaging `npm audit` findings: a published advisory against a direct dependency 
 
 The review ends with a verdict, not a merge. A change is mergeable only when this review approves it with no Required findings, CI is green, and the user explicitly approves the merge. Never run `gh pr merge` from the review; propose the command and stop.
 
+Post the status comment to the PR only when every finding is fixed, and only then as **Approve**. While any finding is open, the handoff carries the findings and the **Request changes** verdict; do not post interim status to the PR.
+
 ## See Also
 
 - For project-specific security and performance rules, read the consumer's overlay (`docs/agents/domain.md` and its linked guidance).
 - For the CI gate and the human risk lane, read `docs/agents/review.md` when it exists.
-- Review `git diff` once; findings land on the PR when one exists, otherwise in the handoff doc.
+- Review `git diff` once; findings stay in the handoff until every one is fixed, then the **Approve** status comment lands on the PR when one exists.
 
 ## Common Rationalizations
 

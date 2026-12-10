@@ -65,8 +65,9 @@ journal tag; never keep the random suffix.
 Use skill://code-review-and-quality in a fresh context. Review `git diff` only:
 start with `git diff --stat`, read only changed files and ranges, and do not
 re-run checks to confirm a finding. Label findings Required/Recommended/Optional,
-and end with a verdict: Approve or Request changes. Post the findings to the PR
-when one exists, otherwise to the handoff. Do not merge.
+and end with a verdict: Approve or Request changes. Keep findings in the handoff
+while any is open; post a PR status comment only once every finding is fixed,
+and only then as Approve. Do not merge.
 
 ## Reset
 Use skill://handoff. Keep the handoff current before every reply: rewrite the

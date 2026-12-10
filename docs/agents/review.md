@@ -9,7 +9,9 @@ replace the review.
 
 Start with `git diff --stat`; read only changed files and the ranges those files
 need. Do not read the whole repository, re-read a file already in context, or
-re-run a check to confirm a finding. One pass, one verdict.
+re-run a check to confirm a finding. One pass, one verdict. Keep findings in the
+handoff while any is open; post a PR status comment only once every finding is
+fixed, and only then as **Approve**.
 
 ## Risk lane
 

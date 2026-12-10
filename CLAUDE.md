@@ -90,8 +90,9 @@ under test, and never broaden the ticket.
 
 One `git diff` pass: correctness, readability, architecture, security,
 performance. Label findings Required/Recommended/Optional, never rewrite
-silently, and post them to the PR or handoff. End with **Approve** or **Request
-changes**; the verdict is not merge authorization.
+silently. Keep them in the handoff while any finding is open; post a PR status
+comment only once every finding is fixed, and only then as **Approve**. The
+verdict is not merge authorization.
 
 ### 5. Reset — `skill://handoff` (fresh context)
 
