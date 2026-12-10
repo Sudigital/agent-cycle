@@ -80,6 +80,13 @@ the host cannot start one. When you delegate, require the subagent's final
 message to end with a `## Handoff` block on the compact fields, and fold it in
 before your next reply.
 
+## Browser relay forms
+Attach only with `app: "relay"` and an explicit `target`; never a throwaway
+browser. Fill with real typing and selection events, never `.value` assignment.
+Never press Submit, Send, Apply, Finish, or a file-upload dialog, and never touch
+legal-entity, equity, banking, or declaration controls. Report truncation,
+unverified dropdowns, and fields the page revealed after a change.
+
 ## Completion
 Continue automatically from each stage to the next. Do not stop at the plan, the
 ticket, the branch, or green tests. Stop only at the plan approval, the

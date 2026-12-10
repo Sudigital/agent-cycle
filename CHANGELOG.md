@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- A browser-relay form policy in `CLAUDE.md` and the copy-paste prompt: attach
+  only with an explicit target, fill with real input events, never submit or
+  upload, leave legal, equity, banking, and declaration controls alone, and
+  report truncation and newly revealed fields.
+
 ## [0.4.1] - 2026-12-03
 
 ### Changed
