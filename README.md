@@ -17,7 +17,7 @@ at install time. It requires Node 20 or newer.
 A fresh project installs the skills and the contract they reference:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.5.1 install --target . --both --with-docs
+npx github:Sudigital/agent-cycle#v0.5.2 install --target . --both --with-docs
 ```
 
 That writes `.omp/skills/` and `.claude/skills/`, then copies `CLAUDE.md`,
@@ -27,8 +27,8 @@ an existing `CLAUDE.md`, `docs/agents/`, or `adapters/`; merge those manually.
 Skills only, into an existing project:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.5.1 install --target .omp/skills
-npx github:Sudigital/agent-cycle#v0.5.1 install --target .claude/skills
+npx github:Sudigital/agent-cycle#v0.5.2 install --target .omp/skills
+npx github:Sudigital/agent-cycle#v0.5.2 install --target .claude/skills
 ```
 
 The skills reference `docs/agents/` and `adapters/`; copy those from a checkout
@@ -40,8 +40,8 @@ Each skills install writes `.skills-lock.json`; `--with-docs` also writes
 installed from a git checkout, and a SHA-256 per file. Verify at any time:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.5.1 --check --target .omp/skills
-npx github:Sudigital/agent-cycle#v0.5.1 --check --target . --both --with-docs
+npx github:Sudigital/agent-cycle#v0.5.2 --check --target .omp/skills
+npx github:Sudigital/agent-cycle#v0.5.2 --check --target . --both --with-docs
 ```
 
 `--check` recomputes the hashes and exits non-zero when a file is missing,

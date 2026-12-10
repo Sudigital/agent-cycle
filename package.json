@@ -1,6 +1,6 @@
 {
   "name": "agent-cycle",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "A portable agent skill kit: interview -> approval -> ticket -> TDD -> review -> handoff, with tracker adapters and context-reset handoffs.",
   "keywords": [
     "agent-skills",
