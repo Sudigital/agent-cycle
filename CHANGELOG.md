@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-10
+
 ### Added
 
 - A browser-relay form policy in `CLAUDE.md` and the copy-paste prompt: attach
@@ -149,6 +151,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README quick start installs the contract the skills reference, and the
   commit caveat for tarball installs is documented.
 
+[0.5.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.5.0
 [0.4.1]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.4.1
 [0.4.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.4.0
 [0.3.1]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.3.1
