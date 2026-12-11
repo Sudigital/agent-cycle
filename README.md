@@ -29,35 +29,38 @@ Two properties keep the token cost low and the copy auditable:
 A fresh project installs the skills and the contract they reference:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.6.0 install --target . --both --with-docs
+npx github:Sudigital/agent-cycle#v0.5.2 install --target . --both --with-docs
 ```
 
 That writes `.omp/skills/` and `.claude/skills/`, then copies `CLAUDE.md`,
 `docs/agents/`, and `adapters/` into the project root. It refuses to overwrite
 an existing `CLAUDE.md`, `docs/agents/`, or `adapters/`; merge those manually.
 
-The default install is the **core profile**: `grill-with-docs`, `grilling`,
-`domain-modeling`, `to-spec`, `notion-cli`, `tdd`, `code-review-and-quality`,
-and `handoff`. Choose on-demand skills explicitly:
+The next release defaults to the **core profile**: `grill-with-docs`,
+`grilling`, `domain-modeling`, `to-spec`, `notion-cli`, `tdd`,
+`code-review-and-quality`, and `handoff`. Until it lands, the pinned release
+commands above install every skill; from a checkout, choose a profile
+explicitly:
 
 ```bash
 # every skill
-npx github:Sudigital/agent-cycle#v0.6.0 install --target . --both --with-docs --all
+node bin/agent-cycle.mjs install --target . --both --with-docs --all
 
 # named skills only; the flag is repeatable and accepts a comma-separated list
-npx github:Sudigital/agent-cycle#v0.6.0 install --target . --both --with-docs --skill pentest --skill shadcn
+node bin/agent-cycle.mjs install --target . --both --with-docs --skill pentest --skill shadcn
 ```
 
 A selection replaces the profile rather than adding to it: `--skill pentest`
 installs only `pentest`, and a plain `install` returns to core. Re-install with
 every skill you want together, and note that a different profile prunes the
-skill files the previous lock named.
+skill files the previous lock named. The lock records the selection; `--check`
+with no profile follows it, and `--core`, `--all`, or `--skill` asserts one.
 
 Skills only, into an existing project:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.6.0 install --target .omp/skills
-npx github:Sudigital/agent-cycle#v0.6.0 install --target .claude/skills
+npx github:Sudigital/agent-cycle#v0.5.2 install --target .omp/skills
+npx github:Sudigital/agent-cycle#v0.5.2 install --target .claude/skills
 ```
 
 The skills reference `docs/agents/` and `adapters/`; copy those from a checkout
@@ -69,15 +72,13 @@ Each skills install writes `.skills-lock.json`; `--with-docs` also writes
 installed from a git checkout, and a SHA-256 per file. Verify at any time:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.6.0 --check --target .omp/skills
-npx github:Sudigital/agent-cycle#v0.6.0 --check --target . --both --with-docs
+npx github:Sudigital/agent-cycle#v0.5.2 --check --target .omp/skills
+npx github:Sudigital/agent-cycle#v0.5.2 --check --target . --both --with-docs
 ```
 
 `--check` recomputes the hashes and exits non-zero when a file is missing,
-changed, or the lock names a different source or tag. With no profile flag it
-verifies the profile the lock records; pass `--core`, `--all`, or `--skill` to
-assert a different selection. It refuses symlinked targets and paths. `--strict` also
-fails on files the lock does not name.
+changed, or the lock names a different source or tag. It refuses symlinked
+targets and paths. `--strict` also fails on files the lock does not name.
 Re-run `install` to repair the copy. The npx tarball has no git metadata, so its
 lock records the tag and hashes without a commit.
 
