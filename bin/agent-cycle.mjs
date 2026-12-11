@@ -19,7 +19,7 @@ Options:
       --strict        with --check, fail on any file the lock does not name
       --core          the eight skills the five-stage cycle reads (default)
       --all           every skill in the kit
-      --skill <name>  one skill; repeat or comma-separate. Validate names
+      --skill <name>  one skill; repeat or comma-separate; unknown names error
 
   --core, --all, and --skill are mutually exclusive. --check with no profile
   verifies the profile the lock records.

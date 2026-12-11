@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
@@ -55,8 +55,32 @@ test("a later profile prunes the skills the lock held", () => {
 
 test("--check follows the profile the lock records", () => {
   const target = workspace();
-  run({ target, selection: { kind: "all" } });
+  run({ target, selection: { kind: "names", names: ["tdd"] } });
   const before = process.exitCode;
   run({ target, check: true });
   assert.equal(process.exitCode, before);
+});
+
+test("an explicit profile asserts against the lock", () => {
+  const target = workspace();
+  run({ target, selection: { kind: "names", names: ["tdd"] } });
+  const before = process.exitCode;
+  const errors = [];
+  const original = console.error;
+  console.error = (line) => errors.push(line);
+  try {
+    run({ target, check: true, selection: { kind: "all" } });
+  } finally {
+    console.error = original;
+    process.exitCode = before;
+  }
+  assert.ok(errors.some((line) => line.startsWith("drift: missing:")));
+});
+
+test("rejects a lock whose skill name escapes skills/", () => {
+  const target = workspace();
+  run({ target });
+  const path = join(target, ".skills-lock.json");
+  writeFileSync(path, JSON.stringify({ ...lock(target), skills: ["../.."] }));
+  assert.throws(() => run({ target, check: true }), /invalid lock/);
 });
