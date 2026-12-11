@@ -29,25 +29,23 @@ Two properties keep the token cost low and the copy auditable:
 A fresh project installs the skills and the contract they reference:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.5.2 install --target . --both --with-docs
+npx github:Sudigital/agent-cycle#v0.6.0 install --target . --both --with-docs
 ```
 
 That writes `.omp/skills/` and `.claude/skills/`, then copies `CLAUDE.md`,
 `docs/agents/`, and `adapters/` into the project root. It refuses to overwrite
 an existing `CLAUDE.md`, `docs/agents/`, or `adapters/`; merge those manually.
 
-The next release defaults to the **core profile**: `grill-with-docs`,
-`grilling`, `domain-modeling`, `to-spec`, `notion-cli`, `tdd`,
-`code-review-and-quality`, and `handoff`. Until it lands, the pinned release
-commands above install every skill; from a checkout, choose a profile
-explicitly:
+The default install is the **core profile**: `grill-with-docs`, `grilling`,
+`domain-modeling`, `to-spec`, `notion-cli`, `tdd`, `code-review-and-quality`,
+and `handoff`. Choose on-demand skills explicitly:
 
 ```bash
 # every skill
-node bin/agent-cycle.mjs install --target . --both --with-docs --all
+npx github:Sudigital/agent-cycle#v0.6.0 install --target . --both --with-docs --all
 
 # named skills only; the flag is repeatable and accepts a comma-separated list
-node bin/agent-cycle.mjs install --target . --both --with-docs --skill pentest --skill shadcn
+npx github:Sudigital/agent-cycle#v0.6.0 install --target . --both --with-docs --skill pentest --skill shadcn
 ```
 
 A selection replaces the profile rather than adding to it: `--skill pentest`
@@ -59,8 +57,8 @@ with no profile follows it, and `--core`, `--all`, or `--skill` asserts one.
 Skills only, into an existing project:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.5.2 install --target .omp/skills
-npx github:Sudigital/agent-cycle#v0.5.2 install --target .claude/skills
+npx github:Sudigital/agent-cycle#v0.6.0 install --target .omp/skills
+npx github:Sudigital/agent-cycle#v0.6.0 install --target .claude/skills
 ```
 
 The skills reference `docs/agents/` and `adapters/`; copy those from a checkout
@@ -72,8 +70,8 @@ Each skills install writes `.skills-lock.json`; `--with-docs` also writes
 installed from a git checkout, and a SHA-256 per file. Verify at any time:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.5.2 --check --target .omp/skills
-npx github:Sudigital/agent-cycle#v0.5.2 --check --target . --both --with-docs
+npx github:Sudigital/agent-cycle#v0.6.0 --check --target .omp/skills
+npx github:Sudigital/agent-cycle#v0.6.0 --check --target . --both --with-docs
 ```
 
 `--check` recomputes the hashes and exits non-zero when a file is missing,
