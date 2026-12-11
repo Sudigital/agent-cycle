@@ -77,6 +77,18 @@ test("an explicit profile asserts against the lock", () => {
   assert.ok(errors.some((line) => line.startsWith("drift: missing:")));
 });
 
+test("a lock without skills verifies as the all-skills install", () => {
+  const target = workspace();
+  run({ target, selection: { kind: "all" } });
+  const path = join(target, ".skills-lock.json");
+  const data = JSON.parse(readFileSync(path, "utf8"));
+  delete data.skills;
+  writeFileSync(path, JSON.stringify(data));
+  const before = process.exitCode;
+  run({ target, check: true });
+  assert.equal(process.exitCode, before);
+});
+
 test("rejects a lock whose skill name escapes skills/", () => {
   const target = workspace();
   run({ target });

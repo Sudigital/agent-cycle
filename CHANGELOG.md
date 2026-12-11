@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-11
+
 ### Added
 
 - `domain-modeling`, the active glossary and ADR discipline; `grill-with-docs`
@@ -18,8 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The installer defaults to the **core profile**: the eight skills the cycle
   reads. `--all` installs every skill; `--skill <name>` is repeatable and
-  comma-separable. `--check` with no profile verifies the profile the lock
-  records.
+  comma-separable and replaces the previous profile. The lock records the
+  selection; `--check` with no profile follows it, and an explicit profile
+  asserts against it. Locked skill names are validated before use.
 - `docs/agents/domain.md` caps the glossary, ADR, and spec sizes. Verify loads
   only the diff, the ticket's spec, and the linked ADR ids.
 - The optional free-text field on every interview and Q&A form is now labeled
@@ -185,6 +188,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README quick start installs the contract the skills reference, and the
   commit caveat for tarball installs is documented.
 
+[0.6.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.6.0
 [0.5.2]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.5.2
 [0.5.1]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.5.1
 [0.5.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.5.0

@@ -17,6 +17,10 @@ Use one glossary at the repository root and a numbered ADR log.
 └── <source trees>/
 ```
 
+Single-context is the default. A consumer with multiple bounded contexts adds a
+root `GLOSSARY-MAP.md` that points to each context; `domain-modeling` follows the
+map, and every context keeps its own glossary.
+
 `GLOSSARY.md` lives at the root when the project has one. It grows lazily:
 `/skill:grill-with-docs` adds a term when the term is actually resolved, never
 upfront as a glossary-writing exercise.
