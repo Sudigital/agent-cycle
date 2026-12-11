@@ -3,27 +3,33 @@
 Reference for `CLAUDE.md`. The contract wins where this file and the contract
 disagree.
 
-`skills/` holds fifteen portable skills. `provenance.json` classifies each as
+`skills/` holds seventeen portable skills. `provenance.json` classifies each as
 `repo-owned`, `adapted`, or `vendored`; `UPSTREAM.md` records the source pin for
 the adapted and vendored ones.
 
-| Skill                           | Stage                    | Context          | Written by                                                                   |
-| ------------------------------- | ------------------------ | ---------------- | ---------------------------------------------------------------------------- |
-| `grill-with-docs`               | Plan + Task              | one session      | user (`/skill:grill-with-docs`)                                              |
-| `grilling`                      | Plan                     | same session     | agent, called from `grill-with-docs`                                         |
-| `notion-cli`                    | Plan + Task              | same session     | agent loads it by default from `grill-with-docs`; one worked tracker adapter |
-| `tdd`                           | Build                    | **fresh**        | agent reads `skill://tdd`                                                    |
-| `code-review-and-quality`       | Verify                   | **fresh**        | agent reads `skill://code-review-and-quality`                                |
-| `handoff`                       | Reset + every turn       | same + **fresh** | user (`/skill:handoff`) or the agent's state-change write                    |
-| `diagnosing-bugs`               | On demand — debugging    | current session  | user or agent reads it                                                       |
-| `improve-codebase-architecture` | On demand — audits       | current session  | user (`/skill:improve-codebase-architecture`)                                |
-| `codebase-design`               | On demand — vocabulary   | current session  | agent reads `skill://codebase-design`                                        |
-| `security-audit`                | On demand — security     | current session  | agent reads `skill://security-audit` (guidance); user requests a full audit  |
-| `pentest`                       | On demand — dynamic test | current session  | user, on an authorized local or staging target                               |
-| `shadcn`                        | On demand — frontend     | current session  | agent, only when a frontend workspace changes                                |
-| `frontend-design`               | On demand — frontend     | current session  | agent, only when a frontend workspace changes                                |
-| `product-brainstorming`         | Before Plan — optional   | current session  | user (`/skill:product-brainstorming`)                                        |
-| `llm-wiki`                      | Before Plan — optional   | current session  | user (`/skill:llm-wiki ingest`, `query`, or `lint`)                          |
+| Skill                           | Stage                     | Context          | Written by                                                                   |
+| ------------------------------- | ------------------------- | ---------------- | ---------------------------------------------------------------------------- |
+| `grill-with-docs`               | Plan + Task               | one session      | user (`/skill:grill-with-docs`)                                              |
+| `grilling`                      | Plan                      | same session     | agent, called from `grill-with-docs`                                         |
+| `domain-modeling`               | Plan + Task — paper trail | same session     | agent, called from `grill-with-docs`                                         |
+| `to-spec`                       | Plan + Task — settled     | one session      | user (`/skill:to-spec`)                                                      |
+| `notion-cli`                    | Plan + Task               | same session     | agent loads it by default from `grill-with-docs`; one worked tracker adapter |
+| `tdd`                           | Build                     | **fresh**        | agent reads `skill://tdd`                                                    |
+| `code-review-and-quality`       | Verify                    | **fresh**        | agent reads `skill://code-review-and-quality`                                |
+| `handoff`                       | Reset + every turn        | same + **fresh** | user (`/skill:handoff`) or the agent's state-change write                    |
+| `diagnosing-bugs`               | On demand — debugging     | current session  | user or agent reads it                                                       |
+| `improve-codebase-architecture` | On demand — audits        | current session  | user (`/skill:improve-codebase-architecture`)                                |
+| `codebase-design`               | On demand — vocabulary    | current session  | agent reads `skill://codebase-design`                                        |
+| `security-audit`                | On demand — security      | current session  | agent reads `skill://security-audit` (guidance); user requests a full audit  |
+| `pentest`                       | On demand — dynamic test  | current session  | user, on an authorized local or staging target                               |
+| `shadcn`                        | On demand — frontend      | current session  | agent, only when a frontend workspace changes                                |
+| `frontend-design`               | On demand — frontend      | current session  | agent, only when a frontend workspace changes                                |
+| `product-brainstorming`         | Before Plan — optional    | current session  | user (`/skill:product-brainstorming`)                                        |
+| `llm-wiki`                      | Before Plan — optional    | current session  | user (`/skill:llm-wiki ingest`, `query`, or `lint`)                          |
+
+The first eight rows of the table are the installer's default core profile; the
+on-demand rows install by name (`--skill <name>`) or with `--all`, and cost no
+context until installed.
 
 **Every turn is resumable.** Plan and Task run in one session; Build, Verify,
 and Reset each start fresh. The handoff is current before every reply: a
@@ -49,15 +55,20 @@ the task changes a frontend workspace, never for backend-only or docs work.
 
 ## Invocation
 
-- `grill-with-docs`, `handoff`, `improve-codebase-architecture`,
+- `grill-with-docs`, `to-spec`, `handoff`, `improve-codebase-architecture`,
   `product-brainstorming`, and `llm-wiki` are `disable-model-invocation`: the
   user types them.
 - `product-brainstorming` and `llm-wiki` are optional pre-coding steps: ideation
   and a persistent `docs/wiki/`. Neither is a stage and neither replaces the
   Plan interview.
-- `grill-with-docs` reads `skill://grilling` and runs the interview; it then
-  writes the paper trail, opens the Task stage, and closes the session with the
-  Build handoff.
+- `grill-with-docs` reads `skill://grilling` and runs the interview, then reads
+  `skill://domain-modeling` to write the paper trail, opens the Task stage, and
+  closes the session with the Build handoff.
+- `to-spec` is the no-interview Task fast path: when the conversation already
+  settled the design, it synthesizes the same one-ticket body and branch that
+  `grill-with-docs` would create. It is not a second workflow.
+- `domain-modeling` is model-invocable for terminology, glossary, and ADR work;
+  it follows the layout in `docs/agents/domain.md`.
 - `tdd` and `code-review-and-quality` are read by the agent to drive Build and
   Verify; each states its start (read the handoff, check `HEAD`) and finish
   (overwrite it for the next phase).
@@ -75,8 +86,8 @@ the task changes a frontend workspace, never for backend-only or docs work.
 - `pentest` runs the Strix CLI headless against an authorized local or staging
   target only; it never replaces `security-audit`'s source-first review.
 - Interviews are always interactive: one form per round, one field per
-  question, recommendation pre-selected, plus one optional `notes` field so the
-  user can ask before submitting.
+  question, recommendation pre-selected, plus one optional **Ask me anything**
+  field so the user can ask before submitting.
 
 ## Review policy
 

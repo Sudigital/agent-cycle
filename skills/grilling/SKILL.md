@@ -11,7 +11,7 @@ Work the tree in **rounds**. The **frontier** is every decision whose prerequisi
 
 - Open every round with `Interactive mode — N questions` and print the numbered questions and recommendations in chat.
 - Put the same round in the `ask` form, one control per question, with your recommendation preselected. The submission is the answer; act on nothing before it arrives.
-- Every form ends with one optional free-text `notes` field, never required. A note is a question the user asks before submitting: answer it, then re-ask the round its answer changes. A note never counts as an answer.
+- Every form ends with one optional free-text **Ask me anything** field, never required. Anything typed there is a question the user asks before submitting: answer it, then re-ask the round its answer changes. It never counts as an answer.
 - No form tool available? Keep the chat form and wait for the reply.
 - A recommendation is a proposal, never the answer. Never answer your own question.
 - The approval form in `/skill:grill-with-docs` is the exception: nothing is preselected there.

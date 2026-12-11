@@ -77,7 +77,9 @@ create-vs-reuse, create one ticket, set its planned state, write its body (see
 on a clean tree. `docs/agents/tracker.md` is the interface; the adapter skill is
 the only transport. If the adapter cannot run, stop: no `curl`, no fabricated
 ticket, no branch; write the approved ADRs and glossary and close with the
-Build handoff.
+Build handoff. When the conversation already settled the design,
+`skill://to-spec` synthesizes the same one-ticket body without a new interview;
+the approval gate, tracker record, and branch still apply.
 
 ### 3. Build — `skill://tdd` (fresh context)
 
@@ -88,9 +90,10 @@ under test, and never broaden the ticket.
 
 ### 4. Verify — `skill://code-review-and-quality` (fresh context)
 
-One `git diff` pass: correctness, readability, architecture, security,
-performance. Label findings Required/Recommended/Optional, never rewrite
-silently. Keep them in the handoff while any finding is open; post a PR status
+One `git diff` pass, loaded with only the ticket's spec and the linked ADR ids:
+correctness, readability, architecture, security, performance. Load no other
+source unless a finding needs it. Label findings Required/Recommended/Optional,
+never rewrite silently. Keep them in the handoff while any finding is open; post a PR status
 comment only once every finding is fixed, and only then as **Approve**. The
 verdict is not merge authorization.
 
@@ -206,8 +209,8 @@ and `docs/agents/tracker.md` is the interface.
 - The body carries `## Risk`, `## Standards`, and `## Spec`.
 - **Create gate.** Never push the task branch or open a pull request on your
   own. Ask in one form — open it now or hold, recommendation open — plus the
-  optional `notes` field, and push and run `gh pr create` only after an
-  explicit yes. One pull request per ticket.
+  optional **Ask me anything** field, and push and run `gh pr create` only after
+  an explicit yes. One pull request per ticket.
 - The CI gate and the human risk lane are in `docs/agents/review.md`; a
   risk-lane change needs the review it names, not just green checks.
 - **Merge gate.** Merge only when all three hold: `code-review-and-quality`

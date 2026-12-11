@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `domain-modeling`, the active glossary and ADR discipline; `grill-with-docs`
+  now reads it before writing the paper trail.
+- `to-spec`, the no-interview Task fast path: synthesize the settled
+  conversation into one spec ticket and hand it to Build.
+
+### Changed
+
+- The installer defaults to the **core profile**: the eight skills the cycle
+  reads. `--all` installs every skill; `--skill <name>` is repeatable and
+  comma-separable and replaces the previous profile. The lock records the
+  selection; `--check` with no profile follows it, and an explicit profile
+  asserts against it. Locked skill names are validated before use.
+- `docs/agents/domain.md` caps the glossary, ADR, and spec sizes. Verify loads
+  only the diff, the ticket's spec, and the linked ADR ids.
+- The optional free-text field on every interview and Q&A form is now labeled
+  **Ask me anything**; its behavior is unchanged.
+
 ## [0.5.2] - 2026-12-10
 
 ### Fixed

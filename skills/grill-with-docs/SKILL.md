@@ -26,7 +26,7 @@ The plan must name, by the end:
 
 ## 2. Write the paper trail
 
-Write as the tree settles, not in a batch at the end.
+Read `skill://domain-modeling` and run it: it owns the glossary and ADR discipline. Write as the tree settles, not in a batch at the end.
 
 - **Vocabulary** → `GLOSSARY.md`, the moment a term resolves. Vocabulary only: no implementation detail, no spec, no scratch notes.
 - **Decisions** → `docs/adr/NNNN-kebab-title.md` only when all three hold: hard to reverse, surprising without context, a real trade-off. Next number, never reused. Sections: `Status`, `Date`, `Context`, `Decision`, `Alternatives`, `Consequences`. Add a row to `docs/adr/README.md`.
@@ -34,14 +34,14 @@ Write as the tree settles, not in a batch at the end.
 
 ## 3. Approval gate
 
-One `ask` form carrying the five plan items, the ADR list (number + title + one-line decision), and the optional `notes` field. Recommendation: proceed. Nothing is written to disk before the user submits.
+One `ask` form carrying the five plan items, the ADR list (number + title + one-line decision), and the optional **Ask me anything** field. Recommendation: proceed. Nothing is written to disk before the user submits.
 
 ## 4. Task — one ticket, then branch
 
 Only after approval, and only through a tracker adapter skill (the worked example is `skill://notion-cli`):
 
 1. **Search.** Query the task database with a `Task name` filter. Show the candidates, including a Done predecessor when one exists.
-2. **Ask.** One `ask` form: create a new task, or reuse `<TICKET>`, plus the optional `notes` field. Never create or reuse without it.
+2. **Ask.** One `ask` form: create a new task, or reuse `<TICKET>`, plus the optional **Ask me anything** field. Never create or reuse without it.
 3. **One ticket.** Create or reuse exactly one ticket; set its status to the adapter's planned value; write `Description` and the body sections in `docs/agents/tracker.md` — optional `## Problem`, `## Acceptance criteria` (one bullet per observable condition), `## Verify`, then `## Plan` with one checklist item per step. Each item names its artifact and its proof, and is what Build and Verify tick. Take properties from the adapter's schema page; titles are plain.
 4. **Branch.** From a clean tree: `git switch -c <type>/<TICKET> origin/<base-branch>`. Never cut from the checked-out branch.
 5. **Write the approved files.** ADRs and glossary land now, on the new branch.

@@ -7,8 +7,8 @@ replace the review.
 
 ## Review scope
 
-Start with `git diff --stat`; read only changed files and the ranges those files
-need. Do not read the whole repository, re-read a file already in context, or
+Start with `git diff --stat`; read only changed files, the ticket's spec, and
+the linked ADR ids, plus the ranges those files need. Do not read the whole repository, re-read a file already in context, or
 re-run a check to confirm a finding. One pass, one verdict. Keep findings in the
 handoff while any is open; post a PR status comment only once every finding is
 fixed, and only then as **Approve**.
@@ -33,9 +33,9 @@ ruleset for this lane.
 ## Pull request gate
 
 The agent never pushes the task branch or opens a pull request on its own. It
-asks in one form — open it now or hold, plus the optional `notes` field — and
-runs `git push` and `gh pr create` only after an explicit yes. One pull request
-per ticket.
+asks in one form — open it now or hold, plus the optional **Ask me anything**
+field — and runs `git push` and `gh pr create` only after an explicit yes. One
+pull request per ticket.
 
 ## Merge gate
 
