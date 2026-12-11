@@ -40,16 +40,16 @@ the handoff and continue in a fresh session.
 
 ## Plan
 Use skill://grill-with-docs. Ask one form per round, one field per question, with
-the recommendation pre-selected and one optional `notes` field last so I can ask
-before submitting. Do not write code, a ticket, or a branch until I approve the
-plan. The plan must name the goal, non-goals, files and workspaces, the contracts
-that move, the test that proves it, and the rollback. Settle the seams now; do not
-re-negotiate them during Build.
+the recommendation pre-selected and one optional **Ask me anything** field last
+so I can ask before submitting. Do not write code, a ticket, or a branch until I
+approve the plan. The plan must name the goal, non-goals, files and workspaces,
+the contracts that move, the test that proves it, and the rollback. Settle the
+seams now; do not re-negotiate them during Build.
 
 ## Task
 After I approve the plan: search the tracker, show the candidates, ask one
-create-vs-reuse form (optional `notes` field last), then create exactly one
-ticket, set it to the adapter's planned state, write the ticket body
+create-vs-reuse form (optional **Ask me anything** field last), then create
+exactly one ticket, set it to the adapter's planned state, write the ticket body
 (Description, acceptance criteria, Plan, Verify), and cut
 `<type>/<PREFIX>-<n>` from `origin/<BASE>` on a clean tree.
 
@@ -99,8 +99,8 @@ findings, every check is green, and I explicitly say "merge". Use
 `gh pr merge <n> --squash --delete-branch`. Never self-merge.
 
 Ask me before you push the branch or open the pull request: one form, open it now
-or hold, optional `notes` field last. Never push or run `gh pr create` without an
-explicit yes. One ticket, one commit, one PR. Commit
+or hold, optional **Ask me anything** field last. Never push or run `gh pr create`
+without an explicit yes. One ticket, one commit, one PR. Commit
 `type(<PREFIX>-<n>): description`. The PR body carries `## Risk`, `## Standards`,
 and `## Spec`. Begin with the Plan interview now.
 ```

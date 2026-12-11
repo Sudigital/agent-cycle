@@ -6,8 +6,8 @@ import { run } from "../lib/install.mjs";
 const USAGE = `agent-cycle
 
 Usage:
-  agent-cycle install --target <dir> [--both] [--with-docs]
-  agent-cycle --check --target <dir> [--both] [--with-docs] [--strict]
+  agent-cycle install --target <dir> [--both] [--with-docs] [profile]
+  agent-cycle --check --target <dir> [--both] [--with-docs] [--strict] [profile]
   agent-cycle help
 
 Options:
@@ -17,6 +17,12 @@ Options:
                       fresh project root (requires --both, refuses to overwrite)
       --check         verify the copy against the lock; writes nothing
       --strict        with --check, fail on any file the lock does not name
+      --core          the eight skills the five-stage cycle reads (default)
+      --all           every skill in the kit
+      --skill <name>  one skill; repeat or comma-separate. Validate names
+
+  --core, --all, and --skill are mutually exclusive. --check with no profile
+  verifies the profile the lock records.
 `;
 
 function parseArgs(argv) {
@@ -28,7 +34,20 @@ function parseArgs(argv) {
     withDocs: false,
     strict: false,
     help: false,
+    selection: null,
   };
+
+  function select(kind, names = []) {
+    if (args.selection && args.selection.kind !== kind) {
+      throw new Error("choose only one of --core, --all, or --skill");
+    }
+    if (kind !== "names") {
+      args.selection = { kind };
+      return;
+    }
+    if (!args.selection) args.selection = { kind, names: [] };
+    args.selection.names.push(...names);
+  }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--both") args.both = true;
@@ -36,7 +55,18 @@ function parseArgs(argv) {
     else if (arg === "--with-docs") args.withDocs = true;
     else if (arg === "--strict") args.strict = true;
     else if (arg === "--help" || arg === "-h") args.help = true;
-    else if (arg === "--target" || arg === "-t") {
+    else if (arg === "--core") select("core");
+    else if (arg === "--all") select("all");
+    else if (arg === "--skill" || arg.startsWith("--skill=")) {
+      const value = arg === "--skill" ? argv[++i] : arg.slice("--skill=".length);
+      if (!value) throw new Error("--skill needs at least one skill name");
+      const names = value
+        .split(",")
+        .map((name) => name.trim())
+        .filter(Boolean);
+      if (names.length === 0) throw new Error("--skill needs at least one skill name");
+      select("names", names);
+    } else if (arg === "--target" || arg === "-t") {
       const value = argv[++i];
       if (!value) throw new Error("--target needs a directory");
       args.target = value;

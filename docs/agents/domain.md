@@ -21,6 +21,20 @@ Use one glossary at the repository root and a numbered ADR log.
 `/skill:grill-with-docs` adds a term when the term is actually resolved, never
 upfront as a glossary-writing exercise.
 
+The `domain-modeling` skill is the active discipline behind this layout: it
+challenges terms, writes the glossary entry, and offers an ADR when the three
+conditions hold.
+
+## Size caps
+
+Keep the paper trail small enough to load in one pass:
+
+- `GLOSSARY.md`: one entry per term, one or two sentences each. Vocabulary only;
+  no spec, no implementation notes.
+- ADRs: at most 40 lines. If the decision needs more, it is not settled yet.
+- Specs (`skill://to-spec`): at most 80 lines and 20 blocks / 4 KB, one
+  paragraph per section.
+
 ## Decisions live in docs/adr/
 
 Record each architecture decision as `docs/adr/NNNN-kebab-title.md` with

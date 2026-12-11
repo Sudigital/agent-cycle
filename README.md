@@ -3,14 +3,26 @@
 [![CI](https://github.com/Sudigital/agent-cycle/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/Sudigital/agent-cycle/actions/workflows/ci.yml)
 [![Release](https://github.com/Sudigital/agent-cycle/actions/workflows/release.yml/badge.svg)](https://github.com/Sudigital/agent-cycle/actions/workflows/release.yml)
 
-A portable agent skill kit: interview → approval → ticket → TDD → review →
-handoff, with tracker adapters and context-reset handoffs.
+A portable agent skill kit for token-minimal, auditable agent work: a five-stage
+cycle (interview → approval → ticket → TDD → review → handoff), seventeen
+curated skills drawn from multiple authors, and a copy-in installer that
+verifies every file by SHA-256.
 
-The kit is prose, not a framework. It ships fifteen skills, a workflow-only
-contract, a tracker interface with a worked Notion adapter, and a copy-in
-installer that records exactly what it copied. There are no runtime
-dependencies, the installer creates no symlinks, and it makes no network access
-at install time. It requires Node 20 or newer.
+The kit is prose, not a framework. It ships a workflow-only contract, a tracker
+interface with a worked Notion adapter, and an installer that records exactly
+what it copied. There are no runtime dependencies, the installer creates no
+symlinks, and it makes no network access at install time. It requires Node 20 or
+newer.
+
+Two properties keep the token cost low and the copy auditable:
+
+- **Curation over collection.** Each skill covers one stage or one on-demand
+  discipline, so the model reads a small, high-signal set instead of a full
+  library.
+- **Deterministic copies.** `provenance.json`, `UPSTREAM.md`, and the lockfile
+  record source, commit, license, and SHA-256 per file; `--check` recomputes
+  them. The installer's default **core** profile holds only the eight skills the
+  cycle reads, so on-demand skills cost no context until you install them.
 
 ## Quick start
 
@@ -23,6 +35,21 @@ npx github:Sudigital/agent-cycle#v0.5.2 install --target . --both --with-docs
 That writes `.omp/skills/` and `.claude/skills/`, then copies `CLAUDE.md`,
 `docs/agents/`, and `adapters/` into the project root. It refuses to overwrite
 an existing `CLAUDE.md`, `docs/agents/`, or `adapters/`; merge those manually.
+
+The default install is the **core profile**: `grill-with-docs`, `grilling`,
+`domain-modeling`, `to-spec`, `notion-cli`, `tdd`, `code-review-and-quality`,
+and `handoff`. Add on-demand skills explicitly:
+
+```bash
+# every skill
+npx github:Sudigital/agent-cycle#v0.5.2 install --target . --both --with-docs --all
+
+# named skills only; the flag is repeatable and accepts a comma-separated list
+npx github:Sudigital/agent-cycle#v0.5.2 install --target . --both --with-docs --skill pentest --skill shadcn
+```
+
+Re-installing with a different profile prunes the skill files the previous lock
+named, so `--all` followed by a plain `install` leaves the core profile.
 
 Skills only, into an existing project:
 
@@ -45,8 +72,10 @@ npx github:Sudigital/agent-cycle#v0.5.2 --check --target . --both --with-docs
 ```
 
 `--check` recomputes the hashes and exits non-zero when a file is missing,
-changed, or the lock names a different source or tag. It refuses symlinked
-targets and paths. `--strict` also fails on files the lock does not name.
+changed, or the lock names a different source or tag. With no profile flag it
+verifies the profile the lock records; pass `--all` or `--skill` to assert a
+different selection. It refuses symlinked targets and paths. `--strict` also
+fails on files the lock does not name.
 Re-run `install` to repair the copy. The npx tarball has no git metadata, so its
 lock records the tag and hashes without a commit.
 
@@ -54,7 +83,7 @@ lock records the tag and hashes without a commit.
 
 | Path                     | Purpose                                                                            |
 | ------------------------ | ---------------------------------------------------------------------------------- |
-| `skills/`                | The fifteen portable skills, one directory per skill.                              |
+| `skills/`                | The seventeen portable skills, one directory per skill; the core profile is eight. |
 | `CLAUDE.md`              | The workflow contract: five stages, the approval gate, handoffs, token discipline. |
 | `AGENTS.md`              | Relative symlink to `CLAUDE.md` for hosts that read that name.                     |
 | `docs/agents/tracker.md` | The tracker interface every adapter implements.                                    |
@@ -105,6 +134,8 @@ blocker.
 | ------------------------------- | -------------------------------------- |
 | `grill-with-docs`               | Plan + Task                            |
 | `grilling`                      | Plan                                   |
+| `domain-modeling`               | Plan + Task — paper trail              |
+| `to-spec`                       | Plan + Task — no-interview spec        |
 | `notion-cli`                    | Plan + Task (worked tracker adapter)   |
 | `tdd`                           | Build                                  |
 | `code-review-and-quality`       | Verify                                 |
@@ -118,6 +149,9 @@ blocker.
 | `frontend-design`               | On demand — frontend                   |
 | `product-brainstorming`         | Before Plan — optional ideation        |
 | `llm-wiki`                      | Before Plan — optional research wiki   |
+
+The first eight rows are the core profile installed by default; the rest are on
+demand.
 
 ## Adapting the contract
 
