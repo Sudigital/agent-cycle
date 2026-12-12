@@ -82,19 +82,19 @@ lock records the tag and hashes without a commit.
 
 ## What is in the box
 
-| Path                     | Purpose                                                                            |
-| ------------------------ | ---------------------------------------------------------------------------------- |
-| `skills/`                | The seventeen portable skills, one directory per skill; the core profile is eight. |
-| `CLAUDE.md`              | The workflow contract: five stages, the approval gate, handoffs, token discipline. |
-| `AGENTS.md`              | Relative symlink to `CLAUDE.md` for hosts that read that name.                     |
-| `docs/agents/tracker.md` | The tracker interface every adapter implements.                                    |
-| `docs/agents/skills.md`  | Which stage loads which skill, and when.                                           |
-| `docs/agents/domain.md`  | Glossary and ADR conventions the skills consume.                                   |
-| `docs/agents/review.md`  | CI gate, human risk lane, and generated-artefact review policy.                    |
-| `docs/agents/prompt.md`  | Copy-paste prompt for running the whole cycle end to end.                          |
-| `adapters/notion/`       | Worked adapter: `ntn` mechanics, schema, and status mapping.                       |
-| `provenance.json`        | One row per skill: path, classification, source, commit, license, license file.    |
-| `UPSTREAM.md`            | The upstream pins behind the adapted and vendored skills.                          |
+| Path                     | Purpose                                                                                                   |
+| ------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `skills/`                | The seventeen portable skills, one directory per skill; the core profile is eight.                        |
+| `CLAUDE.md`              | The workflow contract: five stages, the approval gate, per-stack check gates, handoffs, token discipline. |
+| `AGENTS.md`              | Relative symlink to `CLAUDE.md` for hosts that read that name.                                            |
+| `docs/agents/tracker.md` | The tracker interface every adapter implements.                                                           |
+| `docs/agents/skills.md`  | Which stage loads which skill, and when.                                                                  |
+| `docs/agents/domain.md`  | Glossary and ADR conventions the skills consume.                                                          |
+| `docs/agents/review.md`  | CI gate, human risk lane, and generated-artefact review policy.                                           |
+| `docs/agents/prompt.md`  | Copy-paste prompt for running the whole cycle end to end.                                                 |
+| `adapters/notion/`       | Worked adapter: `ntn` mechanics, schema, and status mapping.                                              |
+| `provenance.json`        | One row per skill: path, classification, source, commit, license, license file.                           |
+| `UPSTREAM.md`            | The upstream pins behind the adapted and vendored skills.                                                 |
 
 Every adapted or vendored skill carries its upstream license text as
 `LICENSE.txt` in its skill directory.
@@ -157,9 +157,15 @@ demand.
 ## Adapting the contract
 
 `CLAUDE.md` uses placeholders for the ticket prefix, tracker data source, base
-branch, and test/lint/format commands. A consumer fills them in and adds its
-product invariants in an overlay. The kit deliberately carries no product
-rules: its skills stay useful in any repository.
+branch, the stacks the repo builds, and one full check gate per stack (narrow
+test, typecheck, lint, format, format check, and warning-free build). The `ts`
+block is the default; a `rust` block ships beside it with Cargo commands that
+deny warnings and an optional `<RUST_SKILL>` to load before the gate. A gate
+passes only at zero errors and zero warnings: a warning is a failure to fix,
+never something to silence with a higher threshold. A consumer fills in the
+blocks it uses and adds its product invariants in an overlay. The kit
+deliberately carries no product rules: its skills stay useful in any
+repository.
 
 For a tracker other than Notion, implement the operations in
 `docs/agents/tracker.md` as one adapter skill and keep the six canonical status
