@@ -29,7 +29,7 @@ Two properties keep the token cost low and the copy auditable:
 A fresh project installs the skills and the contract they reference:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.7.0 install --target . --both --with-docs
+npx github:Sudigital/agent-cycle#v0.8.0 install --target . --both --with-docs
 ```
 
 That writes `.omp/skills/` and `.claude/skills/`, copies `CLAUDE.md`,
@@ -43,10 +43,10 @@ and `handoff`. Choose on-demand skills explicitly:
 
 ```bash
 # every skill
-npx github:Sudigital/agent-cycle#v0.7.0 install --target . --both --with-docs --all
+npx github:Sudigital/agent-cycle#v0.8.0 install --target . --both --with-docs --all
 
 # named skills only; the flag is repeatable and accepts a comma-separated list
-npx github:Sudigital/agent-cycle#v0.7.0 install --target . --both --with-docs --skill pentest --skill shadcn
+npx github:Sudigital/agent-cycle#v0.8.0 install --target . --both --with-docs --skill pentest --skill shadcn
 ```
 
 A selection replaces the profile rather than adding to it: `--skill pentest`
@@ -58,8 +58,8 @@ with no profile follows it, and `--core`, `--all`, or `--skill` asserts one.
 Skills only, into an existing project:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.7.0 install --target .omp/skills
-npx github:Sudigital/agent-cycle#v0.7.0 install --target .claude/skills
+npx github:Sudigital/agent-cycle#v0.8.0 install --target .omp/skills
+npx github:Sudigital/agent-cycle#v0.8.0 install --target .claude/skills
 ```
 
 The skills reference `docs/agents/` and `adapters/`; copy those from a checkout
@@ -71,8 +71,8 @@ Each skills install writes `.skills-lock.json`; `--with-docs` also writes
 installed from a git checkout, and a SHA-256 per file. Verify at any time:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.7.0 --check --target .omp/skills
-npx github:Sudigital/agent-cycle#v0.7.0 --check --target . --both --with-docs
+npx github:Sudigital/agent-cycle#v0.8.0 --check --target .omp/skills
+npx github:Sudigital/agent-cycle#v0.8.0 --check --target . --both --with-docs
 ```
 
 `--check` recomputes the hashes and exits non-zero when a file is missing,
