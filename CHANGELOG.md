@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-12
+
 ### Added
 
 - Per-stack check gates in the contract: `<STACKS>` names the stacks a repo
@@ -201,6 +203,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README quick start installs the contract the skills reference, and the
   commit caveat for tarball installs is documented.
 
+[0.7.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.6.0
 [0.5.2]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.5.2
 [0.5.1]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.5.1
