@@ -158,11 +158,14 @@ demand.
 
 `CLAUDE.md` uses placeholders for the ticket prefix, tracker data source, base
 branch, the stacks the repo builds, and one full check gate per stack (narrow
-test, typecheck, lint, format, and format check). The `ts` block is the default;
-a `rust` block ships beside it with Cargo commands and an optional `<RUST_SKILL>`
-to load before the gate. A consumer fills in the blocks it uses and adds its
-product invariants in an overlay. The kit deliberately carries no product
-rules: its skills stay useful in any repository.
+test, typecheck, lint, format, format check, and warning-free build). The `ts`
+block is the default; a `rust` block ships beside it with Cargo commands that
+deny warnings and an optional `<RUST_SKILL>` to load before the gate. A gate
+passes only at zero errors and zero warnings: a warning is a failure to fix,
+never something to silence with a higher threshold. A consumer fills in the
+blocks it uses and adds its product invariants in an overlay. The kit
+deliberately carries no product rules: its skills stay useful in any
+repository.
 
 For a tracker other than Notion, implement the operations in
 `docs/agents/tracker.md` as one adapter skill and keep the six canonical status

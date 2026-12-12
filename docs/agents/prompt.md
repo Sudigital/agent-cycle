@@ -19,7 +19,7 @@ Inputs:
 - Goal: <what to change and why>
 - Repo: <path or URL>
 - Tracker: <data source>; ticket prefix: <PREFIX>; base branch: <BASE>
-- Stacks: <ts, rust, ...>; gate per stack: <test, typecheck, lint, format, format-check commands>
+- Stacks: <ts, rust, ...>; gate per stack: <test, typecheck, lint, format, format-check, build commands>; gate passes only at zero errors and zero warnings
 - Non-goals: <what is out of scope>
 
 If a handoff exists for this ticket, read it first and compare its HEAD with
@@ -57,9 +57,11 @@ exactly one ticket, set it to the adapter's planned state, write the ticket body
 Use skill://tdd. Read the handoff first. Write the failing test first, one
 acceptance criterion per slice, then the smallest change that passes it. Tick a
 plan step only where its proof exists. Run only the touched stack's full gate:
-narrow test, typecheck, lint, format, and format check; do not run another
-stack's gate or the full suite unless I ask. Load the configured Rust skill
-before a Rust gate. Rename any generated Drizzle migration to a deterministic
+narrow test, typecheck, lint, format, format check, and build, all at zero
+errors and zero warnings; do not run another stack's gate or the full suite
+unless I ask. A warning fails the gate — fix the cause, never raise a threshold
+or allow the lint. Load the configured Rust skill before a Rust gate. Rename
+any generated Drizzle migration to a deterministic
 `<sequence>_<snake_case>.sql` name and update its journal tag; never keep the
 random suffix.
 

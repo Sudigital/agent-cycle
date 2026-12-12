@@ -55,9 +55,11 @@ the task changes a frontend workspace, never for backend-only or docs work.
 
 **Stack gates are scoped too.** `<STACKS>` in `CLAUDE.md` names the stacks the
 repo builds, and **Full gate per stack** carries one complete check block per
-stack: narrow test, typecheck, lint, format, and format check. Build and Verify
-run only the block for the workspace the change touches. A Rust change also
-loads the optional `<RUST_SKILL>` before its gate when the consumer sets it.
+stack: narrow test, typecheck, lint, format, format check, and warning-free
+build. Build and Verify run only the block for the workspace the change
+touches. A gate must finish at zero errors and zero warnings; a warning is a
+failure to fix, never something to silence. A Rust change also loads the
+optional `<RUST_SKILL>` before its gate when the consumer sets it.
 
 ## Invocation
 
