@@ -1,7 +1,9 @@
 # Review and merge policy
 
 `skill://code-review-and-quality` is the independent pass over a diff. CI is the
-mandatory reviewer: a change merges only after the checks are green. A review
+mandatory reviewer: a change merges only after the checks are green. The gate is
+per stack (`CLAUDE.md` → **Full gate per stack**): a change passes the gate of
+every stack it touches, and CI runs each declared stack's full suite. A review
 that finds no issues does not replace the checks, and a green check does not
 replace the review.
 

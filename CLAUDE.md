@@ -17,16 +17,45 @@
 Set these once per consumer. The skills read them from this file and the
 environment; no skill hard-codes a board id, a ticket prefix, or a command.
 
-| Placeholder              | Meaning                                                                  | Example                     |
-| ------------------------ | ------------------------------------------------------------------------ | --------------------------- |
-| `<TICKET_PREFIX>`        | Human-readable ticket prefix                                             | `AC`                        |
-| `<TRACKER_DATA_SOURCE>`  | Board or data-source identifier, preferably an environment variable name | `NOTION_TASKS_DATA_SOURCE`  |
-| `<BASE_BRANCH>`          | Branch every task branch is cut from                                     | `main`                      |
-| `<TEST_COMMAND>`         | Narrow test command for one file                                         | `npm test -- <file>`        |
-| `<TYPECHECK_COMMAND>`    | Typecheck command                                                        | `tsc --noEmit`              |
-| `<LINT_COMMAND>`         | Scoped lint command                                                      | `npx oxlint <paths>`        |
-| `<FORMAT_COMMAND>`       | Format command                                                           | `npx oxfmt --write <paths>` |
-| `<FORMAT_CHECK_COMMAND>` | Non-mutating format check                                                | `npx oxfmt --check <paths>` |
+| Placeholder             | Meaning                                                                  | Example                    |
+| ----------------------- | ------------------------------------------------------------------------ | -------------------------- |
+| `<TICKET_PREFIX>`       | Human-readable ticket prefix                                             | `AC`                       |
+| `<TRACKER_DATA_SOURCE>` | Board or data-source identifier, preferably an environment variable name | `NOTION_TASKS_DATA_SOURCE` |
+| `<BASE_BRANCH>`         | Branch every task branch is cut from                                     | `main`                     |
+| `<STACKS>`              | Comma-separated stack keys this repo builds; one full gate per key below | `ts, rust`                 |
+
+### Full gate per stack
+
+The gate is the complete check set for a change: narrow test, typecheck, lint,
+format, and non-mutating format check. Fill one block per key named in
+`<STACKS>` and delete the rest; a single-stack repo may omit `<STACKS>` and
+keep only its block. Run only the block for the workspace the change touches,
+never another stack's gate.
+
+**`ts` — TypeScript / Node**
+
+| Placeholder              | Meaning                          | Example                     |
+| ------------------------ | -------------------------------- | --------------------------- |
+| `<TEST_COMMAND>`         | Narrow test command for one file | `npm test -- <file>`        |
+| `<TYPECHECK_COMMAND>`    | Typecheck command                | `tsc --noEmit`              |
+| `<LINT_COMMAND>`         | Scoped lint command              | `npx oxlint <paths>`        |
+| `<FORMAT_COMMAND>`       | Format command                   | `npx oxfmt --write <paths>` |
+| `<FORMAT_CHECK_COMMAND>` | Non-mutating format check        | `npx oxfmt --check <paths>` |
+
+**`rust` — Rust / Cargo**
+
+| Placeholder                   | Meaning                                   | Example                                                    |
+| ----------------------------- | ----------------------------------------- | ---------------------------------------------------------- |
+| `<RUST_TEST_COMMAND>`         | Narrow test command for one file or crate | `cargo test -p <crate> <filter>`                           |
+| `<RUST_CHECK_COMMAND>`        | Typecheck command                         | `cargo check --all-targets`                                |
+| `<RUST_LINT_COMMAND>`         | Scoped lint command                       | `cargo clippy --all-targets --all-features -- -D warnings` |
+| `<RUST_FORMAT_COMMAND>`       | Format command                            | `cargo fmt`                                                |
+| `<RUST_FORMAT_CHECK_COMMAND>` | Non-mutating format check                 | `cargo fmt --check`                                        |
+| `<RUST_SKILL>`                | Rust conventions skill, when installed    | `rust`                                                     |
+
+`<RUST_SKILL>` is optional: when `<STACKS>` names `rust`, Build and Verify load
+that skill before the Rust gate. Leave it blank when the host has no Rust
+skill. A gate runs only for a change in its own stack.
 
 ## Read first
 
@@ -84,15 +113,17 @@ the approval gate, tracker record, and branch still apply.
 ### 3. Build — `skill://tdd` (fresh context)
 
 Failing test first, then the smallest change that passes; refactor green. Run
-the one test file, `<TYPECHECK_COMMAND>`, and scoped lint/format; the full suite
-and release build are the user's. Keep the ticket's seams, do not mock the unit
-under test, and never broaden the ticket.
+the gate for the touched stack from **Full gate per stack**: the one test file,
+typecheck, scoped lint, and format check; the full suite and release build are
+the user's. Load `<RUST_SKILL>` first when the change touches Rust. Keep the
+ticket's seams, do not mock the unit under test, and never broaden the ticket.
 
 ### 4. Verify — `skill://code-review-and-quality` (fresh context)
 
 One `git diff` pass, loaded with only the ticket's spec and the linked ADR ids:
-correctness, readability, architecture, security, performance. Load no other
-source unless a finding needs it. Label findings Required/Recommended/Optional,
+correctness, readability, architecture, security, performance. Load
+`<RUST_SKILL>` when the diff touches Rust. Load no other source unless a
+finding needs it. Label findings Required/Recommended/Optional,
 never rewrite silently. Keep them in the handoff while any finding is open; post a PR status
 comment only once every finding is fixed, and only then as **Approve**. The
 verdict is not merge authorization.
@@ -229,15 +260,18 @@ and `docs/agents/tracker.md` is the interface.
 - **Isolate to the active workspace.** Run the package or workspace script, not
   a root-wide task, when one workspace is in scope.
 - **Tests run single-run.** Never watch mode.
-- **Typecheck:** `<TYPECHECK_COMMAND>`, or the workspace's `typecheck` script.
-  Report the exact command you ran.
+- **Typecheck:** the touched stack's typecheck gate — `<TYPECHECK_COMMAND>` for
+  `ts`, `<RUST_CHECK_COMMAND>` for `rust` — or the workspace's `typecheck`
+  script. Report the exact command you ran.
 - A dev server is the user's: hand off the command and the click-path, never
   start it.
 - Never declare a change verified from a build artifact or a cached result.
 - Run the narrowest check that covers the change: one test file, scoped lint and
   format. A root-wide check dumps context you then pay for on every turn.
-- A change that touches only docs or config skips red/green:
-  `<FORMAT_CHECK_COMMAND>` and scoped lint on the touched paths are its test.
+- **Gate per stack.** Run only the block for the workspace the change touches
+  (see **Full gate per stack**); never run another stack's gate.
+- A change that touches only docs or config skips red/green: the touched
+  stack's format check and scoped lint on those paths are its test.
 
 ## Browser relay forms
 

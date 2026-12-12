@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Per-stack check gates in the contract: `<STACKS>` names the stacks a repo
+  builds, and each stack fills a complete gate (narrow test, typecheck, lint,
+  format, format check). The `ts` block keeps `<TEST_COMMAND>` through
+  `<FORMAT_CHECK_COMMAND>`; the `rust` block adds `<RUST_TEST_COMMAND>`,
+  `<RUST_CHECK_COMMAND>`, `<RUST_LINT_COMMAND>`, `<RUST_FORMAT_COMMAND>`,
+  `<RUST_FORMAT_CHECK_COMMAND>`, and the optional `<RUST_SKILL>` loaded before
+  Build and Verify on a Rust change.
+
 ## [0.6.0] - 2026-12-11
 
 ### Added

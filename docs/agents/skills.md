@@ -53,6 +53,12 @@ worked Notion adapter is `adapters/notion/`, with the agent skill at
 **Frontend skills are scoped.** `shadcn` and `frontend-design` load only when
 the task changes a frontend workspace, never for backend-only or docs work.
 
+**Stack gates are scoped too.** `<STACKS>` in `CLAUDE.md` names the stacks the
+repo builds, and **Full gate per stack** carries one complete check block per
+stack: narrow test, typecheck, lint, format, and format check. Build and Verify
+run only the block for the workspace the change touches. A Rust change also
+loads the optional `<RUST_SKILL>` before its gate when the consumer sets it.
+
 ## Invocation
 
 - `grill-with-docs`, `to-spec`, `handoff`, `improve-codebase-architecture`,
@@ -70,8 +76,8 @@ the task changes a frontend workspace, never for backend-only or docs work.
 - `domain-modeling` is model-invocable for terminology, glossary, and ADR work;
   it follows the layout in `docs/agents/domain.md`.
 - `tdd` and `code-review-and-quality` are read by the agent to drive Build and
-  Verify; each states its start (read the handoff, check `HEAD`) and finish
-  (overwrite it for the next phase).
+  Verify; each runs the touched stack's gate and states its start (read the
+  handoff, check `HEAD`) and finish (overwrite it for the next phase).
 - `handoff` is the canonical writer: ticket path and repo fallback, compact
   12-line turn format, full 40-line stage format, `HEAD` guard, subagent block,
   and the rule never to commit it.
