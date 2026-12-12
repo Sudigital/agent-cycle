@@ -32,9 +32,10 @@ A fresh project installs the skills and the contract they reference:
 npx github:Sudigital/agent-cycle#v0.7.0 install --target . --both --with-docs
 ```
 
-That writes `.omp/skills/` and `.claude/skills/`, then copies `CLAUDE.md`,
-`docs/agents/`, and `adapters/` into the project root. It refuses to overwrite
-an existing `CLAUDE.md`, `docs/agents/`, or `adapters/`; merge those manually.
+That writes `.omp/skills/` and `.claude/skills/`, copies `CLAUDE.md`,
+`docs/agents/`, and `adapters/` into the project root, and installs each stack
+gate as `.claude/rules/<stack>.md`. It refuses to overwrite an existing
+contract file, including a gate rule; merge those manually.
 
 The default install is the **core profile**: `grill-with-docs`, `grilling`,
 `domain-modeling`, `to-spec`, `notion-cli`, `tdd`, `code-review-and-quality`,
@@ -82,19 +83,20 @@ lock records the tag and hashes without a commit.
 
 ## What is in the box
 
-| Path                     | Purpose                                                                                                   |
-| ------------------------ | --------------------------------------------------------------------------------------------------------- |
-| `skills/`                | The seventeen portable skills, one directory per skill; the core profile is eight.                        |
-| `CLAUDE.md`              | The workflow contract: five stages, the approval gate, per-stack check gates, handoffs, token discipline. |
-| `AGENTS.md`              | Relative symlink to `CLAUDE.md` for hosts that read that name.                                            |
-| `docs/agents/tracker.md` | The tracker interface every adapter implements.                                                           |
-| `docs/agents/skills.md`  | Which stage loads which skill, and when.                                                                  |
-| `docs/agents/domain.md`  | Glossary and ADR conventions the skills consume.                                                          |
-| `docs/agents/review.md`  | CI gate, human risk lane, and generated-artefact review policy.                                           |
-| `docs/agents/prompt.md`  | Copy-paste prompt for running the whole cycle end to end.                                                 |
-| `adapters/notion/`       | Worked adapter: `ntn` mechanics, schema, and status mapping.                                              |
-| `provenance.json`        | One row per skill: path, classification, source, commit, license, license file.                           |
-| `UPSTREAM.md`            | The upstream pins behind the adapted and vendored skills.                                                 |
+| Path                     | Purpose                                                                                                  |
+| ------------------------ | -------------------------------------------------------------------------------------------------------- |
+| `skills/`                | The seventeen portable skills, one directory per skill; the core profile is eight.                       |
+| `CLAUDE.md`              | The workflow contract: five stages, the approval gate, gate-rule resolution, handoffs, token discipline. |
+| `AGENTS.md`              | Relative symlink to `CLAUDE.md` for hosts that read that name.                                           |
+| `docs/agents/gates/`     | Per-stack check-gate templates, installed as `.claude/rules/<stack>.md`.                                 |
+| `docs/agents/tracker.md` | The tracker interface every adapter implements.                                                          |
+| `docs/agents/skills.md`  | Which stage loads which skill, and when.                                                                 |
+| `docs/agents/domain.md`  | Glossary and ADR conventions the skills consume.                                                         |
+| `docs/agents/review.md`  | CI gate, human risk lane, and generated-artefact review policy.                                          |
+| `docs/agents/prompt.md`  | Copy-paste prompt for running the whole cycle end to end.                                                |
+| `adapters/notion/`       | Worked adapter: `ntn` mechanics, schema, and status mapping.                                             |
+| `provenance.json`        | One row per skill: path, classification, source, commit, license, license file.                          |
+| `UPSTREAM.md`            | The upstream pins behind the adapted and vendored skills.                                                |
 
 Every adapted or vendored skill carries its upstream license text as
 `LICENSE.txt` in its skill directory.

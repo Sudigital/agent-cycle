@@ -22,46 +22,27 @@ environment; no skill hard-codes a board id, a ticket prefix, or a command.
 | `<TICKET_PREFIX>`       | Human-readable ticket prefix                                             | `AC`                       |
 | `<TRACKER_DATA_SOURCE>` | Board or data-source identifier, preferably an environment variable name | `NOTION_TASKS_DATA_SOURCE` |
 | `<BASE_BRANCH>`         | Branch every task branch is cut from                                     | `main`                     |
-| `<STACKS>`              | Comma-separated stack keys this repo builds; one full gate per key below | `ts, rust`                 |
+| `<STACKS>`              | Comma-separated stack keys, each with a gate rule under `.claude/rules/` | `ts, rust`                 |
+| `<RUST_SKILL>`          | Rust conventions skill, when installed                                   | `rust`                     |
 
-### Full gate per stack
+## Gates
 
-The gate is the complete check set for a change: narrow test, typecheck, lint,
+Each stack's commands live in its own gate file. `--with-docs` installs
+`docs/agents/gates/<stack>.md` from the kit as `.claude/rules/<stack>.md`;
+Claude Code loads a rule when a change touches a path in its `paths`
+frontmatter, and a host without path-scoped rules reads the same file for the
+touched stack. Run only the gate files for the paths a change touches, never
+another stack's gate.
+
+A gate is the complete check set for a change: narrow test, typecheck, lint,
 format, non-mutating format check, and build. It must finish with zero errors
 and zero warnings. A warning in any step — compiler, linter, or bundler, such
 as a chunk larger than `chunkSizeWarningLimit` — fails the gate: fix the cause
 (code-split, manual chunks, remove the lint) and never silence it by raising a
-threshold or allowing the warning. Fill one block per key named in `<STACKS>`
-and delete the rest; a single-stack repo may omit `<STACKS>` and keep only its
-block. Run only the block for the workspace the change touches, never another
-stack's gate.
+threshold or allowing the warning.
 
-**`ts` — TypeScript / Node**
-
-| Placeholder              | Meaning                          | Example                              |
-| ------------------------ | -------------------------------- | ------------------------------------ |
-| `<TEST_COMMAND>`         | Narrow test command for one file | `npm test -- <file>`                 |
-| `<TYPECHECK_COMMAND>`    | Typecheck command                | `tsc --noEmit`                       |
-| `<LINT_COMMAND>`         | Scoped lint command              | `npx oxlint --deny-warnings <paths>` |
-| `<FORMAT_COMMAND>`       | Format command                   | `npx oxfmt --write <paths>`          |
-| `<FORMAT_CHECK_COMMAND>` | Non-mutating format check        | `npx oxfmt --check <paths>`          |
-| `<BUILD_COMMAND>`        | Build command, warning-free      | `npm run build`                      |
-
-**`rust` — Rust / Cargo**
-
-| Placeholder                   | Meaning                                   | Example                                                    |
-| ----------------------------- | ----------------------------------------- | ---------------------------------------------------------- |
-| `<RUST_TEST_COMMAND>`         | Narrow test command for one file or crate | `RUSTFLAGS="-D warnings" cargo test -p <crate> <filter>`   |
-| `<RUST_CHECK_COMMAND>`        | Typecheck command                         | `RUSTFLAGS="-D warnings" cargo check --all-targets`        |
-| `<RUST_LINT_COMMAND>`         | Scoped lint command                       | `cargo clippy --all-targets --all-features -- -D warnings` |
-| `<RUST_FORMAT_COMMAND>`       | Format command                            | `cargo fmt`                                                |
-| `<RUST_FORMAT_CHECK_COMMAND>` | Non-mutating format check                 | `cargo fmt --check`                                        |
-| `<RUST_BUILD_COMMAND>`        | Build command, warnings denied            | `RUSTFLAGS="-D warnings" cargo build --all-targets`        |
-| `<RUST_SKILL>`                | Rust conventions skill, when installed    | `rust`                                                     |
-
-`<RUST_SKILL>` is optional: when `<STACKS>` names `rust`, Build and Verify load
-that skill before the Rust gate. Leave it blank when the host has no Rust
-skill. A gate runs only for a change in its own stack.
+`<RUST_SKILL>` is optional: before the Rust gate, load that skill when the host
+has it. Leave it blank otherwise.
 
 ## Read first
 
@@ -119,7 +100,7 @@ the approval gate, tracker record, and branch still apply.
 ### 3. Build — `skill://tdd` (fresh context)
 
 Failing test first, then the smallest change that passes; refactor green. Run
-the gate for the touched stack from **Full gate per stack** — narrow test,
+the gate for the touched stack from **Gates** — narrow test,
 typecheck, scoped lint, format check, and warning-free build; the full suite is
 the user's. A warning in any step fails the gate: fix the cause, never suppress
 it. Load `<RUST_SKILL>` first when the change touches Rust. Keep the ticket's
@@ -269,16 +250,15 @@ and `docs/agents/tracker.md` is the interface.
 - **Tests run single-run.** Never watch mode.
 - **Zero warnings.** A gate passes only with no error and no warning; fix the
   cause instead of raising a threshold or allowing the lint.
-- **Typecheck:** the touched stack's typecheck gate — `<TYPECHECK_COMMAND>` for
-  `ts`, `<RUST_CHECK_COMMAND>` for `rust` — or the workspace's `typecheck`
-  script. Report the exact command you ran.
+- **Typecheck:** the touched stack's typecheck command in its gate file, or the
+  workspace's `typecheck` script. Report the exact command you ran.
 - A dev server is the user's: hand off the command and the click-path, never
   start it.
 - Never declare a change verified from a build artifact or a cached result.
 - Run the narrowest check that covers the change: one test file, scoped lint and
   format. A root-wide check dumps context you then pay for on every turn.
-- **Gate per stack.** Run only the block for the workspace the change touches
-  (see **Full gate per stack**); never run another stack's gate.
+- **Gate per stack.** Run only the gate file for the workspace the change
+  touches (see **Gates**); never run another stack's gate.
 - A change that touches only docs or config skips red/green: the touched
   stack's format check and scoped lint on those paths are its test.
 

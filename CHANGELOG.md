@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Per-stack check gates move out of `CLAUDE.md` into
+  `docs/agents/gates/{ts,rust}.md`, installed as `.claude/rules/<stack>.md`.
+  Claude Code loads a stack's rule only when a change touches its `paths`;
+  hosts without path-scoped rules read the same file for the touched stack.
+  `--with-docs` installs the rules, and `docs/agents/gates/` is kept out of the
+  `docs/agents/` copy so the gate has one source.
+- `code-review-and-quality` names the stack's dependency audit (`npm audit`,
+  `cargo audit`, `pip-audit`) instead of only the npm command.
+
 ## [0.7.0] - 2026-12-12
 
 ### Added

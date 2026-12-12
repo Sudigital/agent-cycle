@@ -54,12 +54,14 @@ worked Notion adapter is `adapters/notion/`, with the agent skill at
 the task changes a frontend workspace, never for backend-only or docs work.
 
 **Stack gates are scoped too.** `<STACKS>` in `CLAUDE.md` names the stacks the
-repo builds, and **Full gate per stack** carries one complete check block per
-stack: narrow test, typecheck, lint, format, format check, and warning-free
-build. Build and Verify run only the block for the workspace the change
-touches. A gate must finish at zero errors and zero warnings; a warning is a
-failure to fix, never something to silence. A Rust change also loads the
-optional `<RUST_SKILL>` before its gate when the consumer sets it.
+repo builds, and **Gates** installs one rule per stack at
+`.claude/rules/<stack>.md`: narrow test, typecheck, lint, format, format check,
+and warning-free build, all at zero errors and zero warnings. Claude Code loads
+the rule when a change touches its `paths`; a host without path-scoped rules
+reads the same file for the touched stack. Build and Verify run only the rule
+for the workspace the change touches. A warning is a failure to fix, never
+something to silence. A Rust change also loads the optional `<RUST_SKILL>`
+before its gate when the consumer sets it.
 
 ## Invocation
 
