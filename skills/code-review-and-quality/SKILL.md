@@ -292,7 +292,7 @@ Part of code review is dependency review:
 1. Does the existing stack solve this? (Often it does.)
 2. How large is the dependency? (Check bundle impact.)
 3. Is it actively maintained? (Check last commit, open issues.)
-4. Does it have known vulnerabilities? (`npm audit`)
+4. Does it have known vulnerabilities? (Run the stack's dependency audit: `npm audit`, `cargo audit`, `pip-audit`.)
 5. What's the license? (Must be compatible with the project.)
 
 **Rule:** Prefer standard library and existing utilities over new dependencies. Every dependency is a liability.
@@ -305,7 +305,7 @@ Part of code review is dependency review:
 4. **Mind the transitive graph.** Most installed packages are ones nobody chose directly. Review the lockfile diff, not just `package.json`; a single direct bump can pull in dozens of indirect changes.
 5. **Keep the lockfile honest.** Commit it, review its diff, and never hand-edit it. The lockfile is the thing that actually pins what ships.
 
-Triaging `npm audit` findings: a published advisory against a direct dependency is Required; a transitive one is Required when the path is reachable from shipped code, otherwise Optional with the advisory linked. Typosquats and compromised-maintainer releases are Critical.
+Triaging dependency-audit findings (`npm audit`, `cargo audit`, `pip-audit`): a published advisory against a direct dependency is Required; a transitive one is Required when the path is reachable from shipped code, otherwise Optional with the advisory linked. Typosquats and compromised-maintainer releases are Critical.
 
 ## The Review Checklist
 
