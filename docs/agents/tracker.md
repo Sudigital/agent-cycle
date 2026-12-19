@@ -10,11 +10,11 @@ client.
 
 The consumer sets these in `CLAUDE.md` or its environment:
 
-| Name                    | Meaning                         | Example                                          |
-| ----------------------- | ------------------------------- | ------------------------------------------------ |
-| `<TICKET_PREFIX>`       | Human-readable ticket prefix    | `AC`                                             |
-| `<TRACKER_DATA_SOURCE>` | Board or data-source identifier | an environment variable name, never a literal id |
-| `<BASE_BRANCH>`         | Branch task branches are cut from | `main` or `dev`                                |
+| Name                    | Meaning                           | Example                                          |
+| ----------------------- | --------------------------------- | ------------------------------------------------ |
+| `<TICKET_PREFIX>`       | Human-readable ticket prefix      | `AC`                                             |
+| `<TRACKER_DATA_SOURCE>` | Board or data-source identifier   | an environment variable name, never a literal id |
+| `<BASE_BRANCH>`         | Branch task branches are cut from | `main` or `dev`                                  |
 
 ## Work marker
 
@@ -27,18 +27,18 @@ and keys the handoff as `$TMPDIR/<ticket>-handoff.md`.
 Every adapter implements these. Names are stable; payload shapes are the
 adapter's business.
 
-| Operation    | Input                                              | Result                        |
-| ------------ | -------------------------------------------------- | ----------------------------- |
+| Operation    | Input                                              | Result                             |
+| ------------ | -------------------------------------------------- | ---------------------------------- |
 | `find`       | title fragment or ticket id                        | candidates: id, title, status, url |
-| `read`       | ticket id                                          | body: plan, decisions, comments |
-| `create`     | title, type, priority, effort, points, description | the ticket                    |
-| `appendBody` | ticket id, Markdown                                | section appended to the body  |
-| `appendPlan` | ticket id, ordered steps                           | the `Plan` block              |
-| `tick`       | ticket id, step                                    | step complete                 |
-| `comment`    | ticket id, Markdown                                | comment appended              |
-| `setStatus`  | ticket id, canonical status                        | new status                    |
-| `claim`      | ticket id, assignee                                | ticket assigned               |
-| `archive`    | ticket id                                          | ticket archived, never deleted |
+| `read`       | ticket id                                          | body: plan, decisions, comments    |
+| `create`     | title, type, priority, effort, points, description | the ticket                         |
+| `appendBody` | ticket id, Markdown                                | section appended to the body       |
+| `appendPlan` | ticket id, ordered steps                           | the `Plan` block                   |
+| `tick`       | ticket id, step                                    | step complete                      |
+| `comment`    | ticket id, Markdown                                | comment appended                   |
+| `setStatus`  | ticket id, canonical status                        | new status                         |
+| `claim`      | ticket id, assignee                                | ticket assigned                    |
+| `archive`    | ticket id                                          | ticket archived, never deleted     |
 
 `find` is the only read before the approval gate. `create`, `appendBody`,
 `appendPlan`, and the first `setStatus` happen only after approval.
@@ -47,13 +47,13 @@ adapter's business.
 
 The adapter maps these six roles; the stored label is its own.
 
-| Role          | Used when                                      |
-| ------------- | ---------------------------------------------- |
-| `backlog`     | not started or needs triage                    |
-| `planned`     | approved, specified, ready for Build           |
-| `in-progress` | Build started                                  |
-| `review`      | change open for review                         |
-| `done`        | merged or otherwise complete                   |
+| Role          | Used when                                         |
+| ------------- | ------------------------------------------------- |
+| `backlog`     | not started or needs triage                       |
+| `planned`     | approved, specified, ready for Build              |
+| `in-progress` | Build started                                     |
+| `review`      | change open for review                            |
+| `done`        | merged or otherwise complete                      |
 | `blocked`     | waiting on a dependency, decision, or information |
 
 Adapters may expose extra states; the cycle depends only on these six. The
