@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-12-20
+
+### Changed
+
+- `code-review-and-quality` splits into an operational `SKILL.md` and an
+  on-demand `REVIEW-REFERENCE.md`; Verify loads ~2.9k fewer tokens.
+- `grill-with-docs` no longer reads `docs/agents/skills.md`; the interview form
+  and frontend-skill trigger now live in `CLAUDE.md`. Plan loads ~2.1k fewer
+  tokens.
+- `docs/agents/tracker.md` keeps the interface in ~1.5k tokens.
+- `CLAUDE.md` is trimmed to ~2.9k tokens; browser-relay and Drizzle procedures
+  move to `docs/agents/`, and the CI-wait rule is explicit.
+
 ## [0.8.0] - 2026-12-12
 
 ### Changed
@@ -214,6 +227,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README quick start installs the contract the skills reference, and the
   commit caveat for tarball installs is documented.
 
+[0.9.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.9.0
 [0.8.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.8.0
 [0.7.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.6.0
