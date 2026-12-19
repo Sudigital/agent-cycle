@@ -10,7 +10,7 @@ Stages 1 and 2 of the cycle: **Plan → Task** → Build → Verify → Reset. R
 
 ## 0. Start
 
-Read `GLOSSARY.md` and `docs/agents/skills.md`. Load the tracker adapter skill (for the worked example, `skill://notion-cli`) before the first interview round — it is the only tracker transport; `docs/agents/tracker.md` is the interface, and the adapter's schema page holds properties and enums. The branch is the task marker: if it names `<TICKET>` and `$TMPDIR/<ticket>-handoff.md` exists, read it per `skill://handoff` and continue from its next command instead of restarting the interview. Initialize the cycle todos: `Plan`, `Task`, `Build`, `Verify`, `Reset`, with one todo per interview round plus "docs + ADR approved" inside `Plan`.
+Read `GLOSSARY.md`. Load the tracker adapter skill (for the worked example, `skill://notion-cli`) before the first interview round — it is the only tracker transport; `docs/agents/tracker.md` is the interface, and the adapter's schema page holds properties and enums. The branch is the task marker: if it names `<TICKET>` and `$TMPDIR/<ticket>-handoff.md` exists, read it per `skill://handoff` and continue from its next command instead of restarting the interview. Initialize the cycle todos: `Plan`, `Task`, `Build`, `Verify`, `Reset`, with one todo per interview round plus "docs + ADR approved" inside `Plan`.
 
 ## 1. Plan — interview
 
