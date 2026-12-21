@@ -52,6 +52,35 @@ A frontend workspace change loads `frontend-design`; a shadcn/ui project
 (`components.json`) also loads `shadcn`. Install on demand with
 `--skill frontend-design,shadcn` or `--all`.
 
+## Delegation
+
+- **You own the checks.** No subagent, ever, for the diff review, for a gate,
+  or for any CI/CD check. Run them in this session and read the result here.
+- **Status is your own sentence.** A delegated job leaves the harness waiting,
+  the user with no reply and no idea what to do. Never spawn one to "watch",
+  "wait", or "check in the background": run the step, then say what it returned
+  in the same turn.
+- **Wait only on a command.** If something must be waited on, it is a foreground
+  command with a timeout, or a command the user runs; never an agent holding the
+  turn, never a poll loop.
+- Delegate only read-only exploration whose output the next command consumes
+  immediately, and never the stage you are in.
+
+## Speed
+
+The user delivers at the pace of your reply, so every turn is the shortest path
+from evidence to a finished step.
+
+- **One pass per change.** Batch every read, search, and edit before editing;
+  run the gate once, after the last edit of the change.
+- **No narration.** Never say what you are about to do, and never report a step
+  before it ran. The next message is a result, a question, or a handoff.
+- **Answer, don't ask.** A question the repo, the glossary, or the handoff can
+  answer is answered; ask only for a decision only the user can make.
+- **One form per round**, and the smallest one that settles the round.
+- Stop at done: no extra verification, no re-read of a passing diff, no summary
+  longer than the handoff needs.
+
 ## The 5-stage cycle
 
 One request, five stages, in this order. Do not skip a stage; do not run two at
@@ -94,7 +123,8 @@ test, and never broaden the ticket.
 
 ### 4. Verify — `skill://code-review-and-quality` (fresh context)
 
-One `git diff` pass with only the ticket's spec and the linked ADR ids:
+One `git diff` pass, read by you — never handed to a subagent — judged only
+against the ticket's spec and the linked ADR ids:
 correctness, readability, architecture, security, performance. Label findings
 Required/Recommended/Optional; never rewrite silently. Keep findings in the
 handoff while any is open. Once every finding is fixed and the checks are green,
@@ -139,7 +169,8 @@ procedure.
    only the files that change the next command. Never replay the transcript or
    re-run checks.
 5. **Subagents.** Never write the file; end with a compact `## Handoff` block;
-   the parent folds it in.
+   the parent folds it in. A delegated review, gate, or CI check is a review,
+   gate, or CI check you did not do — see **Delegation**.
 6. **Token discipline.** Read only what the next command names. Prefer
    `git diff --stat`, ranges, and one test file. Read failing lines, not logs;
    batch independent calls. Never re-read context or restate the plan, diff, or
@@ -199,11 +230,12 @@ before creating a worktree.
 - **Merge gate.** Merge only when all three hold: the review returns **Approve**
   with no Required findings, every check is green, and the user explicitly
   approves the merge in this session. "Green", "LGTM", and plan approval are not
-  merge approval; never self-merge. Never wait or poll CI on your own — wait
-  only when the user explicitly asks, for example "merge when green", then wait
-  for every check to pass and merge. When the gate holds, ask for merge approval
-  in one form — merge now or hold, plus the optional **Ask me anything** field —
-  and merge only on an explicit yes.
+  merge approval; never self-merge. Never wait or poll CI on your own, and never
+  spawn an agent to watch it: report the check status to the user, then stop.
+  Wait only when the user explicitly asks, for example "merge when green", then
+  wait for every check to pass and merge. When the gate holds, ask for merge
+  approval in one form — merge now or hold, plus the optional **Ask me
+  anything** field — and merge only on an explicit yes.
 - When the gate holds, run `gh pr merge <n> --squash --delete-branch`. Never
   `--merge` or `--rebase` unless the consumer's overlay explicitly allows it.
 - If the user holds or does not answer, leave the verdict and the exact merge
