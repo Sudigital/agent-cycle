@@ -5,6 +5,24 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.11.0] - 2026-12-21
+
+### Added
+
+- **Delegation** in `CLAUDE.md`: no subagent for the diff review, a gate, or any
+  CI/CD check, and none spawned to watch or wait in the background — a delegated
+  job leaves the harness waiting with no reply, so the status is reported in the
+  same turn as the run.
+- **Speed** in `CLAUDE.md`: one read/edit pass per change with the gate run once
+  after the last edit, no narration before a step, answer instead of asking, one
+  small form per round, and stop at done.
+
+### Changed
+
+- Verify reads the `git diff` itself, the merge gate reports check status
+  instead of spawning a watcher, and `## Handoff` §5 points a delegated check
+  back at **Delegation**.
+
 ## [0.10.0] - 2026-12-21
 
 ### Added
@@ -247,6 +265,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README quick start installs the contract the skills reference, and the
   commit caveat for tarball installs is documented.
 
+[0.11.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.11.0
 [0.10.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.10.0
 [0.9.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.9.0
 [0.8.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.8.0
