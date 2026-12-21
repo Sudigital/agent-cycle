@@ -14,8 +14,10 @@ does not replace the checks, and a green check does not replace the review.
 Start with `git diff --stat`; read only changed files, the ticket's spec, and
 the linked ADR ids, plus the ranges those files need. Do not read the whole repository, re-read a file already in context, or
 re-run a check to confirm a finding. One pass, one verdict. Keep findings in the
-handoff while any is open; post a PR status comment only once every finding is
-fixed, and only then as **Approve**.
+handoff while any is open. Once every finding is fixed and the checks are green,
+update the pull request's status comment to **Approved** in place —
+`gh pr comment <n> --edit-last`, never a second comment — and ask the user for
+merge approval.
 
 ## Risk lane
 
@@ -46,8 +48,10 @@ pull request per ticket.
 A green suite and an approving review are necessary, not sufficient. Merge only
 when `code-review-and-quality` returns **Approve** with no Required findings,
 every check is green, and the user explicitly approves the merge in the session.
-The agent proposes the command; the user decides. Never self-merge, and never
-treat a plan approval or a green check as merge approval.
+When the gate holds, the agent asks for merge approval in one form — merge now,
+recommended, or hold — plus the optional **Ask me anything** field, and merges
+only on an explicit yes. The user decides. Never self-merge, and never treat a
+plan approval or a green check as merge approval.
 
 ## Generated artefacts
 

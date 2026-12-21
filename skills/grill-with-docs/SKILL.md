@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Grill with docs
 
-Stages 1 and 2 of the cycle: **Plan → Task** → Build → Verify → Reset. Run both stages here; never hand a Build anything that has not passed both.
+Runs **Plan** and **Task**; a Build starts only after both.
 
 ## 0. Start
 
@@ -42,7 +42,7 @@ Only after approval, and only through a tracker adapter skill (the worked exampl
 
 1. **Search.** Query the task database with a `Task name` filter. Show the candidates, including a Done predecessor when one exists.
 2. **Ask.** One `ask` form: create a new task, or reuse `<TICKET>`, plus the optional **Ask me anything** field. Never create or reuse without it.
-3. **One ticket.** Create or reuse exactly one ticket; set its status to the adapter's planned value; write `Description` and the body sections in `docs/agents/tracker.md` — optional `## Problem`, `## Acceptance criteria` (one bullet per observable condition), `## Verify`, then `## Plan` with one checklist item per step. Each item names its artifact and its proof, and is what Build and Verify tick. Take properties from the adapter's schema page; titles are plain.
+3. **One ticket.** Create or reuse exactly one ticket, set its status to the adapter's planned value, and write the body per `docs/agents/tracker.md`: each `## Plan` item names its artifact and proof, and is what Build and Verify tick. Properties come from the adapter's schema page.
 4. **Branch.** From a clean tree: `git switch -c <type>/<TICKET> origin/<base-branch>`. Never cut from the checked-out branch.
 5. **Write the approved files.** ADRs and glossary land now, on the new branch.
 

@@ -5,6 +5,26 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- **Worktrees** in `CLAUDE.md` plus `docs/agents/worktrees.md`: one checkout per
+  ticket, the untracked state a fresh worktree must install, and the rebase and
+  merge order for parallel branches.
+- `docs/agents/prompt.md` carries a worktree input and `cd`s into the ticket's
+  worktree.
+
+### Changed
+
+- Verify closes the loop: once every finding is fixed and the checks are green,
+  `code-review-and-quality` edits the PR status comment to **Approved** in place
+  (never a second comment) and asks the user for merge approval in one form;
+  the merge still needs the explicit yes.
+- Token audit: `CLAUDE.md` −184 tokens, `code-review-and-quality` −277, `handoff`
+  −153, `notion-cli` −202 with a new `REFERENCE.md` loaded on demand; the kickoff
+  prompt no longer preloads four on-demand docs before Plan.
+
 ## [0.9.0] - 2026-12-20
 
 ### Changed

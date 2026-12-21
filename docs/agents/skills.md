@@ -36,7 +36,8 @@ and Reset each start fresh. The handoff is current before every reply: a
 state-changing turn rewrites it as the compact 12-line turn handoff
 (`$TMPDIR/<repo>-handoff.md` before the ticket branch,
 `$TMPDIR/<ticket>-handoff.md` after, and the repo file is deleted on the first
-ticket write); a pure question leaves it as-is. Every stage boundary writes the
+ticket write), keyed per ticket so parallel worktrees never share one; a pure
+question leaves it as-is. Every stage boundary writes the
 full 40-line format. The next session compares the handoff's `HEAD` with
 `git rev-parse HEAD`; `skill://handoff` owns both formats and the stale-diff
 rule. A delegated agent never writes either file: its final message ends with a

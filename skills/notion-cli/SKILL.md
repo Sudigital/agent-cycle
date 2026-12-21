@@ -54,23 +54,10 @@ export NOTION_TASKS_DATA_SOURCE="$(nvar NOTION_TASKS_DATA_SOURCE)"  # byte-exact
   ticket body; the page is the whole record.
 - `ntn <command> --help` — help for any command or subcommand.
 
-## `ntn api`
+Tracker work does not need the generic API shapes, file uploads, or workers;
+those live in [REFERENCE.md](REFERENCE.md) and load only for that task.
 
-```bash
-# GET with query param
-ntn api v1/users page_size==100
-
-# POST with inline body fields
-ntn api v1/pages parent[page_id]=abc123
-
-# POST with JSON body
-ntn api v1/pages -d '{"parent":{"page_id":"abc123"}}'
-```
-
-The method is inferred (GET by default, POST when a body is present). Override
-with `-X METHOD`.
-
-### Task board
+## Task board
 
 The tasks database is a data source. Query it through
 `v1/data_sources/<data-source-id>/query`; the legacy
@@ -110,7 +97,7 @@ the approval gate, move `Status` as work advances, keep the review status while
 the PR is open, and archive rather than hard-delete. See `CLAUDE.md` →
 **The cycle**, `docs/agents/tracker.md`, and `adapters/notion/triage.md`.
 
-### Markdown for pages and comments
+## Markdown for pages and comments
 
 Prefer `ntn pages create` / `ntn pages update` for Markdown page content. Use
 the `markdown` field for comments via `ntn api`.
@@ -125,29 +112,6 @@ ntn pages create --parent page:abc123 --content '## Heading\n\nSome *formatted* 
 
 The `markdown` field supports inline formatting (bold, italic, code, links).
 Fall back to `rich_text` only for mentions, custom emoji, or colors.
-
-## `ntn files`
-
-Convenience wrapper around the File Uploads API.
-
-```bash
-ntn files create < image.png
-ntn files create --external-url https://example.com/photo.png
-ntn files list
-ntn files get <upload-id>
-```
-
-## `ntn workers`
-
-Manage Notion workers (deploy, list, execute). Run `ntn workers --help` for
-subcommands.
-
-```bash
-ntn workers new my-worker        # scaffold a new project
-ntn workers deploy               # deploy from current directory
-ntn workers ls                   # list workers
-ntn workers exec <capability>    # execute a capability
-```
 
 ## Adapter rules
 

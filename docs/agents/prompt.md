@@ -6,9 +6,11 @@ gates, and otherwise carries the work through Task, Build, Verify, and Reset.
 
 ```text
 Read AGENTS.md or CLAUDE.md first; whichever exists is the contract and wins. Then read
-GLOSSARY.md if it exists, plus docs/agents/tracker.md, docs/agents/skills.md,
-docs/agents/domain.md, and docs/agents/review.md. If your host does not resolve
-skill://, read the matching skills/<name>/SKILL.md instead.
+GLOSSARY.md if it exists and docs/agents/tracker.md before Plan. Read
+docs/agents/domain.md with the paper trail, docs/agents/review.md at Verify, and
+docs/agents/skills.md only when choosing a skill; never load the next stage's
+docs early. If your host does not resolve skill://, read the matching
+skills/<name>/SKILL.md instead.
 
 Run the five-stage cycle A to Z: Plan -> Task -> Build -> Verify -> Reset. Do not
 skip a stage and do not run two at once. Print the five-stage todo list at
@@ -20,6 +22,7 @@ Inputs:
 - Repo: <path or URL>
 - Tracker: <data source>; ticket prefix: <PREFIX>; base branch: <BASE>
 - Stacks: <ts, rust, ...>; one gate rule per stack at `.claude/rules/<stack>.md` (test, typecheck, lint, format, format-check, build); each gate passes only at zero errors and zero warnings
+- Worktrees: <one checkout, or WORKTREE_ROOT for one checkout per ticket>
 - Non-goals: <what is out of scope>
 
 If a handoff exists for this ticket, read it first and compare its HEAD with
@@ -51,10 +54,13 @@ After I approve the plan: search the tracker, show the candidates, ask one
 create-vs-reuse form (optional **Ask me anything** field last), then create
 exactly one ticket, set it to the adapter's planned state, write the ticket body
 (Description, acceptance criteria, Plan, Verify), and cut
-`<type>/<PREFIX>-<n>` from `origin/<BASE>` on a clean tree.
+`<type>/<PREFIX>-<n>` from `origin/<BASE>` on a clean tree. When worktrees are
+configured, create the branch in its own worktree under `<WORKTREE_ROOT>` and
+make `cd <worktree>` the first part of the next command.
 
 ## Build
-Use skill://tdd. Read the handoff first. Write the failing test first, one
+Use skill://tdd. Read the handoff first, then run every command in the ticket's
+worktree when the handoff names one. Write the failing test first, one
 acceptance criterion per slice, then the smallest change that passes it. Tick a
 plan step only where its proof exists. Run only the touched stack's rule at
 `.claude/rules/<stack>.md`: narrow test, typecheck, lint, format, format check,
@@ -70,8 +76,11 @@ Use skill://code-review-and-quality in a fresh context. Review `git diff` only:
 start with `git diff --stat`, read only changed files and ranges, and do not
 re-run checks to confirm a finding. Label findings Required/Recommended/Optional,
 and end with a verdict: Approve or Request changes. Keep findings in the handoff
-while any is open; post a PR status comment only once every finding is fixed,
-and only then as Approve. Do not merge.
+while any is open and post no PR status comment yet. Once every finding is fixed
+and the checks are green, update the PR status comment to Approved in place
+(`gh pr comment <n> --edit-last`, never a second comment), then ask me to merge
+in one form — merge now or hold, optional **Ask me anything** field last. Do not
+merge without my explicit yes.
 
 ## Reset
 Use skill://handoff. Keep the handoff current before every reply: rewrite the
@@ -99,8 +108,10 @@ pull-request approval, the merge approval, or a real blocker whose missing input
 you have reported.
 
 Merge only when all three hold: the review says Approve with no Required
-findings, every check is green, and I explicitly say "merge". Use
-`gh pr merge <n> --squash --delete-branch`. Never self-merge.
+findings, every check is green, and I explicitly say "merge". When they hold, ask
+in one form — merge now or hold, optional **Ask me anything** field last — and
+merge only on my yes. Use `gh pr merge <n> --squash --delete-branch`. Never
+self-merge.
 
 Ask me before you push the branch or open the pull request: one form, open it now
 or hold, optional **Ask me anything** field last. Never push or run `gh pr create`

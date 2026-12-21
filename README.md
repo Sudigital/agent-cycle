@@ -83,20 +83,21 @@ lock records the tag and hashes without a commit.
 
 ## What is in the box
 
-| Path                     | Purpose                                                                                                  |
-| ------------------------ | -------------------------------------------------------------------------------------------------------- |
-| `skills/`                | The seventeen portable skills, one directory per skill; the core profile is eight.                       |
-| `CLAUDE.md`              | The workflow contract: five stages, the approval gate, gate-rule resolution, handoffs, token discipline. |
-| `AGENTS.md`              | Relative symlink to `CLAUDE.md` for hosts that read that name.                                           |
-| `docs/agents/gates/`     | Per-stack check-gate templates, installed as `.claude/rules/<stack>.md`.                                 |
-| `docs/agents/tracker.md` | The tracker interface every adapter implements.                                                          |
-| `docs/agents/skills.md`  | Which stage loads which skill, and when.                                                                 |
-| `docs/agents/domain.md`  | Glossary and ADR conventions the skills consume.                                                         |
-| `docs/agents/review.md`  | CI gate, human risk lane, and generated-artefact review policy.                                          |
-| `docs/agents/prompt.md`  | Copy-paste prompt for running the whole cycle end to end.                                                |
-| `adapters/notion/`       | Worked adapter: `ntn` mechanics, schema, and status mapping.                                             |
-| `provenance.json`        | One row per skill: path, classification, source, commit, license, license file.                          |
-| `UPSTREAM.md`            | The upstream pins behind the adapted and vendored skills.                                                |
+| Path                       | Purpose                                                                                                  |
+| -------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `skills/`                  | The seventeen portable skills, one directory per skill; the core profile is eight.                       |
+| `CLAUDE.md`                | The workflow contract: five stages, the approval gate, gate-rule resolution, handoffs, token discipline. |
+| `AGENTS.md`                | Relative symlink to `CLAUDE.md` for hosts that read that name.                                           |
+| `docs/agents/gates/`       | Per-stack check-gate templates, installed as `.claude/rules/<stack>.md`.                                 |
+| `docs/agents/tracker.md`   | The tracker interface every adapter implements.                                                          |
+| `docs/agents/skills.md`    | Which stage loads which skill, and when.                                                                 |
+| `docs/agents/domain.md`    | Glossary and ADR conventions the skills consume.                                                         |
+| `docs/agents/review.md`    | CI gate, human risk lane, and generated-artefact review policy.                                          |
+| `docs/agents/worktrees.md` | Single versus parallel tickets: worktree layout, per-worktree state, and merge order.                    |
+| `docs/agents/prompt.md`    | Copy-paste prompt for running the whole cycle end to end.                                                |
+| `adapters/notion/`         | Worked adapter: `ntn` mechanics, schema, and status mapping.                                             |
+| `provenance.json`          | One row per skill: path, classification, source, commit, license, license file.                          |
+| `UPSTREAM.md`              | The upstream pins behind the adapted and vendored skills.                                                |
 
 Every adapted or vendored skill carries its upstream license text as
 `LICENSE.txt` in its skill directory.
@@ -123,6 +124,23 @@ stage visible in each reply.
 A merge needs the approving verdict, green checks, and the user's explicit
 approval; the agent never self-merges. Opening the pull request is a gate too:
 the agent asks first, then pushes and opens it only after the answer.
+
+## Parallel tickets
+
+One checkout runs one ticket at a time. To keep two tickets moving, give each
+one a git worktree on its own branch:
+
+```bash
+git fetch origin
+git worktree add -b feat/AC-12 ../agent-cycle-wt/AC-12 origin/main
+```
+
+The five stages, the gates, and the approval gates do not change. The handoff is
+already keyed per ticket, so two worktrees never share one; dependencies and the
+skills install are per checkout and must be installed in the new worktree before
+its first gate. Merge serially: after any merge, rebase the next branch and
+re-run its gate. [`docs/agents/worktrees.md`](docs/agents/worktrees.md) covers
+the commands, the single-versus-parallel trade-off, and the failure modes.
 
 ## Run it from one prompt
 

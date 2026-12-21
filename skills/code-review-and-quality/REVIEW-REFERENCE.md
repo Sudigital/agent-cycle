@@ -194,6 +194,10 @@ Triaging dependency-audit findings (`npm audit`, `cargo audit`, `pip-audit`): a 
 ### Verdict
 - [ ] **Approve** — Ready to merge
 - [ ] **Request changes** — Issues must be addressed
+
+### Close
+- [ ] PR status comment reads **Approved**, edited in place, not duplicated
+- [ ] Merge approval requested in one form; no merge before the explicit yes
 ```
 
 ## Common Rationalizations

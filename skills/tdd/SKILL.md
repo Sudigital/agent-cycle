@@ -17,7 +17,7 @@ Start: read the handoff per `skill://handoff`, compare its `HEAD` with `git rev-
 
 Tests verify behavior through public interfaces, not implementation details. Code can change entirely; tests shouldn't. A good test reads like a specification: "user can checkout with valid cart" tells you exactly what capability exists, and it survives refactors because it doesn't care about internal structure.
 
-See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking guidelines.
+Read [tests.md](tests.md) for test examples or [mocking.md](mocking.md) for mocking only when the loop is stuck or a mock decision is unclear; the rules below are the whole loop.
 
 ## Seams: where tests go
 

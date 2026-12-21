@@ -20,6 +20,7 @@ environment. None hard-codes a board id, ticket prefix, or command.
 | `<TICKET_PREFIX>`       | Human-readable ticket prefix                                             | `AC`                       |
 | `<TRACKER_DATA_SOURCE>` | Board or data-source identifier, preferably an environment variable name | `NOTION_TASKS_DATA_SOURCE` |
 | `<BASE_BRANCH>`         | Branch every task branch is cut from                                     | `main`                     |
+| `<WORKTREE_ROOT>`       | Parent directory for per-ticket worktrees; unset means one checkout      | `../repo-wt`               |
 | `<STACKS>`              | Comma-separated stack keys, each with a gate rule under `.claude/rules/` | `ts, rust`                 |
 | `<RUST_SKILL>`          | Rust conventions skill, when installed                                   | `rust`                     |
 
@@ -77,7 +78,8 @@ a replacement for the interview.
 No Build before the ticket; no branch before it. Search the board, ask
 create-vs-reuse, create one ticket, set its planned state, write its body (see
 **Tracker**), and cut `<type>/<TICKET_PREFIX>-<n>` from `origin/<BASE_BRANCH>`
-on a clean tree. `docs/agents/tracker.md` is the interface; the adapter skill is
+on a clean tree — in its own worktree when `<WORKTREE_ROOT>` is set, leaving the
+main checkout on `<BASE_BRANCH>` (see **Worktrees**). `docs/agents/tracker.md` is the interface; the adapter skill is
 the only transport. If the adapter cannot run, stop — no `curl`, no fabricated
 ticket, no branch — write the approved ADRs and glossary, and close with the
 Build handoff. When the design is already settled, `skill://to-spec` writes the
@@ -95,8 +97,11 @@ test, and never broaden the ticket.
 One `git diff` pass with only the ticket's spec and the linked ADR ids:
 correctness, readability, architecture, security, performance. Label findings
 Required/Recommended/Optional; never rewrite silently. Keep findings in the
-handoff while any is open; post a PR status comment only once every finding is
-fixed, and only then as **Approve**. The verdict is not merge authorization.
+handoff while any is open. Once every finding is fixed and the checks are green,
+update the pull request's status comment to **Approved** in place —
+`gh pr comment <n> --edit-last`, never a second comment — then ask the user for
+merge approval in one form (merge now, recommended when the gate holds, or
+hold). The verdict is not merge authorization.
 
 ### 5. Reset — `skill://handoff` (fresh context)
 
@@ -143,6 +148,28 @@ procedure.
    repo) path. At a user-waiting boundary, say the next phase starts fresh from
    it, or that the host cannot.
 
+## Worktrees
+
+Unset `<WORKTREE_ROOT>` means one checkout and one ticket at a time. Set, every
+ticket gets its own worktree on its own branch, so Plan and Task stay in the
+main checkout while Build and Verify run beside it on the shared `.git`:
+
+`git worktree add -b <type>/<TICKET_PREFIX>-<n> "$WORKTREE_ROOT/<repo>-<TICKET_PREFIX>-<n>" origin/<BASE_BRANCH>`
+
+- One ticket, one branch, one worktree; git refuses a second checkout of a
+  branch, and two worktrees on one ticket would share
+  `$TMPDIR/<ticket>-handoff.md`.
+- Every Build, Verify, and Reset command runs there; the handoff's **Next
+  command** starts with `cd`.
+- Dependencies, generated files, env files, and the skills install are per
+  checkout: install them before the first gate. Contract files are tracked, so
+  `--with-docs` must not run again.
+- Merge serially: after any merge, rebase the next branch on
+  `origin/<BASE_BRANCH>` and re-run its gate.
+
+`docs/agents/worktrees.md` owns the layout, cleanup, and failure modes; read it
+before creating a worktree.
+
 ## Tracker
 
 - The ticket is the whole record: plan, decisions, ADR links. Later skills
@@ -174,11 +201,14 @@ procedure.
   approves the merge in this session. "Green", "LGTM", and plan approval are not
   merge approval; never self-merge. Never wait or poll CI on your own — wait
   only when the user explicitly asks, for example "merge when green", then wait
-  for every check to pass and merge.
+  for every check to pass and merge. When the gate holds, ask for merge approval
+  in one form — merge now or hold, plus the optional **Ask me anything** field —
+  and merge only on an explicit yes.
 - When the gate holds, run `gh pr merge <n> --squash --delete-branch`. Never
   `--merge` or `--rebase` unless the consumer's overlay explicitly allows it.
-- If the user has not approved, post the verdict and the exact merge command,
-  then stop. The CI gate and human risk lane are in `docs/agents/review.md`.
+- If the user holds or does not answer, leave the verdict and the exact merge
+  command in the reply, then stop. The CI gate and human risk lane are in
+  `docs/agents/review.md`.
 
 ## Commands
 
