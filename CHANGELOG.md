@@ -5,7 +5,7 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.10.0] - 2026-12-21
 
 ### Added
 
@@ -247,6 +247,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README quick start installs the contract the skills reference, and the
   commit caveat for tarball installs is documented.
 
+[0.10.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.10.0
 [0.9.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.9.0
 [0.8.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.8.0
 [0.7.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.7.0
