@@ -21,6 +21,7 @@ here and have no third-party notice.
 | `improve-codebase-architecture` | https://github.com/mattpocock/skills                 | `7739eaed7f8f3915437a8def198a6d0d7206dbc7` | MIT        | `skills/improve-codebase-architecture/LICENSE.txt` | Vendored: `domain-modeling` skill reference kept as prose.                  |
 | `codebase-design`               | https://github.com/mattpocock/skills                 | `7739eaed7f8f3915437a8def198a6d0d7206dbc7` | MIT        | `skills/codebase-design/LICENSE.txt`               | Vendored.                                                                   |
 | `shadcn`                        | https://github.com/shadcn-ui/ui                      | `4233ed1caded8c38f4bc14b14afe1f93ebcaf966` | MIT        | `skills/shadcn/LICENSE.txt`                        | Vendored.                                                                   |
+| `ui-sdk`                        | https://github.com/vercel-labs/ui                    | `8ddf4aae9c4e351243c0a06894121adeec8836e1` | Apache-2.0 | `skills/ui-sdk/LICENSE.txt`                        | Vendored.                                                                   |
 | `frontend-design`               | https://github.com/anthropics/skills                 | `41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f` | Apache-2.0 | `skills/frontend-design/LICENSE.txt`               | Vendored.                                                                   |
 | `security-audit`                | https://github.com/cloudflare/security-audit-skill   | `c1c8a8c1471069fb0e188eeaff69b8e8db6564a8` | MIT        | `skills/security-audit/LICENSE.txt`                | Vendored.                                                                   |
 | `product-brainstorming`         | https://github.com/anthropics/knowledge-work-plugins | `a518709449b0a32276af38c9b2a2f38c3219f5bc` | Apache-2.0 | `skills/product-brainstorming/LICENSE.txt`         | Vendored: added `disable-model-invocation` frontmatter.                     |
@@ -48,10 +49,12 @@ as the license requires.
 - `skills/product-brainstorming/LICENSE.txt` — from
   `anthropics/knowledge-work-plugins`; the file carries the unmodified Apache
   License 2.0 text.
+- `skills/ui-sdk/LICENSE.txt` — from `vercel-labs/ui`; the file carries the
+  unmodified Apache License 2.0 text.
 - `skills/pentest/LICENSE.txt` — from `usestrix/strix`, Copyright 2025
   OmniSecure Inc. (see the file for the exact notice).
 
-All three files are distributed unmodified under the Apache License, Version 2.0.
+All four files are distributed unmodified under the Apache License, Version 2.0.
 You may obtain a copy of the license at
 <https://www.apache.org/licenses/LICENSE-2.0>.
 

@@ -3,7 +3,7 @@
 Reference for `CLAUDE.md`. The contract wins where this file and the contract
 disagree.
 
-`skills/` holds seventeen portable skills. `provenance.json` classifies each as
+`skills/` holds eighteen portable skills. `provenance.json` classifies each as
 `repo-owned`, `adapted`, or `vendored`; `UPSTREAM.md` records the source pin for
 the adapted and vendored ones.
 
@@ -23,6 +23,7 @@ the adapted and vendored ones.
 | `security-audit`                | On demand — security      | current session  | agent reads `skill://security-audit` (guidance); user requests a full audit  |
 | `pentest`                       | On demand — dynamic test  | current session  | user, on an authorized local or staging target                               |
 | `shadcn`                        | On demand — frontend      | current session  | agent, only when a frontend workspace changes                                |
+| `ui-sdk`                        | On demand — frontend      | current session  | agent, only when a frontend workspace changes                                |
 | `frontend-design`               | On demand — frontend      | current session  | agent, only when a frontend workspace changes                                |
 | `product-brainstorming`         | Before Plan — optional    | current session  | user (`/skill:product-brainstorming`)                                        |
 | `llm-wiki`                      | Before Plan — optional    | current session  | user (`/skill:llm-wiki ingest`, `query`, or `lint`)                          |
@@ -51,8 +52,18 @@ adapter before round one and every board call in the cycle goes through it. The
 worked Notion adapter is `adapters/notion/`, with the agent skill at
 `skills/notion-cli/`.
 
-**Frontend skills are scoped.** `shadcn` and `frontend-design` load only when
-the task changes a frontend workspace, never for backend-only or docs work.
+**Frontend skills are scoped.** `shadcn`, `ui-sdk`, and `frontend-design` load
+only when the task changes a frontend workspace, never for backend-only or docs
+work.
+
+**A new interface picks one UI layer.** `shadcn` covers a project with a
+`components.json`, whose components arrive from the registry as styled source.
+`ui-sdk` covers a project with `@ui-sdk/*` installed, whose components are
+behaviors — keyboard, focus, selection, dismissal, popups, drag and drop, and
+the ARIA they need — rendered in React, Vue, Svelte, Solid, web components or
+Angular and styled by the app. Both are on demand; install the one the project
+uses with `--skill shadcn` or `--skill ui-sdk`, and add `frontend-design` for
+the visual direction.
 
 **Stack gates are scoped too.** `<STACKS>` in `CLAUDE.md` names the stacks the
 repo builds, and **Gates** installs one rule per stack at
