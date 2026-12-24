@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.1] - 2026-12-24
+
+### Added
+
+- `docs/agents/ui.md`: the UI-layer comparison — what `shadcn` and `ui-sdk` each
+  add, how a project declares its choice, the install flags, the rules both
+  share, and how to switch. `--with-docs` installs it with the contract.
+
+### Changed
+
+- `CLAUDE.md`, `README.md`, and `docs/agents/skills.md` link the new page.
+
 ## [0.12.0] - 2026-12-24
 
 ### Added
@@ -276,6 +288,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README quick start installs the contract the skills reference, and the
   commit caveat for tarball installs is documented.
 
+[0.12.1]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.12.1
 [0.12.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.12.0
 [0.11.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.11.0
 [0.10.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.10.0

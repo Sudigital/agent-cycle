@@ -52,7 +52,8 @@ A frontend workspace change loads `frontend-design`. A shadcn/ui project
 (`components.json`) also loads `shadcn`; a project with `@ui-sdk/*` installed
 also loads `ui-sdk`. The two are the UI layer choice: shadcn when the
 components come from the registry with their styles, ui-sdk when `@ui-sdk/core`
-supplies the behavior and the app supplies the styles. Install the ones the
+supplies the behavior and the app supplies the styles; `docs/agents/ui.md`
+compares them and says how a project declares its choice. Install the ones the
 project uses with `--skill frontend-design,shadcn` or
 `--skill frontend-design,ui-sdk`, or all of them with `--all`.
 

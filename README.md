@@ -29,7 +29,7 @@ Two properties keep the token cost low and the copy auditable:
 A fresh project installs the skills and the contract they reference:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.12.0 install --target . --both --with-docs
+npx github:Sudigital/agent-cycle#v0.12.1 install --target . --both --with-docs
 ```
 
 That writes `.omp/skills/` and `.claude/skills/`, copies `CLAUDE.md`,
@@ -43,10 +43,10 @@ and `handoff`. Choose on-demand skills explicitly:
 
 ```bash
 # every skill
-npx github:Sudigital/agent-cycle#v0.12.0 install --target . --both --with-docs --all
+npx github:Sudigital/agent-cycle#v0.12.1 install --target . --both --with-docs --all
 
 # named skills only; the flag is repeatable and accepts a comma-separated list
-npx github:Sudigital/agent-cycle#v0.12.0 install --target . --both --with-docs --skill pentest --skill shadcn
+npx github:Sudigital/agent-cycle#v0.12.1 install --target . --both --with-docs --skill pentest --skill shadcn
 ```
 
 A selection replaces the profile rather than adding to it: `--skill pentest`
@@ -58,8 +58,8 @@ with no profile follows it, and `--core`, `--all`, or `--skill` asserts one.
 Skills only, into an existing project:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.12.0 install --target .omp/skills
-npx github:Sudigital/agent-cycle#v0.12.0 install --target .claude/skills
+npx github:Sudigital/agent-cycle#v0.12.1 install --target .omp/skills
+npx github:Sudigital/agent-cycle#v0.12.1 install --target .claude/skills
 ```
 
 The skills reference `docs/agents/` and `adapters/`; copy those from a checkout
@@ -71,8 +71,8 @@ Each skills install writes `.skills-lock.json`; `--with-docs` also writes
 installed from a git checkout, and a SHA-256 per file. Verify at any time:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.12.0 --check --target .omp/skills
-npx github:Sudigital/agent-cycle#v0.12.0 --check --target . --both --with-docs
+npx github:Sudigital/agent-cycle#v0.12.1 --check --target .omp/skills
+npx github:Sudigital/agent-cycle#v0.12.1 --check --target . --both --with-docs
 ```
 
 `--check` recomputes the hashes and exits non-zero when a file is missing,
@@ -91,6 +91,7 @@ lock records the tag and hashes without a commit.
 | `docs/agents/gates/`       | Per-stack check-gate templates, installed as `.claude/rules/<stack>.md`.                                 |
 | `docs/agents/tracker.md`   | The tracker interface every adapter implements.                                                          |
 | `docs/agents/skills.md`    | Which stage loads which skill, and when.                                                                 |
+| `docs/agents/ui.md`        | Choosing the component layer: shadcn/ui or ui-sdk, and how a project declares it.                        |
 | `docs/agents/domain.md`    | Glossary and ADR conventions the skills consume.                                                         |
 | `docs/agents/review.md`    | CI gate, human risk lane, and generated-artefact review policy.                                          |
 | `docs/agents/worktrees.md` | Single versus parallel tickets: worktree layout, per-worktree state, and merge order.                    |
@@ -178,7 +179,8 @@ demand.
 A new interface picks one UI layer: `shadcn` when the components come from the
 shadcn registry and carry its styles, `ui-sdk` when `@ui-sdk/core` supplies the
 behavior and the app supplies the styles. `frontend-design` guides the visual
-direction either way.
+direction either way. [`docs/agents/ui.md`](docs/agents/ui.md) compares them,
+records how a project declares its choice, and covers switching.
 
 ## Adapting the contract
 

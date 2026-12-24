@@ -63,7 +63,8 @@ behaviors — keyboard, focus, selection, dismissal, popups, drag and drop, and
 the ARIA they need — rendered in React, Vue, Svelte, Solid, web components or
 Angular and styled by the app. Both are on demand; install the one the project
 uses with `--skill shadcn` or `--skill ui-sdk`, and add `frontend-design` for
-the visual direction.
+the visual direction. `docs/agents/ui.md` is the full comparison, the
+declaration rules for a project that has neither installed, and how to switch.
 
 **Stack gates are scoped too.** `<STACKS>` in `CLAUDE.md` names the stacks the
 repo builds, and **Gates** installs one rule per stack at
