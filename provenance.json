@@ -109,6 +109,15 @@
       "licenseFile": "LICENSE.txt"
     },
     {
+      "path": "skills/ui-sdk",
+      "classification": "vendored",
+      "source": "https://github.com/vercel-labs/ui",
+      "commit": "8ddf4aae9c4e351243c0a06894121adeec8836e1",
+      "upstreamPath": "packages/core/skills/ui-sdk",
+      "license": "Apache-2.0",
+      "licenseFile": "LICENSE.txt"
+    },
+    {
       "path": "skills/frontend-design",
       "classification": "vendored",
       "source": "https://github.com/anthropics/skills",

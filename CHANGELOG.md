@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.12.0] - 2026-12-24
+
+### Added
+
+- `ui-sdk`, the vercel-labs skill for behavior-first interfaces: components in
+  React, Vue, Svelte, Solid, web components and Angular, custom components built
+  from `@ui-sdk/core`, agent readiness, and keyboard, focus, ARIA, server
+  rendering and right-to-left tests. Vendored from `vercel-labs/ui`.
+- The frontend guidance now offers a choice: `shadcn` for a registry-backed
+  styled system, `ui-sdk` for unstyled behavior primitives styled by the app.
+
 ## [0.11.0] - 2026-12-21
 
 ### Added
@@ -265,6 +276,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README quick start installs the contract the skills reference, and the
   commit caveat for tarball installs is documented.
 
+[0.12.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.12.0
 [0.11.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.11.0
 [0.10.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.10.0
 [0.9.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.9.0

@@ -4,7 +4,7 @@
 [![Release](https://github.com/Sudigital/agent-cycle/actions/workflows/release.yml/badge.svg)](https://github.com/Sudigital/agent-cycle/actions/workflows/release.yml)
 
 A portable agent skill kit for token-minimal, auditable agent work: a five-stage
-cycle (interview → approval → ticket → TDD → review → handoff), seventeen
+cycle (interview → approval → ticket → TDD → review → handoff), eighteen
 curated skills drawn from multiple authors, and a copy-in installer that
 verifies every file by SHA-256.
 
@@ -29,7 +29,7 @@ Two properties keep the token cost low and the copy auditable:
 A fresh project installs the skills and the contract they reference:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.11.0 install --target . --both --with-docs
+npx github:Sudigital/agent-cycle#v0.12.0 install --target . --both --with-docs
 ```
 
 That writes `.omp/skills/` and `.claude/skills/`, copies `CLAUDE.md`,
@@ -43,10 +43,10 @@ and `handoff`. Choose on-demand skills explicitly:
 
 ```bash
 # every skill
-npx github:Sudigital/agent-cycle#v0.11.0 install --target . --both --with-docs --all
+npx github:Sudigital/agent-cycle#v0.12.0 install --target . --both --with-docs --all
 
 # named skills only; the flag is repeatable and accepts a comma-separated list
-npx github:Sudigital/agent-cycle#v0.11.0 install --target . --both --with-docs --skill pentest --skill shadcn
+npx github:Sudigital/agent-cycle#v0.12.0 install --target . --both --with-docs --skill pentest --skill shadcn
 ```
 
 A selection replaces the profile rather than adding to it: `--skill pentest`
@@ -58,8 +58,8 @@ with no profile follows it, and `--core`, `--all`, or `--skill` asserts one.
 Skills only, into an existing project:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.11.0 install --target .omp/skills
-npx github:Sudigital/agent-cycle#v0.11.0 install --target .claude/skills
+npx github:Sudigital/agent-cycle#v0.12.0 install --target .omp/skills
+npx github:Sudigital/agent-cycle#v0.12.0 install --target .claude/skills
 ```
 
 The skills reference `docs/agents/` and `adapters/`; copy those from a checkout
@@ -71,8 +71,8 @@ Each skills install writes `.skills-lock.json`; `--with-docs` also writes
 installed from a git checkout, and a SHA-256 per file. Verify at any time:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.11.0 --check --target .omp/skills
-npx github:Sudigital/agent-cycle#v0.11.0 --check --target . --both --with-docs
+npx github:Sudigital/agent-cycle#v0.12.0 --check --target .omp/skills
+npx github:Sudigital/agent-cycle#v0.12.0 --check --target . --both --with-docs
 ```
 
 `--check` recomputes the hashes and exits non-zero when a file is missing,
@@ -85,7 +85,7 @@ lock records the tag and hashes without a commit.
 
 | Path                       | Purpose                                                                                                  |
 | -------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `skills/`                  | The seventeen portable skills, one directory per skill; the core profile is eight.                       |
+| `skills/`                  | The eighteen portable skills, one directory per skill; the core profile is eight.                        |
 | `CLAUDE.md`                | The workflow contract: five stages, the approval gate, gate-rule resolution, handoffs, token discipline. |
 | `AGENTS.md`                | Relative symlink to `CLAUDE.md` for hosts that read that name.                                           |
 | `docs/agents/gates/`       | Per-stack check-gate templates, installed as `.claude/rules/<stack>.md`.                                 |
@@ -167,12 +167,18 @@ blocker.
 | `security-audit`                | On demand — security review            |
 | `pentest`                       | On demand — authorized dynamic testing |
 | `shadcn`                        | On demand — frontend                   |
+| `ui-sdk`                        | On demand — frontend                   |
 | `frontend-design`               | On demand — frontend                   |
 | `product-brainstorming`         | Before Plan — optional ideation        |
 | `llm-wiki`                      | Before Plan — optional research wiki   |
 
 The first eight rows are the core profile installed by default; the rest are on
 demand.
+
+A new interface picks one UI layer: `shadcn` when the components come from the
+shadcn registry and carry its styles, `ui-sdk` when `@ui-sdk/core` supplies the
+behavior and the app supplies the styles. `frontend-design` guides the visual
+direction either way.
 
 ## Adapting the contract
 
