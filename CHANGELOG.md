@@ -5,6 +5,92 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.1] - 2026-12-28
+
+### Changed
+
+- **CI cost reduction.** `ci.yml` no longer runs on tags (the release workflow
+  validates tags), cancels superseded PR/branch runs with concurrency, runs the
+  full gate once on Node 20 with Node 22/24 compatibility `npm test` jobs (no
+  dependency reinstall, fail-fast), and skips duplicate CI for PR merge/squash
+  commits while direct pushes still run. Added the CI economy audit rule to
+  `CLAUDE.md` and `docs/agents/prompt.md`.
+
+## [0.13.0] - 2026-12-28
+
+### Added
+
+- **Platform bases and on-demand layers.** Shared cycle skills stay in the core
+  profile; separated design/UI skills install only by flag. `--platform
+  fullstack` adds `frontend-design` and `frontend-design-web`; `--platform
+  mobile` adds `frontend-design` and `frontend-design-mobile`. UI layers
+  (`shadcn`/`ui-sdk`, `building-native-ui`/`tamagui`/`material-design-3-ui`)
+  stay on demand because a project picks one; `--core --skill` and `--platform
+  ... --skill` add them without pulling the rest of the kit. `--check` asserts
+  the selected profile.
+- **Mobile skills.** `building-native-ui` (Expo Router and native UI),
+  `tamagui` (component system and tokens), and `material-design-3-ui`
+  (Material 3 rules) join the kit with provenance pins and licenses.
+- **Shared and separated design skills.** `frontend-design` is now the
+  platform-neutral shared skill; `frontend-design-web` carries browser rules and
+  `frontend-design-mobile` carries native touch, safe-area, navigation, motion,
+  and accessibility rules.
+- **`to-tickets` and `wayfinder` from mattpocock/skills.** `to-tickets` slices a
+  spec or conversation into vertical-slice work tickets with blocking edges;
+  `wayfinder` charts a multi-session effort as a map of decision tickets.
+  `to-tickets` joins the core profile (nine shared skills); `wayfinder` is an
+  optional on-demand skill (`--core --skill wayfinder`).
+- **Upstream-aligned pipeline.** `grill-with-docs` writes `GLOSSARY.md` and
+  `docs/adr/` locally and creates no tracker page; `to-spec` publishes a Spec
+  page into the tracker; `to-tickets` publishes the vertical-slice work tickets
+  with blocking edges; Build works one frontier ticket at a time.
+
+### Fixed
+
+- **Approved spec = ticket = delivery.** Each skill's gate approves the drafted
+  artifact body; `create` writes it verbatim; Build and Verify read the work
+  ticket and its parent Spec page through the tracker adapter instead of
+  starting from a handoff summary while forbidding the tracker. Work tickets
+  carry `What to build`, `Acceptance criteria` checkboxes, and `Blocked by`.
+- **Notion body writes.** `skills/notion-cli` and the Notion adapter no longer
+  claim a nonexistent `ntn pages update` or call `ntn pages edit` an append:
+  `edit` replaces the whole page body. Append with
+  `PATCH v1/blocks/<id>/children`; tick `to_do` blocks; map the six canonical
+  lifecycle statuses in `adapters/notion/triage.md`; map `appendPlan` and `tick`
+  in the adapter table.
+
+### Changed
+
+- `CLAUDE.md`, `docs/agents/tracker.md` (Spec pages, work tickets, Wayfinding
+  operations, `replaceBody`), `docs/agents/ui.md`, `docs/agents/skills.md`,
+  `docs/agents/prompt.md`, `adapters/notion/`, `skills/notion-cli`, and
+  `skills/handoff`, `skills/tdd`, `skills/code-review-and-quality`,
+  `skills/grill-with-docs`, and `skills/to-spec` align with the platform split,
+  `to-spec` → `to-tickets` pipeline, and ticket-as-approved-spec contract.
+- **Todo and foreground execution.** `CLAUDE.md` now makes the visible todo list
+  the only work queue (start `in_progress`, mark `done` immediately, no stale
+  item at reply time) and forbids background commands, daemons, poll loops, and
+  agents spawned to watch/wait/continue; one active todo at a time, with
+  immediate read-only delegation only. Every reply ends with a user-facing
+  footer handing the next command to the user (`**You run:** <command>` or
+  `none`), separate from the `handoff` skill file. The agent runs only short
+  finite commands itself (non-interactive, finishes in seconds, ≤10 s timeout);
+  long builds, installs, full suites, watch/server modes, CI/external waits,
+  and interactive commands are never started and go in that footer, and the CI
+  "wait when asked" exception is removed. `grill-with-docs`, `to-spec`,
+  `to-tickets`, `wayfinder`,
+  `tdd`, `code-review-and-quality`, `handoff`, the prompt, and the docs
+  reinforce the rule; `wayfinder` research now runs foreground one ticket at a
+  time instead of parallel background subagents.
+- **Token and overlap cleanup.** Core profile trimmed to nine skills
+  (`wayfinder` on demand); `docs/agents/tracker.md` is the single source for
+  artifact body templates and lifecycle, so `to-spec`, `to-tickets`,
+  `wayfinder`, `grill-with-docs`, `notion-cli`, and the Notion adapter no
+  longer duplicate them; `code-review-and-quality` condenses its five-axis list
+  and points to `REVIEW-REFERENCE.md`; `frontend-design` moves calibration and
+  copywriting details to `references/` loaded only when named. Documented
+  install-time on-demand selection and runtime progressive disclosure.
+
 ## [0.12.1] - 2026-12-24
 
 ### Added
@@ -288,6 +374,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README quick start installs the contract the skills reference, and the
   commit caveat for tarball installs is documented.
 
+[0.13.1]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.13.1
+[0.13.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.13.0
 [0.12.1]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.12.1
 [0.12.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.12.0
 [0.11.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.11.0

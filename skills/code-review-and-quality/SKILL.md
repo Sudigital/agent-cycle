@@ -7,7 +7,7 @@ description: Conducts multi-axis code review. Use before merging any change. Use
 
 ## Start and finish
 
-Start: read the handoff per `skill://handoff`, compare its `HEAD` with `git rev-parse HEAD`; a mismatch means read `git diff --stat` and only the hunks that change the review. Do not read the previous transcript, the whole repository, or the ticket's whole history. Finish: overwrite the handoff with findings by severity, open risks, the verdict (**Approve** or **Request changes**), and the `gh pr checks` command. When every finding is fixed and the checks are green, update the pull request's status comment to `**Approved**` in place and ask the user for merge approval in one form, per **The merge gate** below. Never run `gh pr merge` without the explicit yes. If no pull request exists, do not push or open one either: ask first.
+Start: read the handoff per `skill://handoff`, read the work ticket it names and its parent Spec page when linked through the tracker adapter (`Description`, `What to build`, `Acceptance criteria` with its ticks, `Blocked by`; spec's `Problem Statement`, `Solution`, `Implementation Decisions`, `Testing Decisions`, `Out of Scope`), and read the linked ADRs; compare the handoff's `HEAD` with `git rev-parse HEAD`; a mismatch means read `git diff --stat` and only the hunks that change the review. Do not read the previous transcript, the whole repository, or the ticket's older history. Finish: overwrite the handoff with findings by severity, open risks, the verdict (**Approve** or **Request changes**), and the `gh pr checks` command. When every finding is fixed and the checks are green, update the pull request's status comment to `**Approved**` in place and ask the user for merge approval in one form, per **The merge gate** below. Never run `gh pr merge` without the explicit yes. If no pull request exists, do not push or open one either: ask first.
 
 ## Overview
 
@@ -17,69 +17,13 @@ Multi-dimensional code review with quality gates. Every change gets reviewed bef
 
 ## The Five-Axis Review
 
-Every review evaluates code across these dimensions:
+Every review evaluates these axes; use the full prompts in `REVIEW-REFERENCE.md` **The Review Checklist** when a change is large, risky, or disputed.
 
-### 1. Correctness
-
-Does the code do what it claims to do?
-
-- Does it satisfy every acceptance criterion on the ticket, and does the verification prove each one?
-- Are edge cases handled (null, empty, boundary values)?
-- Are error paths handled (not just the happy path)?
-- Does it pass all tests? Are the tests actually testing the right things?
-- Are there off-by-one errors, race conditions, or state inconsistencies?
-
-### 2. Readability & Simplicity
-
-Can another engineer (or agent) understand this code without the author explaining it?
-
-- Are names descriptive and consistent with project conventions? (No `temp`, `data`, `result` without context)
-- Is the control flow straightforward (avoid nested ternaries, deep callbacks)?
-- Is the code organized logically (related code grouped, clear module boundaries)?
-- Are there any "clever" tricks that should be simplified?
-- **Could this be done in fewer lines?** (1000 lines where 100 suffice is a failure)
-- **Are abstractions earning their complexity?** (Don't generalize until the third use case)
-- Would comments help clarify non-obvious intent? (But don't comment obvious code.)
-- Are there dead code artifacts: no-op variables (`_unused`), backwards-compat shims, or `// removed` comments?
-- **Is a new conditional bolted onto an unrelated flow?** That's a design smell, not a nit — push the logic into its own helper, state, or policy instead of tangling an existing path.
-- **Do repeated conditionals on the same shape appear?** They signal a missing model or dispatcher. A "temporary" branch is usually permanent debt.
-
-### 3. Architecture
-
-Does the change fit the system's design?
-
-- Does it follow existing patterns or introduce a new one? If new, is it justified?
-- Does it maintain clean module boundaries?
-- Is there code duplication that should be shared?
-- Are dependencies flowing in the right direction (no circular dependencies)?
-- Is the abstraction level appropriate (not over-engineered, not too coupled)?
-- **Does this refactor reduce complexity or just relocate it?** Count the concepts a reader must hold to follow the change. If a "cleaner" version leaves that count unchanged, it isn't cleaner — prefer the restructuring that makes whole branches, modes, or layers disappear over one that re-centralizes the same logic. Prefer deleting an abstraction to polishing it.
-- **Is feature-specific logic leaking into a shared or general-purpose module?** Keep logic in its owning layer, reuse the existing canonical helper instead of a near-duplicate, and don't normalize architectural drift.
-- **Are type boundaries explicit?** Question gratuitous `any`/`unknown`/optional/casts and silent fallbacks that paper over an unclear invariant — making the boundary explicit often makes the surrounding control flow simpler.
-
-### 4. Security
-
-Security review, inline: validate at every boundary, no secrets in code or logs, parameterized SQL only, auth/RBAC checked on every route, external data treated as untrusted. Does the change introduce vulnerabilities?
-
-- Is user input validated and sanitized?
-- Are secrets kept out of code, logs, and version control?
-- Is authentication/authorization checked where needed?
-- Are SQL queries parameterized (no string concatenation)?
-- Are outputs encoded to prevent XSS?
-- Are dependencies from trusted sources with no known vulnerabilities?
-- Is data from external sources (APIs, logs, user content, config files) treated as untrusted?
-- Are external data flows validated at system boundaries before use in logic or rendering?
-
-### 5. Performance
-
-Judge performance by evidence, not taste: name the query count, the payload size or the measured latency before calling something slow. Does the change introduce performance problems?
-
-- Any N+1 query patterns?
-- Any unbounded loops or unconstrained data fetching?
-- Any synchronous operations that should be async?
-- Any unnecessary re-renders in UI components?
-- Any missing pagination on list endpoints?
-- Any large objects created in hot paths?
+1. **Correctness** — every acceptance criterion satisfied and proven; edge, error, and state paths handled; tests test real behavior; no off-by-one, race, or inconsistent state.
+2. **Readability & simplicity** — clear names, straightforward flow, logical grouping, no clever tricks or dead code; fewer lines when possible; abstractions earn their complexity; bolted-on or repeated same-shape conditionals signal a missing model.
+3. **Architecture** — follows existing patterns, clean boundaries and dependency direction, no duplication or feature logic in shared modules, appropriate abstraction, explicit type boundaries (question casts and silent fallbacks that hide invariants).
+4. **Security** — untrusted input validated at boundaries, no secrets in code/logs, auth/RBAC on every route, parameterized SQL, encoded output, trusted dependencies, external data treated as untrusted.
+5. **Performance** — evidence, not taste: name query count, payload size, or latency before calling something slow. Check N+1s, unbounded loops/fetching, sync work that should be async, needless re-renders, missing pagination, large hot-path objects.
 
 ## Structural Remedies
 
@@ -87,7 +31,7 @@ Flag the structural problem with the move that fixes it: a typed model or dispat
 
 ## Review Process
 
-Understand the intent and the spec, then read the tests before the implementation: they reveal intent and coverage. Answer "would the tests catch a regression?" by experiment, not by reading — invert one condition the change adds (drop a negation, swap `&&` for `||`), run the suite, restore the file. A mutation that stays green is a finding: name the missing test case. Then walk the implementation once with the five axes.
+Understand the intent and the spec, then read the tests before the implementation: they reveal intent and coverage. Answer "would the tests catch a regression?" by experiment, not by reading — invert one condition the change adds (drop a negation, swap `&&` for `||`), run the narrow suite only if it finishes in seconds, restore the file. A mutation that stays green is a finding: name the missing test case. Then walk the implementation once with the five axes. Keep the Verify todo current: mark each review step `in_progress` before it runs and `done` as soon as its proof passes. Run only short finite commands yourself (non-interactive, seconds, ≤10 s timeout); long builds/suites go to the user in the footer. Never delegate the review or run it in the background.
 
 ### Categorize findings
 
@@ -138,7 +82,7 @@ The review ends with a verdict, not a merge. A change is mergeable only when thi
 
 ## Verification
 
-**Ticket honesty:** every plan step is ticked only where its proof exists; a done ticket has no unchecked step. Missing evidence is a Required finding.
+**Ticket honesty:** every acceptance criterion is ticked only where its proof exists; a done ticket has no unchecked criterion. Check every acceptance criterion and the spec's decisions/out-of-scope against the diff and its tests: an unmet, contradicted, or silently narrowed criterion is a Required finding. Missing evidence is a Required finding.
 
 After review is complete:
 

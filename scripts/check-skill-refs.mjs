@@ -18,9 +18,9 @@ const SKILLS = join(ROOT, "skills");
 const SKILLS_DOC = join(ROOT, "docs/agents/skills.md");
 const REF_PATHS = ["CLAUDE.md", "README.md", "docs/agents"];
 const COUNT_PHRASES = [
-  ["README.md", /\bships? (\w+) skills?\b/gi],
-  ["README.md", /\bthe (\w+) portable skills?\b/gi],
-  ["docs/agents/skills.md", /\bholds (\w+) portable skills?\b/gi],
+  ["README.md", /\bships? ([a-z0-9-]+) skills?\b/gi],
+  ["README.md", /\bthe ([a-z0-9-]+) portable skills?\b/gi],
+  ["docs/agents/skills.md", /\bholds ([a-z0-9-]+) portable skills?\b/gi],
 ];
 const NUMBERS = new Map([
   ["one", 1],
@@ -44,6 +44,20 @@ const NUMBERS = new Map([
   ["nineteen", 19],
   ["twenty", 20],
 ]);
+const TENS = new Map([
+  ["twenty", 20],
+  ["thirty", 30],
+  ["forty", 40],
+  ["fifty", 50],
+]);
+
+function numberValue(raw) {
+  if (/^\d+$/.test(raw)) return Number(raw);
+  if (NUMBERS.has(raw)) return NUMBERS.get(raw);
+  const [tens, ones] = raw.split("-");
+  if (TENS.has(tens) && NUMBERS.has(ones)) return TENS.get(tens) + NUMBERS.get(ones);
+  return undefined;
+}
 
 const failures = [];
 const fail = (message) => failures.push(message);
@@ -107,7 +121,7 @@ for (const [file, pattern] of COUNT_PHRASES) {
   if (!text) continue;
   for (const match of text.matchAll(pattern)) {
     const raw = match[1].toLowerCase();
-    const value = /^\d+$/.test(raw) ? Number(raw) : NUMBERS.get(raw);
+    const value = numberValue(raw);
     if (value === undefined) fail(`${file} states an unreadable skill count: ${match[1]}`);
     else if (value !== known.size) fail(`${file} says ${match[1]} skills, but skills/ holds ${known.size}`);
   }

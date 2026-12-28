@@ -1,55 +1,33 @@
 ---
 name: grill-with-docs
-description: A relentless interview that sharpens a plan, writes the paper trail (ADRs and glossary), and creates the tracker ticket before Build.
+description: A relentless interview that sharpens a plan, writes GLOSSARY.md and docs/adr/ locally in the repo, and hands the settled plan to to-spec/to-tickets.
 disable-model-invocation: true
 ---
 
 # Grill with docs
 
-Runs **Plan** and **Task**; a Build starts only after both.
+Runs **Plan**: one-session planning that locks requirements and the local paper trail. It creates no tracker page and cuts no branch; `skill://to-spec` publishes the spec page and `skill://to-tickets` slices it into work tickets.
 
-## 0. Start
+## Start
 
-Read `GLOSSARY.md`. Load the tracker adapter skill (for the worked example, `skill://notion-cli`) before the first interview round — it is the only tracker transport; `docs/agents/tracker.md` is the interface, and the adapter's schema page holds properties and enums. The branch is the task marker: if it names `<TICKET>` and `$TMPDIR/<ticket>-handoff.md` exists, read it per `skill://handoff` and continue from its next command instead of restarting the interview. Initialize the cycle todos: `Plan`, `Task`, `Build`, `Verify`, `Reset`, with one todo per interview round plus "docs + ADR approved" inside `Plan`.
+Read `GLOSSARY.md` and load `skill://grilling` and `skill://domain-modeling`; they own the interview and the paper trail. If the branch names `<TICKET>` and `$TMPDIR/<ticket>-handoff.md` exists, read it per `skill://handoff` and continue from its next command. Initialize the cycle todos: `Plan`, `Task`, `Build`, `Verify`, `Reset`, with one todo per interview round plus "docs + ADR approved" in `Plan`. Update the list before every round: mark the active item `in_progress` first and `done` the moment the answer settles it; keep the work in the foreground.
 
-## 1. Plan — interview
+## 1. Interview
 
-Read `skill://grilling` and run it: design tree, frontier rounds, one `ask` form per round, recommendation pre-selected. Nothing in this skill replaces that discipline.
+Run `skill://grilling` — design tree, frontier rounds, one `ask` form per round, recommendation preselected. The plan must end up naming the goal and non-goals, files/workspaces, contracts that move, the test that proves it, and the rollback (or why none is needed), plus the material `skill://to-spec` will record. Nothing replaces the grilling discipline.
 
-The plan must name, by the end:
+## 2. Paper trail locally
 
-- the goal and the explicit non-goals;
-- the files and workspaces that change;
-- the contracts that move (types, routes, queries, components);
-- the test that proves it works;
-- the rollback, or why none is needed.
+Run `skill://domain-modeling`; write into the repo as the tree settles, not in a batch:
 
-## 2. Write the paper trail
-
-Read `skill://domain-modeling` and run it: it owns the glossary and ADR discipline. Write as the tree settles, not in a batch at the end.
-
-- **Vocabulary** → `GLOSSARY.md`, the moment a term resolves. Vocabulary only: no implementation detail, no spec, no scratch notes.
-- **Decisions** → `docs/adr/NNNN-kebab-title.md` only when all three hold: hard to reverse, surprising without context, a real trade-off. Next number, never reused. Sections: `Status`, `Date`, `Context`, `Decision`, `Alternatives`, `Consequences`. Add a row to `docs/adr/README.md`.
-- **Everything else** stays in the plan and the ticket's `## Decisions` bullets. Most decisions do not earn an ADR, and a session with zero ADRs is a valid outcome.
+- **Vocabulary** → `GLOSSARY.md` the moment a term resolves. Vocabulary only: no implementation detail, spec, or scratch notes.
+- **Decisions** → `docs/adr/NNNN-kebab-title.md` only when hard to reverse, surprising without context, and a real trade-off; next number, never reused, with the sections `domain-modeling` requires and a row in `docs/adr/README.md`.
+- **Everything else** stays in the conversation for `to-spec`; most decisions do not earn an ADR.
 
 ## 3. Approval gate
 
-One `ask` form carrying the five plan items, the ADR list (number + title + one-line decision), and the optional **Ask me anything** field. Recommendation: proceed. Nothing is written to disk before the user submits.
+One `ask` form carrying the plan, the ADR list (number, title, one-line decision), the glossary terms written, and optional **Ask me anything**. Recommendation: proceed. No tracker page or branch before the answer.
 
-## 4. Task — one ticket, then branch
+## 4. Hand off
 
-Only after approval, and only through a tracker adapter skill (the worked example is `skill://notion-cli`):
-
-1. **Search.** Query the task database with a `Task name` filter. Show the candidates, including a Done predecessor when one exists.
-2. **Ask.** One `ask` form: create a new task, or reuse `<TICKET>`, plus the optional **Ask me anything** field. Never create or reuse without it.
-3. **One ticket.** Create or reuse exactly one ticket, set its status to the adapter's planned value, and write the body per `docs/agents/tracker.md`: each `## Plan` item names its artifact and proof, and is what Build and Verify tick. Properties come from the adapter's schema page.
-4. **Branch.** From a clean tree: `git switch -c <type>/<TICKET> origin/<base-branch>`. Never cut from the checked-out branch.
-5. **Write the approved files.** ADRs and glossary land now, on the new branch.
-
-If the tracker skill cannot run, stop and report: no branch, no `curl` fallback, and never a second page for the same work.
-
-## 5. Finish and hand to Build
-
-`skill://tdd` starts only when the task exists, the branch is cut, and the plan block lists the steps. If any of those is missing, the next action is to finish it — not to write code.
-
-Then close the planning session: write the Build handoff exactly as `skill://handoff` specifies — ticket and URL, branch, `HEAD`, the first unticked step and its seam, the exact first command. Link the full plan; do not copy it. Build starts in a fresh context with that file and nothing else from this session.
+After approval, run `skill://to-spec` in the same conversation to publish one Spec page, then `skill://to-tickets` to create the vertical-slice work tickets with blocking edges. For a single-session change that needs no spec page, `skill://to-tickets` can slice this conversation directly. Do not start Build until a work ticket exists and its branch is cut.

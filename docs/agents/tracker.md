@@ -1,47 +1,60 @@
 # Tracker interface
 
-One ticket per unit of work. This page is the interface the skills code
-against; an adapter supplies the transport. The worked example is
-[`adapters/notion/`](../../adapters/notion/SKILL.md). The implementation is
-always an agent skill, never a shell script: no `curl` fallback, no second
-client.
+One tracker page per artifact: a **spec** page, a **map** page, or a **work
+ticket**. This page is the interface the skills code against; an adapter supplies
+the transport. The worked example is [`adapters/notion/`](../../adapters/notion/SKILL.md).
+The implementation is always an agent skill, never a shell script: no `curl`
+fallback, no second client.
+
+The pipeline is `grill-with-docs` (or `wayfinder`) → `to-spec` → `to-tickets` →
+Build → Verify → Done. `to-spec` and `to-tickets` publish pages through the
+adapter; Build works one frontier work ticket at a time on its branch.
 
 ## Configuration
 
 The consumer sets these in `CLAUDE.md` or its environment:
 
-| Name                    | Meaning                           | Example                                          |
-| ----------------------- | --------------------------------- | ------------------------------------------------ |
-| `<TICKET_PREFIX>`       | Human-readable ticket prefix      | `AC`                                             |
-| `<TRACKER_DATA_SOURCE>` | Board or data-source identifier   | an environment variable name, never a literal id |
-| `<BASE_BRANCH>`         | Branch task branches are cut from | `main` or `dev`                                  |
+| Name                    | Meaning                          | Example                                          |
+| ----------------------- | -------------------------------- | ------------------------------------------------ |
+| `<TICKET_PREFIX>`       | Human-readable page prefix       | `AC`                                             |
+| `<TRACKER_DATA_SOURCE>` | Board or data-source identifier  | an environment variable name, never a literal id |
+| `<BASE_BRANCH>`         | Branch work tickets are cut from | `main` or `dev`                                  |
 
 ## Work marker
 
-A ticket is `<PREFIX>-<n>`. The branch is the marker: `<type>/<PREFIX>-<n>`, cut
-from `origin/<BASE_BRANCH>`. No stamp file. A resumed session reads the branch
-and keys the handoff as `$TMPDIR/<ticket>-handoff.md`.
+A tracker page is `<PREFIX>-<n>`. A **work ticket** adds the branch marker:
+`<type>/<PREFIX>-<n>`, cut from `origin/<BASE_BRANCH>`. No stamp file. A
+resumed session reads the branch and keys the handoff as
+`$TMPDIR/<ticket>-handoff.md`. A spec or map page keeps its `<PREFIX>-<n>` id so
+tickets, branches, and PRs resolve to it, but it has no branch of its own.
 
 ## Operations
 
 Every adapter implements these. Names are stable; payload shapes are the
 adapter's business.
 
-| Operation    | Input                                              | Result                             |
-| ------------ | -------------------------------------------------- | ---------------------------------- |
-| `find`       | title fragment or ticket id                        | candidates: id, title, status, url |
-| `read`       | ticket id                                          | body: plan, decisions, comments    |
-| `create`     | title, type, priority, effort, points, description | the ticket                         |
-| `appendBody` | ticket id, Markdown                                | section appended to the body       |
-| `appendPlan` | ticket id, ordered steps                           | the `Plan` block                   |
-| `tick`       | ticket id, step                                    | step complete                      |
-| `comment`    | ticket id, Markdown                                | comment appended                   |
-| `setStatus`  | ticket id, canonical status                        | new status                         |
-| `claim`      | ticket id, assignee                                | ticket assigned                    |
-| `archive`    | ticket id                                          | ticket archived, never deleted     |
+| Operation     | Input                                                                         | Result                             |
+| ------------- | ----------------------------------------------------------------------------- | ---------------------------------- |
+| `find`        | title fragment or page id                                                     | candidates: id, title, status, url |
+| `read`        | page id                                                                       | properties, body, comments         |
+| `create`      | title, type, priority, effort, points, description, body, parent?, blockedBy? | the page                           |
+| `appendBody`  | page id, Markdown                                                             | section appended to the body       |
+| `replaceBody` | page id, full Markdown                                                        | body replaced (read it first)      |
+| `appendPlan`  | page id, ordered checklist items                                              | checklist appended                 |
+| `tick`        | page id, checklist item                                                       | item checked                       |
+| `comment`     | page id, Markdown                                                             | comment appended                   |
+| `setStatus`   | page id, canonical status                                                     | new status                         |
+| `claim`       | page id, assignee                                                             | page assigned                      |
+| `archive`     | page id                                                                       | page archived, never deleted       |
 
-`find` is the only read before the approval gate. `create`, `appendBody`,
-`appendPlan`, and the first `setStatus` happen only after approval.
+`replaceBody` replaces the whole body; never pass a partial body to it — read
+the page with `read` first. `appendBody`/`appendPlan` append; they never replace.
+`tick` checks one acceptance criterion (or checklist item) on a work ticket.
+
+Approval gates: `grill-with-docs` writes only local docs; `to-spec`'s gate
+approves the seams and drafted spec; `to-tickets`'s quiz approves the vertical
+slice breakdown. `create` writes the approved spec or ticket body verbatim;
+nothing is published to the tracker before its gate.
 
 ## Canonical statuses
 
@@ -53,66 +66,133 @@ The adapter maps these six roles; the stored label is its own.
 | `planned`     | approved, specified, ready for Build              |
 | `in-progress` | Build started                                     |
 | `review`      | change open for review                            |
-| `done`        | merged or otherwise complete                      |
+| `done`        | merged, resolved, or otherwise complete           |
 | `blocked`     | waiting on a dependency, decision, or information |
 
 Adapters may expose extra states; the cycle depends only on these six. The
 worked Notion mapping is [`adapters/notion/triage.md`](../../adapters/notion/triage.md).
 
-## Ticket body
+## Artifact bodies
 
-`Description` is one or two sentences: problem and fix, never empty. The body
+### Spec page (`to-spec`)
+
+`Task type: Spec`. `Description` is one or two sentences naming the problem and
+the fix. The body is the spec verbatim, in this order:
+
+- `## Problem Statement` — the problem from the user's perspective.
+- `## Solution` — the solution from the user's perspective.
+- `## User Stories` — a long, numbered list of `As an <actor>, I want a <feature>, so that <benefit>` lines covering every aspect.
+- `## Implementation Decisions` — modules and interfaces that change, technical
+  clarifications, architecture, schema, API contracts, interactions.
+- `## Testing Decisions` — what makes a good test here, modules tested, prior
+  art.
+- `## Out of Scope` — what is deliberately excluded.
+- `## Further Notes` — anything else the spec must record.
+
+Do not include specific file paths or code snippets that age quickly; exception:
+a prototype snippet that encodes a decision more precisely than prose (state
+machine, reducer, schema, type shape), trimmed to the decision-rich parts and
+marked as from a prototype. The spec records decisions already made; it never
+invents one. One Spec page per effort; it has no branch and stays open until the
+work ships or is abandoned.
+
+### Work ticket (`to-tickets`)
+
+`Task type: Task | Bug | Feature | Improvement | ...` per the project. The
+`Description` is one or two sentences: what this ticket delivers. The body
 carries, in order:
 
-- `## Problem` — optional evidence.
-- `## Acceptance criteria` — one bullet per observable condition; mandatory on
-  feature and bug tickets, `N/A` when nothing observable changes.
-- `## Plan` — one checklist item per step, naming its artifact and proof.
-- `## Verify` — exact command or click path.
-- `## Decisions` — optional bullets for what did not earn an ADR.
+- `## Parent` — optional: the source spec page title and `<PREFIX>-<n>`, omitted
+  when there is no spec page.
+- `## What to build` — the end-to-end behaviour this ticket makes work, from the
+  user's perspective, not a layer-by-layer implementation list.
+- `## Acceptance criteria` — one checkbox per observable condition. Mandatory.
+  Each criterion must fail at the base commit (name the observation that would
+  show it false); Build ticks it only where its proof exists.
+- `## Blocked by` — the blocking work tickets by `<PREFIX>-<n>` and title, or
+  `None (can start immediately)`; omit when the tracker records native blocking
+  edges.
 - `## Close` — at merge: PR link, squash SHA, date, branch deleted, follow-ups.
 
-Keep it under ~20 blocks / 4 KB. Never add `Phase N —`, `Decision record —`,
-`Fix record`, `Execution log`, `Planning log`, or a copy of the PR prose.
-Titles are plain: no `type(scope):`; the commit and PR carry the type.
+Keep a work ticket under ~20 blocks / 4 KB. Never add `Phase N —`,
+`Decision record —`, `Fix record`, `Execution log`, `Planning log`, or a copy of
+the PR prose. Titles are plain: no `type(scope):`; the commit and PR carry the
+type.
 
-## Plan block
+### Map page and decision tickets (`wayfinder`)
 
-The ticket carries the plan: one `Plan` section, then one checklist item per
-step. It is the ticket's plan, not a copy of the conversation. Build ticks each
-step as it lands; Verify reads the remaining ones. No `Plan` block means not
-ready for Build.
+A **map** is one page carrying `Task type: Map`; it is an index, not a store.
+Its body carries `## Destination`, `## Notes`, `## Decisions so far`,
+`## Not yet specified`, and `## Out of scope`. A decision lives in one place —
+its child ticket — and the map only gists and links it.
+
+A **decision ticket** is a child page of the map, sized to one session. Its body
+starts with `Type: research | prototype | grilling | task`, then `## Question`.
+Decision tickets carry no triage role; set them to `planned` while open and
+`done` on resolution. They are decisions, not implementation work, and their
+claim is the `Assignee` property.
+
+- **Blocking:** native dependency edges where the tracker has them; otherwise a
+  `Blocked by: <PREFIX>-<n>, <PREFIX>-<n>` line near the top of the ticket. A
+  ticket is unblocked when every listed blocker is `done`.
+- **Frontier query:** the open child tickets of the map with no open blocker and
+  no assignee, in map order; first wins.
+- **Claim:** set `Assignee` before any work.
+- **Resolve:** post the answer as a comment on the ticket, set it to `done`,
+  then update the map's `## Decisions so far` by reading the map and replacing
+  its full body (`replaceBody`). Graduate fog into fresh tickets; close anything
+  past the destination and note it under `## Out of scope`.
+- **Finish:** a cleared map is not a build plan. `to-spec` collapses it into one
+  Spec page, then `to-tickets` slices that spec into work tickets.
 
 ## Lifecycle
 
-1. **Approval gate.** The user approves the plan. Nothing is written before it.
-2. **Create exactly one ticket.** Search first; reuse a matching open ticket.
-   Set `planned`, write `Description` and the body.
-3. **Branch.** Cut `<type>/<PREFIX>-<n>` from `origin/<BASE_BRANCH>`.
-4. **Build.** Move to `in-progress` when coding starts.
-5. **Review.** Move to `review` while the change is open.
+1. **Plan.** `grill-with-docs` interviews, writes `GLOSSARY.md` and
+   `docs/adr/` locally, and approves the plan; no tracker page or branch. A
+   multi-session effort may instead run `wayfinder`, which publishes the map and
+   its decision tickets.
+2. **Spec.** `to-spec` (after its seams + draft gate) publishes one Spec page at
+   `planned` with the approved draft verbatim. Skip it when the work fits one
+   session and needs no spec page.
+3. **Tickets.** `to-tickets` (after its breakdown quiz) publishes the
+   vertical-slice work tickets at `planned`, blockers first, with the parent
+   spec page when there is one. Search first; never open a second page for the
+   same slice.
+4. **Build.** Pick the first frontier work ticket (no open blocker, no
+   assignee). Cut `<type>/<PREFIX>-<n>` from `origin/<BASE_BRANCH>`, read the
+   ticket and its parent Spec page through the adapter, move the ticket to
+   `in-progress` when coding starts, and tick each acceptance criterion as its
+   proof lands.
+5. **Review.** Move the ticket to `review` while the change is open; Verify
+   reads the ticket, the parent spec, the acceptance criteria, and the linked
+   ADRs.
 6. **Done.** Apply the done gate; otherwise keep `review` with a comment naming
-   the open step.
+   the open criterion. Close the Spec page when its work is complete or
+   abandoned.
 
-Never hard-delete: archive. Never open a second ticket for the same work.
+Never hard-delete: archive. Never open a second tracker page for the same work.
 
 ## Done gate
 
-`done` requires every plan step ticked and `## Close` naming the merged PR. Tick
-where the proof passes, not in a batch; a review fix appends to the same plan. An
-unchecked box on a `done` ticket is a defect: move it back to `review` with a
+`done` requires every acceptance criterion ticked and `## Close` naming the
+merged PR. Tick where the proof passes, not in a batch; a review fix appends to
+the same ticket's criteria and blocks `done` until it is proven. An unchecked
+criterion on a `done` ticket is a defect: move it back to `review` with a
 comment. `done` follows a user-approved merge; the tracker never authorizes a
 merge.
 
 ## Recovery
 
-- Branch gone: find the ticket by title and id before creating one.
+- Branch gone: find the work ticket by title and id before creating one.
 - Page archived: restore it (`in_trash: false`).
-- Plan wrong: edit the `Plan` block and comment why; never open a second ticket.
+- Page wrong: edit the body with `replaceBody` (read the full page first) and
+  comment why; never open a second page.
+- Wayfinder map stale: update the map and affected tickets, comment on any
+  closed decision that changed; never silently rewrite a closed decision.
 
 ## Publishing from a skill
 
 When a skill says "publish to the tracker", call `create` through the adapter
-and report the new `<PREFIX>-<n>`. When it says "fetch the ticket", call `read`
-and its plan. Findings and generated documents go to the ticket or the pull
-request, never into the repository.
+and report the new `<PREFIX>-<n>`. When it says "fetch the page", call `read`
+and its body. Findings and generated documents go to the ticket, spec page, or
+pull request, never into the repository.
