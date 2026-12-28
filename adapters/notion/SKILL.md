@@ -5,40 +5,30 @@ description: Worked tracker adapter for Notion. Implements docs/agents/tracker.m
 
 # Notion tracker adapter
 
-This is the reference implementation of `docs/agents/tracker.md`, kept as a
-worked example rather than a required dependency. The transport is `ntn`; the
-agent skill with install, auth, pagination, and payload mechanics is
-[`skills/notion-cli`](../../skills/notion-cli/SKILL.md). Read that skill before
-the first board call.
+Reference implementation of `docs/agents/tracker.md`, a worked example rather than a required dependency. Transport is `ntn`; install, auth, pagination, and payload mechanics are in `skill://notion-cli` — read that skill before the first board call. Notion properties, enums, and block mapping are in [schema.md](schema.md); status mapping in [triage.md](triage.md).
 
 ## Interface mapping
 
 | Interface operation | Notion implementation |
 | --- | --- |
-| `find(query)` | Query the tasks data source with a `Task name` contains-filter, or an `ID` equals-filter for one ticket. |
-| `read(id)` | `ntn pages get <page-id>`. The page body is the whole record. |
-| `create(ticket)` | `POST v1/pages` with the properties in [schema.md](schema.md), including `Description`. |
-| `appendBody(id, markdown)` | `ntn pages update <page-id> --content <markdown>` (append). |
-| `appendPlan(id, steps)` | Append a `Plan` heading and one to-do block per step to the page. |
+| `find(query)` | Query the tasks data source with a `Task name` contains-filter, or an `ID` equals-filter for one page. |
+| `read(id)` | `ntn pages get <page-id>`; the page body is the whole record. Read before any edit. |
+| `create(page)` | `POST v1/pages` with properties + `Description` + `Task type` (`Spec`, `Map`, `Task`, `Feature`, `Bug`, …); write the approved body once with `ntn pages edit <page-id> --content <markdown>`. Link parent/blocking per [schema.md](schema.md). |
+| `appendBody(id, markdown)` | Append blocks with `PATCH v1/blocks/<page-id>/children` (never pass a partial body to `edit`). |
+| `replaceBody(id, markdown)` | `ntn pages get <page-id>`, apply the change to the full body, then `ntn pages edit <page-id> --content <full markdown>`. |
+| `appendPlan(id, steps)` | Append a `to_do` block per checklist item with `PATCH v1/blocks/<page-id>/children`. |
+| `tick(id, item)` | Read `GET v1/blocks/<page-id>/children?page_size=100`, match the item's `to_do` block (an acceptance criterion), PATCH it with `{"to_do":{"checked":true}}`. |
 | `comment(id, markdown)` | `POST v1/comments` with `{"parent":{"page_id":...},"markdown":...}`. |
-| `setStatus(id, status)` | `PATCH v1/pages/<id>` with `{"properties":{"Status":{"status":{"name":...}}}}`. |
+| `setStatus(id, status)` | `PATCH v1/pages/<id>` with `{"properties":{"Status":{"status":{"name":...}}}}` using [triage.md](triage.md). |
 | `archive(id)` | `PATCH v1/pages/<id>` with `{"in_trash":true}`. Never hard-delete. |
 | `claim(id)` | Set the `Assignee` people property. |
 
-The ticket number is the `ID` unique-id property. The work marker is
-`<PREFIX>-<n>`; configure the prefix in the consumer's `CLAUDE.md`.
-
-## Data source
-
-Query through `v1/data_sources/<data-source-id>/query`. The legacy
-`v1/databases/<id>/query` path is not portable and returns `400` on some
-workspaces. Keep the data source id in the consumer's environment, never in a
-committed file.
+The ticket number is the `ID` unique-id property; the work marker is `<PREFIX>-<n>` (prefix configured in `CLAUDE.md`). Query through `v1/data_sources/<data-source-id>/query`; the legacy database path is not portable. Keep the data source id in the environment, never in a committed file.
 
 ## Non-negotiables
 
-- One page per ticket, created only at the approval gate.
-- `Planning` at creation, `In progress` when Build starts, `Code Review` while
-  the PR is open, `Done` on merge. See [triage.md](triage.md).
-- Every board read and write goes through `ntn`; there is no `curl` fallback.
+- One page per artifact, only after its skill's approval gate; never a second page for the same work.
+- `Planning` (`planned`) at creation, `In progress` when Build starts, `Code Review` (`review`) while the PR is open, `Done` on merge or resolution. See [triage.md](triage.md).
+- Every board read/write goes through `ntn`; no `curl` fallback.
+- `ntn pages edit` replaces the whole page content; append with children PATCH, replace only after reading the full page, and tick acceptance criteria via their `to_do` blocks.
 - `page_size` caps at 100; follow `has_more` with `start_cursor`.

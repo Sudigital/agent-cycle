@@ -41,6 +41,22 @@
       "licenseFile": "LICENSE.txt"
     },
     {
+      "path": "skills/to-tickets",
+      "classification": "adapted",
+      "source": "https://github.com/mattpocock/skills",
+      "commit": "255351f0a1d3a3a1b6fcf87200c1110f5e8c5777",
+      "license": "MIT",
+      "licenseFile": "LICENSE.txt"
+    },
+    {
+      "path": "skills/wayfinder",
+      "classification": "adapted",
+      "source": "https://github.com/mattpocock/skills",
+      "commit": "61703f8f71d668e40369940cc95e0d758d02e67b",
+      "license": "MIT",
+      "licenseFile": "LICENSE.txt"
+    },
+    {
       "path": "skills/tdd",
       "classification": "adapted",
       "source": "https://github.com/mattpocock/skills",
@@ -119,11 +135,44 @@
     },
     {
       "path": "skills/frontend-design",
-      "classification": "vendored",
+      "classification": "adapted",
       "source": "https://github.com/anthropics/skills",
       "commit": "41bbe19d1a1a7eaab5e7bb9050a417e5c6cffc8f",
-      "upstreamPath": "skills/frontend-design",
       "license": "Apache-2.0",
+      "licenseFile": "LICENSE.txt"
+    },
+    {
+      "path": "skills/frontend-design-web",
+      "classification": "repo-owned",
+      "license": "MIT"
+    },
+    {
+      "path": "skills/frontend-design-mobile",
+      "classification": "repo-owned",
+      "license": "MIT"
+    },
+    {
+      "path": "skills/building-native-ui",
+      "classification": "adapted",
+      "source": "https://github.com/expo/skills",
+      "commit": "066928d49a2d25092efe8f32726eaf8bb14b1891",
+      "license": "MIT",
+      "licenseFile": "LICENSE.txt"
+    },
+    {
+      "path": "skills/tamagui",
+      "classification": "adapted",
+      "source": "https://github.com/tamagui/tamagui",
+      "commit": "c901b4cc58cd0c7b6bd70d3274715025639db92b",
+      "license": "MIT",
+      "licenseFile": "LICENSE.txt"
+    },
+    {
+      "path": "skills/material-design-3-ui",
+      "classification": "adapted",
+      "source": "https://github.com/skydashnet/material-design-3-ui-skill",
+      "commit": "82783f76de4a5b08a60421cae935cf8de7ca1ee8",
+      "license": "MIT",
       "licenseFile": "LICENSE.txt"
     },
     {

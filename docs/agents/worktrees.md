@@ -62,6 +62,10 @@ agent-cycle install --target . --both        # skills only; contract files are t
 - The skills install is per checkout because `.omp/skills`, `.claude/skills`,
   `.skills-lock.json`, and `.agent-cycle-contract.json` are ignored or local. Run
   the profile you want; the lock records it.
+- Dependency installs (`npm ci`, `cargo fetch`, `pnpm install`, etc.) and
+  submodule fetches are usually long: never run them yourself. Put the exact
+  command in the user footer and continue after the user returns its result.
+  `agent-cycle install` itself is short and can run in the foreground.
 - Do not run `--with-docs` again: `CLAUDE.md`, `docs/agents/`, and the gate rules
   are tracked, so they already arrived with the branch.
 - Copy env files from the main checkout by hand. Never commit them, and never

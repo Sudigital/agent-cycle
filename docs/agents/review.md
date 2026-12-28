@@ -5,7 +5,9 @@ mandatory reviewer: a change merges only after the checks are green. The gate is
 per stack (`CLAUDE.md` → **Gates**): each stack's rule at
 `.claude/rules/<stack>.md` carries that stack's full check set, a change passes
 the gate of every stack it touches at zero errors and zero warnings, and CI
-runs each declared stack's full suite. A warning fails the gate; fix its cause
+runs each declared stack's full suite. The agent itself runs only short finite
+commands (non-interactive, seconds, ≤10 s timeout); longer checks go to the user
+in the footer and resume when they paste the result. A warning fails the gate; fix its cause
 rather than raising a threshold or allowing the lint. A review that finds no issues
 does not replace the checks, and a green check does not replace the review.
 

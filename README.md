@@ -4,7 +4,7 @@
 [![Release](https://github.com/Sudigital/agent-cycle/actions/workflows/release.yml/badge.svg)](https://github.com/Sudigital/agent-cycle/actions/workflows/release.yml)
 
 A portable agent skill kit for token-minimal, auditable agent work: a five-stage
-cycle (interview → approval → ticket → TDD → review → handoff), eighteen
+cycle (interview → approval → spec/tickets → TDD → review → handoff), twenty-five
 curated skills drawn from multiple authors, and a copy-in installer that
 verifies every file by SHA-256.
 
@@ -17,19 +17,21 @@ newer.
 Two properties keep the token cost low and the copy auditable:
 
 - **Curation over collection.** Each skill covers one stage or one on-demand
-  discipline, so the model reads a small, high-signal set instead of a full
-  library.
+  discipline. Skills are installed **on demand** (the core profile is nine
+  skills; everything else installs only when selected), and each skill uses
+  **progressive disclosure**: only its name and description are visible until
+  invoked, its `SKILL.md` loads on demand, and deep reference files load only
+  when it points to them.
 - **Deterministic copies.** `provenance.json`, `UPSTREAM.md`, and the lockfile
   record source, commit, license, and SHA-256 per file; `--check` recomputes
-  them. The installer's default **core** profile holds only the eight skills the
-  cycle reads, so on-demand skills cost no context until you install them.
+  them.
 
 ## Quick start
 
 A fresh project installs the skills and the contract they reference:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.12.1 install --target . --both --with-docs
+npx github:Sudigital/agent-cycle#v0.13.0 install --target . --both --with-docs
 ```
 
 That writes `.omp/skills/` and `.claude/skills/`, copies `CLAUDE.md`,
@@ -38,28 +40,45 @@ gate as `.claude/rules/<stack>.md`. It refuses to overwrite an existing
 contract file, including a gate rule; merge those manually.
 
 The default install is the **core profile**: `grill-with-docs`, `grilling`,
-`domain-modeling`, `to-spec`, `notion-cli`, `tdd`, `code-review-and-quality`,
-and `handoff`. Choose on-demand skills explicitly:
+`domain-modeling`, `to-spec`, `to-tickets`, `notion-cli`, `tdd`,
+`code-review-and-quality`, and `handoff`. Those nine skills are shared across
+platforms. Platform base rules and optional layers install only by flag:
 
 ```bash
-# every skill
-npx github:Sudigital/agent-cycle#v0.12.1 install --target . --both --with-docs --all
+# core + shared frontend-design + the platform's separated design rules
+npx github:Sudigital/agent-cycle#v0.13.0 install --target . --both --with-docs --platform fullstack
+npx github:Sudigital/agent-cycle#v0.13.0 install --target . --both --with-docs --platform mobile
 
-# named skills only; the flag is repeatable and accepts a comma-separated list
-npx github:Sudigital/agent-cycle#v0.12.1 install --target . --both --with-docs --skill pentest --skill shadcn
+# add the project's on-demand layer (pick one per layer)
+npx github:Sudigital/agent-cycle#v0.13.0 install --target . --both --with-docs --platform fullstack --skill shadcn
+npx github:Sudigital/agent-cycle#v0.13.0 install --target . --both --with-docs --platform fullstack --skill ui-sdk
+npx github:Sudigital/agent-cycle#v0.13.0 install --target . --both --with-docs --platform mobile --skill building-native-ui
+npx github:Sudigital/agent-cycle#v0.13.0 install --target . --both --with-docs --platform mobile --skill tamagui,material-design-3-ui
+
+# optional multi-session planning map, or any other on-demand skill, added to core
+npx github:Sudigital/agent-cycle#v0.13.0 install --target . --both --with-docs --core --skill wayfinder
+
+# every skill, or named skills only
+npx github:Sudigital/agent-cycle#v0.13.0 install --target . --both --with-docs --all
+npx github:Sudigital/agent-cycle#v0.13.0 install --target . --both --with-docs --skill pentest --skill shadcn
 ```
 
-A selection replaces the profile rather than adding to it: `--skill pentest`
-installs only `pentest`, and a plain `install` returns to core. Re-install with
-every skill you want together, and note that a different profile prunes the
-skill files the previous lock named. The lock records the selection; `--check`
-with no profile follows it, and `--core`, `--all`, or `--skill` asserts one.
+`--platform fullstack` adds `frontend-design` and `frontend-design-web`;
+`--platform mobile` adds `frontend-design` and `frontend-design-mobile`. UI
+layers stay on demand because a project picks one: `shadcn` or `ui-sdk` on
+web/fullstack, and `building-native-ui`, `tamagui`, or `material-design-3-ui`
+on mobile. `--skill` alone installs only the named skills; with `--core` or
+`--platform` it adds them to that profile. `--platform` installs core plus the
+platform base; `--all` installs everything; a plain `install` returns to core.
+A different profile prunes the skill files the previous lock named. The lock
+records the selection; `--check` with no profile follows it, and an explicit
+profile asserts one.
 
 Skills only, into an existing project:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.12.1 install --target .omp/skills
-npx github:Sudigital/agent-cycle#v0.12.1 install --target .claude/skills
+npx github:Sudigital/agent-cycle#v0.13.0 install --target .omp/skills
+npx github:Sudigital/agent-cycle#v0.13.0 install --target .claude/skills
 ```
 
 The skills reference `docs/agents/` and `adapters/`; copy those from a checkout
@@ -71,8 +90,8 @@ Each skills install writes `.skills-lock.json`; `--with-docs` also writes
 installed from a git checkout, and a SHA-256 per file. Verify at any time:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.12.1 --check --target .omp/skills
-npx github:Sudigital/agent-cycle#v0.12.1 --check --target . --both --with-docs
+npx github:Sudigital/agent-cycle#v0.13.0 --check --target .omp/skills
+npx github:Sudigital/agent-cycle#v0.13.0 --check --target . --both --with-docs
 ```
 
 `--check` recomputes the hashes and exits non-zero when a file is missing,
@@ -83,44 +102,67 @@ lock records the tag and hashes without a commit.
 
 ## What is in the box
 
-| Path                       | Purpose                                                                                                  |
-| -------------------------- | -------------------------------------------------------------------------------------------------------- |
-| `skills/`                  | The eighteen portable skills, one directory per skill; the core profile is eight.                        |
-| `CLAUDE.md`                | The workflow contract: five stages, the approval gate, gate-rule resolution, handoffs, token discipline. |
-| `AGENTS.md`                | Relative symlink to `CLAUDE.md` for hosts that read that name.                                           |
-| `docs/agents/gates/`       | Per-stack check-gate templates, installed as `.claude/rules/<stack>.md`.                                 |
-| `docs/agents/tracker.md`   | The tracker interface every adapter implements.                                                          |
-| `docs/agents/skills.md`    | Which stage loads which skill, and when.                                                                 |
-| `docs/agents/ui.md`        | Choosing the component layer: shadcn/ui or ui-sdk, and how a project declares it.                        |
-| `docs/agents/domain.md`    | Glossary and ADR conventions the skills consume.                                                         |
-| `docs/agents/review.md`    | CI gate, human risk lane, and generated-artefact review policy.                                          |
-| `docs/agents/worktrees.md` | Single versus parallel tickets: worktree layout, per-worktree state, and merge order.                    |
-| `docs/agents/prompt.md`    | Copy-paste prompt for running the whole cycle end to end.                                                |
-| `adapters/notion/`         | Worked adapter: `ntn` mechanics, schema, and status mapping.                                             |
-| `provenance.json`          | One row per skill: path, classification, source, commit, license, license file.                          |
-| `UPSTREAM.md`              | The upstream pins behind the adapted and vendored skills.                                                |
+| Path                       | Purpose                                                                                                                                                     |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `skills/`                  | The twenty-five portable skills, one directory per skill; the core profile is nine, `--platform` adds a platform base, and `--skill` adds on-demand layers. |
+| `CLAUDE.md`                | The workflow contract: five stages, the approval gate, gate-rule resolution, handoffs, token discipline.                                                    |
+| `AGENTS.md`                | Relative symlink to `CLAUDE.md` for hosts that read that name.                                                                                              |
+| `docs/agents/gates/`       | Per-stack check-gate templates, installed as `.claude/rules/<stack>.md`.                                                                                    |
+| `docs/agents/tracker.md`   | The tracker interface every adapter implements.                                                                                                             |
+| `docs/agents/skills.md`    | Which stage loads which skill, and when.                                                                                                                    |
+| `docs/agents/ui.md`        | Platform skill sets and UI layers: shadcn/ui-sdk for fullstack, the mobile stack, and how to declare them.                                                  |
+| `docs/agents/domain.md`    | Glossary and ADR conventions the skills consume.                                                                                                            |
+| `docs/agents/review.md`    | CI gate, human risk lane, and generated-artefact review policy.                                                                                             |
+| `docs/agents/worktrees.md` | Single versus parallel tickets: worktree layout, per-worktree state, and merge order.                                                                       |
+| `docs/agents/prompt.md`    | Copy-paste prompt for running the whole cycle end to end.                                                                                                   |
+| `adapters/notion/`         | Worked adapter: `ntn` mechanics, schema, and status mapping.                                                                                                |
+| `provenance.json`          | One row per skill: path, classification, source, commit, license, license file.                                                                             |
+| `UPSTREAM.md`              | The upstream pins behind the adapted and vendored skills.                                                                                                   |
 
 Every adapted or vendored skill carries its upstream license text as
 `LICENSE.txt` in its skill directory.
 
 ## The cycle
 
-1. **Plan** — interview until the work is unambiguous; settle the seams.
-2. **Task** — one tracker ticket, then a branch named after it.
-3. **Build** — red, green, refactor, in the smallest workspace.
+1. **Plan** — `grill-with-docs` interviews until the work is unambiguous, writes
+   `GLOSSARY.md` and `docs/adr/` locally, and settles the seams. Too big for one
+   session: `wayfinder` charts a map of decision tickets and rejoins at
+   `to-spec`.
+2. **Task** — `to-spec` publishes one Spec page into the tracker; `to-tickets`
+   slices it (or the conversation) into vertical-slice work tickets with
+   blocking edges; Build picks a frontier ticket and branches from it.
+3. **Build** — read the work ticket and its parent Spec page, then red, green,
+   refactor, in the smallest workspace.
 4. **Verify** — one review pass over the diff, findings labeled; the verdict is
    Approve or Request changes, and the risk lane in `docs/agents/review.md`
    decides who must look.
 5. **Reset** — a compact handoff kept current, full at stage boundaries: the
    active todo and the exact next command.
 
-Build, Verify, and Reset each run in a fresh context. The only link between
-them is one handoff per ticket; the tracker is the record, not the transport
-between sessions. Every reply keeps that handoff current — a 12-line rewrite
-when state changed, the full format at a stage boundary — so a session can be
-forked at any turn or continued in place. The todo list is the shared cursor:
-print it at session start and after every status change, and keep the active
-stage visible in each reply.
+Build, Verify, and Reset each run in a fresh context. The handoff is the
+transport between them; the work ticket and its parent Spec page are the
+approved record, and Build and Verify read them through the tracker adapter.
+Every reply keeps that handoff current — a 12-line rewrite when state changed,
+the full format at a stage boundary — so a session can be forked at any turn or
+continued in place. The todo list is the shared cursor and the user's progress
+view: print it at session start and after every status change, mark the active
+item `in_progress` before starting and `done` the moment its proof passes, and
+never leave a stale item while work continues. Work is foreground-only and one
+active todo at a time: no background commands and no agents spawned to watch or
+wait; if blocked, the active item and blocker are named in the reply and handoff.
+Every reply ends with a user-facing footer that hands over the next command:
+`**You run:** <exact command>` or
+`**You run:** none — <next step or what blocks>.` The agent itself runs only
+short finite commands (non-interactive, expected to finish in a few seconds,
+≤10 s timeout); long builds, installs, full suites, watch/server modes, CI or
+external waits, and interactive commands are never started — update the todo and
+hand the exact command to the user in that footer. The footer is separate from
+the `handoff` skill file (which records resumable session state).
+
+After `--with-docs` and the configuration in `CLAUDE.md`, the pipeline is
+identical whichever adapter is installed: the worked Notion adapter saves the
+Spec page, map and decision tickets, and vertical-slice work tickets as pages
+in your Notion data source instead of GitHub issues.
 
 A merge needs the approving verdict, green checks, and the user's explicit
 approval; the agent never self-merges. Opening the pull request is a gate too:
@@ -154,33 +196,57 @@ blocker.
 
 | Skill                           | Stage                                  |
 | ------------------------------- | -------------------------------------- |
-| `grill-with-docs`               | Plan + Task                            |
+| `grill-with-docs`               | Plan — interview + local docs          |
 | `grilling`                      | Plan                                   |
-| `domain-modeling`               | Plan + Task — paper trail              |
-| `to-spec`                       | Plan + Task — no-interview spec        |
-| `notion-cli`                    | Plan + Task (worked tracker adapter)   |
+| `domain-modeling`               | Plan — paper trail                     |
+| `to-spec`                       | Task — spec page in tracker            |
+| `to-tickets`                    | Task — vertical-slice tickets          |
+| `notion-cli`                    | Task + wayfinder (worked adapter)      |
 | `tdd`                           | Build                                  |
 | `code-review-and-quality`       | Verify                                 |
 | `handoff`                       | Reset                                  |
+| `wayfinder`                     | On demand — multi-session decision map |
 | `diagnosing-bugs`               | On demand — debugging                  |
 | `improve-codebase-architecture` | On demand — audits                     |
 | `codebase-design`               | On demand — module vocabulary          |
 | `security-audit`                | On demand — security review            |
 | `pentest`                       | On demand — authorized dynamic testing |
-| `shadcn`                        | On demand — frontend                   |
-| `ui-sdk`                        | On demand — frontend                   |
-| `frontend-design`               | On demand — frontend                   |
+| `frontend-design`               | On demand — shared frontend design     |
+| `frontend-design-web`           | On demand — fullstack web              |
+| `frontend-design-mobile`        | On demand — mobile app                 |
+| `shadcn`                        | On demand — fullstack web UI layer     |
+| `ui-sdk`                        | On demand — fullstack web UI layer     |
+| `building-native-ui`            | On demand — mobile app (Expo)          |
+| `tamagui`                       | On demand — mobile app UI              |
+| `material-design-3-ui`          | On demand — mobile app (Material 3)    |
 | `product-brainstorming`         | Before Plan — optional ideation        |
 | `llm-wiki`                      | Before Plan — optional research wiki   |
 
-The first eight rows are the core profile installed by default; the rest are on
-demand.
+The first nine rows are the shared core profile installed by default. The
+platform bases install only by flag: `--platform fullstack` adds
+`frontend-design`, `frontend-design-web`; `--platform mobile` adds
+`frontend-design`, `frontend-design-mobile`. `frontend-design` is shared visual
+direction; the `-web` and `-mobile` skills carry the separated platform rules.
+UI layers (`shadcn`, `ui-sdk`, `building-native-ui`, `tamagui`,
+`material-design-3-ui`) and `wayfinder` stay on demand; add them to core or a
+platform base with `--skill`. Deep reference files (design calibration and
+copy rules, the review checklist, TDD examples, Notion API reference, UI library
+guides) load only when the skill names them, so a skill's `SKILL.md` stays lean.
 
-A new interface picks one UI layer: `shadcn` when the components come from the
+`grill-with-docs` writes decisions into local `GLOSSARY.md` and `docs/adr/`; it
+publishes nothing to the tracker. `wayfinder` (for work too big for one session)
+charts decision tickets on the tracker and hands off to `to-spec`. `to-spec`
+publishes the Spec page; `to-tickets` publishes the vertical-slice work tickets
+with blocking edges; each work ticket gets its own branch and fresh Build/Verify
+sessions.
+
+On web/fullstack, pick one UI layer: `shadcn` when the components come from the
 shadcn registry and carry its styles, `ui-sdk` when `@ui-sdk/core` supplies the
-behavior and the app supplies the styles. `frontend-design` guides the visual
-direction either way. [`docs/agents/ui.md`](docs/agents/ui.md) compares them,
-records how a project declares its choice, and covers switching.
+behavior and the app supplies the styles. On a mobile app, use
+`building-native-ui` for Expo Router structure, `tamagui` for the component
+system, and `material-design-3-ui` for Material 3 rules.
+[`docs/agents/ui.md`](docs/agents/ui.md) compares the layers, records how a
+project declares its choice, and covers switching.
 
 ## Adapting the contract
 

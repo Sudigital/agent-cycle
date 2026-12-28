@@ -11,7 +11,7 @@ When exploring the codebase, read `GLOSSARY.md` (if it exists) so test names and
 
 ## Start and finish
 
-Start: read the handoff per `skill://handoff`, compare its `HEAD` with `git rev-parse HEAD`, print the active todo stage, and run its **Next command**. Read nothing else until that command or the next step names it. Finish: overwrite the same file with the Verify handoff — verdict-ready state, exact review command, `HEAD` you produced.
+Start: read the handoff per `skill://handoff`, then read the work ticket the handoff names and its parent Spec page when linked through the tracker adapter — `Description`, `What to build`, `Acceptance criteria`, and `Blocked by` on the ticket, plus `Problem Statement`, `Solution`, `Implementation Decisions`, `Testing Decisions`, and `Out of Scope` on the spec, are the approved contract. Compare the handoff's `HEAD` with `git rev-parse HEAD`, print the active todo stage, and run its **Next command** only if it is short and finite. Read nothing else until that command or the next step names it. Keep the Build todo live: one item per red→green slice, marked `in_progress` before the failing test and `done` immediately after the implementation and proof pass. Run only short finite commands yourself (non-interactive, seconds, ≤10 s timeout); if a test, build, or install would take longer or wait, cancel/skip it, mark the todo, and hand the exact command to the user in the footer. Never run in the background. Finish: overwrite the same file with the Verify handoff — verdict-ready state, exact review command, `HEAD` you produced.
 
 ## What a good test is
 
@@ -27,7 +27,7 @@ A **seam** is the public boundary you test at: the interface where you observe b
 
 Ask: "What's the public interface, and which seams should we test?" Give each proposed seam a one-line note on what it catches and what it misses.
 
-The seams are the ticket's plan: settle them in Plan, list them in its `Plan` block. Do not re-negotiate them mid-run: a seam that turns out wrong is a plan change, and the plan is what gets re-approved. When the shape of the interface is itself in question, read `skill://codebase-design` and settle module, interface, depth, seam, adapter, leverage, and locality with the user first.
+The seams are settled in Plan and recorded in the spec. Do not re-negotiate them mid-run: a seam that turns out wrong is a plan change, and the plan is what gets re-approved. When the shape of the interface is itself in question, read `skill://codebase-design` and settle module, interface, depth, seam, adapter, leverage, and locality with the user first.
 
 The acceptance criteria are the test list: each observable condition gets at least one test at an agreed seam, added as its own red → green slice. A criterion that cannot be tested is a plan problem; re-approve it instead of writing a vacuous test.
 
@@ -41,5 +41,5 @@ The acceptance criteria are the test list: each observable condition gets at lea
 
 - **Red before green.** Write the failing test first, watch it fail for the right reason (not a bad import, fixture, or environment), then only enough code to pass it. Don't anticipate future tests or add speculative features.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
-- **Tick as you land.** Tick the ticket's plan step in the session where its proof passes, not in a batch at the end. A fix found in review appends to the same step list; it does not start a second plan.
+- **Tick as you land.** Tick the work ticket's acceptance criterion through the tracker adapter (`tick`) in the session where its proof passes, not in a batch at the end. A fix found in review appends to the same ticket's criteria; it does not start a second ticket.
 - **Refactor in Build, after green.** Clean up with the test passing, then move on; Verify reports findings and does not rewrite the change.

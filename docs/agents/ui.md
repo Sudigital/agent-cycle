@@ -1,10 +1,30 @@
 # UI layer
 
-How a frontend workspace picks its component layer. `CLAUDE.md` →
-**Capability skills** carries the one-line rule; this page carries the
+How a frontend workspace picks its platform set and component layer. `CLAUDE.md`
+→ **Capability skills** carries the one-line rule; this page carries the
 comparison, how a project declares its choice, and how to switch.
 
-Two on-demand skills cover the choice, and a project uses one per component tree:
+## Platform skill sets
+
+The core cycle skills are shared. Design and UI skills are separated by platform
+and installed only on demand: `--platform` adds the shared design skill plus the
+platform's separated design rules; `--skill` adds the project's chosen UI layer.
+
+| Flag                   | Adds                                        | Use for                |
+| ---------------------- | ------------------------------------------- | ---------------------- |
+| `--platform fullstack` | `frontend-design`, `frontend-design-web`    | Web/fullstack base     |
+| `--platform mobile`    | `frontend-design`, `frontend-design-mobile` | Expo/React Native base |
+
+`frontend-design` is the shared visual-direction skill; `frontend-design-web`
+adds browser composition, CSS discipline, and browser verification;
+`frontend-design-mobile` adds touch, safe-area, platform-navigation, motion, and
+mobile accessibility rules. The core profile never installs platform skills,
+and the platform base never installs UI libraries a project might not use.
+Never put web UI layers into a native app.
+
+Two on-demand skills cover the web component layer, and a web project installs
+only the one it uses (`--platform fullstack --skill shadcn` or
+`--platform fullstack --skill ui-sdk`):
 
 - **`shadcn`** — components are added as styled source from a registry.
 - **`ui-sdk`** — components are behaviors: keyboard, focus, selection,
@@ -37,11 +57,46 @@ Two on-demand skills cover the choice, and a project uses one per component tree
 Read the installed docs before writing components either way: they match the
 version in the project, and the online pages may not.
 
+## Mobile layers
+
+A mobile app installs the `--platform mobile` base and adds only the layers its
+project uses with `--skill`:
+
+- **`building-native-ui`** — Expo Router structure, native controls, tabs,
+  sheets, media, animations, and native-tab conventions. The Expo implementation
+  guide (`--platform mobile --skill building-native-ui`).
+- **`tamagui`** — styled components, tokens/themes, media queries, and
+  animations in a universal React UI system (`--skill tamagui`). Get the
+  project's real tokens with `npx tamagui generate-prompt` before writing
+  component code.
+- **`material-design-3-ui`** — Google Material 3 rules: semantic roles,
+  component selection, adaptive layouts, accessibility, and motion
+  (`--skill material-design-3-ui`). It supplies the design rules; Tamagui or
+  the native renderer implements them.
+
+Use `frontend-design` for shared visual direction and `frontend-design-mobile`
+for the native interaction rules. A mobile app does not install `shadcn` or
+`ui-sdk`; install the chosen mobile layers rather than the whole set.
+
 ## Install the skill
 
-Both are on demand, so the core profile never pays for them:
+Platform skills and UI layers are on demand, so the core profile never pays for
+them. At runtime only the invoked skill's `SKILL.md` loads; deep references
+load only when that skill names them:
 
 ```bash
+# platform base only
+agent-cycle install --target . --both --with-docs --platform fullstack
+agent-cycle install --target . --both --with-docs --platform mobile
+
+# add the project's chosen layer(s)
+agent-cycle install --target . --both --with-docs --platform fullstack --skill shadcn
+agent-cycle install --target . --both --with-docs --platform fullstack --skill ui-sdk
+agent-cycle install --target . --both --with-docs --platform mobile --skill building-native-ui
+agent-cycle install --target . --both --with-docs --platform mobile --skill tamagui
+agent-cycle install --target . --both --with-docs --platform mobile --skill material-design-3-ui
+
+# single on-demand skills without the platform base
 agent-cycle install --target . --both --with-docs --skill frontend-design,shadcn
 agent-cycle install --target . --both --with-docs --skill frontend-design,ui-sdk
 ```

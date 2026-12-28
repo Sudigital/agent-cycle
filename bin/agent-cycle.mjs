@@ -17,12 +17,15 @@ Options:
                       fresh project root (requires --both, refuses to overwrite)
       --check         verify the copy against the lock; writes nothing
       --strict        with --check, fail on any file the lock does not name
-      --core          the eight skills the five-stage cycle reads (default)
+      --core          the nine shared skills the five-stage cycle reads (default)
       --all           every skill in the kit
-      --skill <name>  one skill; repeat or comma-separate; unknown names error
-
-  --core, --all, and --skill are mutually exclusive. --check with no profile
-  verifies the profile the lock records.
+      --platform <name>  core plus a platform base: fullstack | mobile
+      --skill <name>  one skill; repeat or comma-separate; unknown names error.
+                      Alone, installs only those skills. With --core or
+                      --platform, adds them (e.g. --core --skill wayfinder or
+                      --platform fullstack --skill shadcn).
+      --all takes no other profile or --skill; --core takes no --platform.
+      --check with no profile verifies the profile the lock records.
 `;
 
 function parseArgs(argv) {
@@ -34,20 +37,12 @@ function parseArgs(argv) {
     withDocs: false,
     strict: false,
     help: false,
-    selection: null,
+    core: false,
+    all: false,
+    platform: null,
+    names: [],
   };
 
-  function select(kind, names = []) {
-    if (args.selection && args.selection.kind !== kind) {
-      throw new Error("choose only one of --core, --all, or --skill");
-    }
-    if (kind !== "names") {
-      args.selection = { kind };
-      return;
-    }
-    if (!args.selection) args.selection = { kind, names: [] };
-    args.selection.names.push(...names);
-  }
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === "--both") args.both = true;
@@ -55,9 +50,14 @@ function parseArgs(argv) {
     else if (arg === "--with-docs") args.withDocs = true;
     else if (arg === "--strict") args.strict = true;
     else if (arg === "--help" || arg === "-h") args.help = true;
-    else if (arg === "--core") select("core");
-    else if (arg === "--all") select("all");
-    else if (arg === "--skill" || arg.startsWith("--skill=")) {
+    else if (arg === "--core") args.core = true;
+    else if (arg === "--all") args.all = true;
+    else if (arg === "--platform" || arg.startsWith("--platform=")) {
+      const value = arg === "--platform" ? argv[++i] : arg.slice("--platform=".length);
+      if (!value) throw new Error("--platform needs a name");
+      if (args.platform) throw new Error("choose only one --platform");
+      args.platform = value;
+    } else if (arg === "--skill" || arg.startsWith("--skill=")) {
       const value = arg === "--skill" ? argv[++i] : arg.slice("--skill=".length);
       if (!value) throw new Error("--skill needs at least one skill name");
       const names = value
@@ -65,7 +65,7 @@ function parseArgs(argv) {
         .map((name) => name.trim())
         .filter(Boolean);
       if (names.length === 0) throw new Error("--skill needs at least one skill name");
-      select("names", names);
+      args.names.push(...names);
     } else if (arg === "--target" || arg === "-t") {
       const value = argv[++i];
       if (!value) throw new Error("--target needs a directory");
@@ -78,6 +78,19 @@ function parseArgs(argv) {
     } else {
       throw new Error(`unknown argument: ${arg}`);
     }
+  }
+  if (args.core && (args.all || args.platform)) {
+    throw new Error("--core takes no --all or --platform");
+  }
+  if (args.all && (args.platform || args.names.length > 0)) {
+    throw new Error("--all takes no --platform or --skill");
+  }
+  if (args.platform) {
+    args.selection = { kind: "platform", platform: args.platform, extras: args.names };
+  } else if (args.names.length > 0) {
+    args.selection = { kind: "names", names: args.names, withCore: args.core };
+  } else if (args.all) {
+    args.selection = { kind: "all" };
   }
   return args;
 }

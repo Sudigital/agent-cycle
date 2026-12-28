@@ -36,8 +36,9 @@ Keep the paper trail small enough to load in one pass:
 - `GLOSSARY.md`: one entry per term, one or two sentences each. Vocabulary only;
   no spec, no implementation notes.
 - ADRs: at most 40 lines. If the decision needs more, it is not settled yet.
-- Specs (`skill://to-spec`): at most 80 lines and 20 blocks / 4 KB, one
-  paragraph per section.
+- Specs (`skill://to-spec`): long enough to record the settled user stories and
+  decisions, one paragraph per section. Work tickets stay under ~20 blocks / 4 KB
+  as `docs/agents/tracker.md` defines.
 
 ## Decisions live in docs/adr/
 

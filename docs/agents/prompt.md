@@ -13,15 +13,30 @@ docs early. If your host does not resolve skill://, read the matching
 skills/<name>/SKILL.md instead.
 
 Run the five-stage cycle A to Z: Plan -> Task -> Build -> Verify -> Reset. Do not
-skip a stage and do not run two at once. Print the five-stage todo list at
-session start and after every status change, with the active stage visible in
-every reply. A phase starts only after the previous one is marked done.
+skip a stage and do not run two at once. The visible todo list is the only work
+queue and the user's progress view: put every unit of work on it before starting,
+mark each item in_progress before starting it and done the moment its proof
+passes (never batched), and print it at session start and after every status
+change with the active stage visible in every reply. Before every reply the list
+must match reality — no stale in_progress item; if blocked or waiting on me, name
+the active item and the blocker. A phase starts only after the previous one is
+done. Work only in the foreground, one active todo at a time: never background a
+command or spawn an agent to watch, wait, poll, or continue after the reply. Run
+only short finite commands yourself: non-interactive, expected to finish in a
+few seconds (short timeout, at most 10 s); report what returned. End every reply
+with a footer whose last line is `**You run:** <exact command>` when I should
+run something, or `**You run:** none — <next step or what blocks>.` Never start a
+long-running, interactive, server/watcher, external-wait, build, full-suite,
+install, or watch command (foreground or background): cancel/skip it, update the
+todo, end the turn, and put the exact command in that footer for me to run. This
+footer is not the handoff file.
 
 Inputs:
 - Goal: <what to change and why>
 - Repo: <path or URL>
 - Tracker: <data source>; ticket prefix: <PREFIX>; base branch: <BASE>
 - Stacks: <ts, rust, ...>; one gate rule per stack at `.claude/rules/<stack>.md` (test, typecheck, lint, format, format-check, build); each gate passes only at zero errors and zero warnings
+- Platform skills: <fullstack, mobile, or none>; install the base with `--platform` and the project's UI layer with `--skill` (e.g. `--platform fullstack --skill shadcn`)
 - Worktrees: <one checkout, or WORKTREE_ROOT for one checkout per ticket>
 - Non-goals: <what is out of scope>
 
@@ -42,41 +57,58 @@ re-read it to rewrite it. If a stage grows past roughly 200k input tokens, write
 the handoff and continue in a fresh session.
 
 ## Plan
-Use skill://grill-with-docs. Ask one form per round, one field per question, with
-the recommendation pre-selected and one optional **Ask me anything** field last
-so I can ask before submitting. Do not write code, a ticket, or a branch until I
-approve the plan. The plan must name the goal, non-goals, files and workspaces,
-the contracts that move, the test that proves it, and the rollback. Settle the
-seams now; do not re-negotiate them during Build.
+Use skill://grill-with-docs for a single-session change, or skill://wayfinder
+first when the effort is too big for one session (chart the map of decision
+tickets, resolve them one at a time, then join at `to-spec`). Ask one form per
+round, one field per question, with the recommendation pre-selected and one
+optional **Ask me anything** field last so I can ask before submitting. Do not
+write code, a tracker page, or a branch during Plan; `grill-with-docs` writes
+`GLOSSARY.md` and `docs/adr/` locally as terms and decisions settle. The plan
+must name the goal, non-goals, files and workspaces, the contracts that move,
+the test that proves it, and the rollback. Settle the seams now; do not
+re-negotiate them during Build or redo them in `to-spec`.
 
 ## Task
-After I approve the plan: search the tracker, show the candidates, ask one
-create-vs-reuse form (optional **Ask me anything** field last), then create
-exactly one ticket, set it to the adapter's planned state, write the ticket body
-(Description, acceptance criteria, Plan, Verify), and cut
+After I approve the plan: use skill://to-spec to publish one Spec page at the
+adapter's `planned` role (show the seams and drafted spec in one ask form;
+nothing is written before my answer), then use skill://to-tickets to break the
+spec or conversation into vertical-slice work tickets with blocking edges (show
+the numbered breakdown with blocked-by edges and quiz me before publishing;
+publish blockers first, parent them to the spec page, set them `planned`). If
+the change fits one session and needs no spec page, skip `to-spec`. Pick the
+first frontier work ticket (no open blocker, no assignee) and cut
 `<type>/<PREFIX>-<n>` from `origin/<BASE>` on a clean tree. When worktrees are
 configured, create the branch in its own worktree under `<WORKTREE_ROOT>` and
 make `cd <worktree>` the first part of the next command.
 
 ## Build
-Use skill://tdd. Read the handoff first, then run every command in the ticket's
-worktree when the handoff names one. Write the failing test first, one
-acceptance criterion per slice, then the smallest change that passes it. Tick a
-plan step only where its proof exists. Run only the touched stack's rule at
-`.claude/rules/<stack>.md`: narrow test, typecheck, lint, format, format check,
-and build, all at zero errors and zero warnings; do not run another stack's
-gate or the full suite unless I ask. A warning fails the gate — fix the cause, never raise a threshold
-or allow the lint. Load the configured Rust skill before a Rust gate. Rename
+Use skill://tdd. Read the handoff first, then read the work ticket it names and
+its parent Spec page when linked through the tracker adapter: `What to build`
+and `Acceptance criteria` are the contract and test list; the spec carries the
+decisions and out of scope. When the handoff names a worktree, prefix your short
+finite commands with `cd` into it; never run long builds, installs, or full
+suites yourself — put the exact command in the footer for me. Write the failing
+test first, one acceptance criterion per slice, then the smallest change that
+passes it. Tick each acceptance criterion through the adapter only where its
+proof exists. Run only the touched stack's rule at `.claude/rules/<stack>.md`:
+narrow test, typecheck, lint, format, format check, and build, all at zero errors
+and zero warnings — each command only if it finishes in seconds, otherwise hand
+it to me in the footer. Do not run another stack's gate or the full suite. A
+warning fails the gate — fix the cause, never raise a threshold or allow the
+lint. Load the configured Rust skill before a Rust gate. Rename
 any generated Drizzle migration to a deterministic
 `<sequence>_<snake_case>.sql` name and update its journal tag; never keep the
 random suffix.
 
 ## Verify
-Use skill://code-review-and-quality in a fresh context. Review `git diff` only:
-start with `git diff --stat`, read only changed files and ranges, and do not
-re-run checks to confirm a finding. Label findings Required/Recommended/Optional,
-and end with a verdict: Approve or Request changes. Keep findings in the handoff
-while any is open and post no PR status comment yet. Once every finding is fixed
+Use skill://code-review-and-quality in a fresh context. Read the work ticket the
+handoff names, its parent Spec page when linked, and the linked ADRs through the
+tracker adapter; review `git diff` only: start with `git diff --stat`, read only
+changed files and ranges, and do not re-run checks to confirm a finding. Judge
+each acceptance criterion and the spec's decisions/out-of-scope against the
+diff. Label findings Required/Recommended/Optional, and end with a verdict:
+Approve or Request changes. Keep findings in the handoff while any is open and
+post no PR status comment yet. Once every finding is fixed
 and the checks are green, update the PR status comment to Approved in place
 (`gh pr comment <n> --edit-last`, never a second comment), then ask me to merge
 in one form — merge now or hold, optional **Ask me anything** field last. Do not
@@ -104,8 +136,9 @@ unverified dropdowns, and fields the page revealed after a change.
 ## Completion
 Continue automatically from each stage to the next. Do not stop at the plan, the
 ticket, the branch, or green tests. Stop only at the plan approval, the
-pull-request approval, the merge approval, or a real blocker whose missing input
-you have reported.
+pull-request approval, the merge approval, a long or blocking command you hand
+to me in the footer, or a real blocker whose missing input you have reported.
+Resume when I reply with the command result.
 
 Merge only when all three hold: the review says Approve with no Required
 findings, every check is green, and I explicitly say "merge". When they hold, ask

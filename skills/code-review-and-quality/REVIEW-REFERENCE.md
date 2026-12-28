@@ -189,7 +189,7 @@ Triaging dependency-audit findings (`npm audit`, `cargo audit`, `pip-audit`): a 
 - [ ] Tests pass
 - [ ] Build succeeds
 - [ ] Manual verification done (if applicable)
-- [ ] Ticket plan steps ticked only with evidence
+- [ ] Ticket acceptance criteria ticked only with evidence
 
 ### Verdict
 - [ ] **Approve** — Ready to merge
@@ -222,7 +222,7 @@ Triaging dependency-audit findings (`npm audit`, `cargo audit`, `pip-audit`): a 
 - Security-sensitive changes without security-focused review
 - Large PRs that are "too big to review properly" (split them)
 - No regression tests with bug fix PRs
-- A ticket marked done with an unchecked plan step, or a tick with no evidence
+- A ticket marked done with an unchecked acceptance criterion, or a tick with no evidence
 - Review comments without severity labels — makes it unclear what's required vs optional
 - Accepting "I'll fix it later" — it never happens
 - A refactor that moves code around without reducing the number of concepts a reader must hold

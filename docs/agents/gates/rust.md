@@ -12,7 +12,10 @@ rule loads when a change touches these paths; run it only for that change, and
 run another stack's rule too when its paths also match. Load the host's Rust
 conventions skill first when one is installed. The gate passes only at zero
 errors and zero warnings, build included; a warning fails it, so fix the cause
-rather than allowing a lint.
+rather than allowing a lint. The agent runs a command from this table itself only
+when it is short and finite (non-interactive, finishes in seconds, ≤10 s
+timeout); any longer command, install, watch mode, or waiting task goes to the
+user in the footer.
 
 | Placeholder                   | Meaning                                   | Example                                                    |
 | ----------------------------- | ----------------------------------------- | ---------------------------------------------------------- |
