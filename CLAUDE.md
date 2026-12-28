@@ -39,6 +39,19 @@ threshold or allowing the lint. `<RUST_SKILL>`, when set, loads before a Rust
 gate. The agent runs a gate command itself only when it is short and finite;
 longer commands follow **Footer command — every reply** and are run by the user.
 
+## CI economy
+
+Before adding or changing a CI workflow, audit its cost: count triggers × jobs ×
+matrix entries. Prefer one workflow per event — tags only in the release
+workflow, never also in CI; one full-gate job on the minimum supported Node
+version with compatibility tests run without reinstalling dependencies;
+`fail-fast: true` and concurrency with `cancel-in-progress: true` for PR and
+branch runs, never for releases; skip duplicate CI for PR merge commits on the
+base branch while direct pushes still run; run expensive fixture/tarball checks
+once, not per matrix entry. Ask the user before adding a workflow, tag trigger,
+schedule, or larger matrix when Actions quota matters, and report the expected
+job count and minutes.
+
 ## Read first
 
 - **A handoff wins.** Read it first and treat it as the whole context for the

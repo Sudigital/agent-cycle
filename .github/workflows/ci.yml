@@ -3,26 +3,28 @@ name: CI
 on:
   push:
     branches: [dev, main]
-    tags: ["v*"]
   pull_request:
 
 permissions:
   contents: read
 
+# Cancel superseded runs on the same PR/branch; releases are not cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   checks:
-    name: checks (${{ matrix.node }})
+    name: full gate (node 20)
     runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        node: [20, 22, 24]
+    # A PR's checks already ran on the PR; skip the merge/squash commit push.
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message || '', '(#') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
-          node-version: ${{ matrix.node }}
+          node-version: 20
           cache: npm
 
       - name: Install dependencies
@@ -105,3 +107,21 @@ jobs:
 
       - name: Checker fixtures
         run: node --test scripts/*.test.mjs
+
+  compat:
+    name: compat (node ${{ matrix.node }})
+    runs-on: ubuntu-24.04
+    if: ${{ github.event_name != 'push' || !contains(github.event.head_commit.message || '', '(#') }}
+    strategy:
+      fail-fast: true
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Compatibility tests
+        run: npm test

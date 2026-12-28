@@ -36,6 +36,7 @@ Inputs:
 - Repo: <path or URL>
 - Tracker: <data source>; ticket prefix: <PREFIX>; base branch: <BASE>
 - Stacks: <ts, rust, ...>; one gate rule per stack at `.claude/rules/<stack>.md` (test, typecheck, lint, format, format-check, build); each gate passes only at zero errors and zero warnings
+- CI economy: before changing workflows, count triggers × jobs × matrix; tags only in release, one full gate on the minimum Node version, fail-fast and cancel-in-progress concurrency, no duplicate PR-merge or fixture runs; ask me before adding a workflow, tag trigger, schedule, or larger matrix
 - Platform skills: <fullstack, mobile, or none>; install the base with `--platform` and the project's UI layer with `--skill` (e.g. `--platform fullstack --skill shadcn`)
 - Worktrees: <one checkout, or WORKTREE_ROOT for one checkout per ticket>
 - Non-goals: <what is out of scope>
