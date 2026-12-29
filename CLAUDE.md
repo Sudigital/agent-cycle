@@ -1,14 +1,14 @@
 # Agent instructions
 
 > **Portable workflow contract.** Five-stage cycle: Plan → Task → Build →
-> Verify → Reset.
+> Verify → Reset, plus a **fast path** for direct one-session requests.
 >
 > **This file is the contract.** `AGENTS.md` is a relative symlink; edit only
 > here, never the symlink or a copy. A consumer may replace the placeholders
 > below, add product invariants, and keep the cycle intact.
 >
-> **Every turn is resumable.** The handoff is current before every reply;
-> `skill://handoff` owns its formats and start procedure.
+> **Every turn is resumable.** The handoff is current before a reply that
+> changes state; `skill://handoff` owns its formats and start procedure.
 
 ## Configuration
 
@@ -24,6 +24,20 @@ environment. None hard-codes a board id, ticket prefix, or command.
 | `<STACKS>`              | Comma-separated stack keys, each with a gate rule under `.claude/rules/` | `ts, rust`                 |
 | `<RUST_SKILL>`          | Rust conventions skill, when installed                                   | `rust`                     |
 
+## Fast path vs the cycle
+
+- **Direct request → do it now.** For a concrete fix, tweak, update, refactor,
+  or "make X faster", go straight to the work: read the named files, edit, run
+  the touching checks yourself, and report. No interview, spec, tracker page,
+  ticket, branch, or PR unless the user asks. Use a todo list only for
+  multi-step work.
+- **Full cycle — when the user asks to "run the cycle", mentions
+  Plan/Task/Build/Verify, or the work needs a tracker ticket or spans more
+  than one session.** Then run the five stages in order; never run two at once.
+- **Ask only for a decision only the user can make** (product tradeoff,
+  destructive action, push/PR/merge approval, unclear goal). Anything the
+  repo, glossary, ticket, or handoff answers is found by reading.
+
 ## Gates
 
 Each stack's commands live in its gate file. `--with-docs` installs
@@ -31,13 +45,17 @@ Each stack's commands live in its gate file. `--with-docs` installs
 it when a change touches a path in its `paths`, and a host without path-scoped
 rules reads it for the touched stack. Run only that stack's gate.
 
-A gate is the complete check set: narrow test, typecheck, lint, format,
-non-mutating format check, and build. Zero errors and zero warnings. A warning
-in any step — compiler, linter, or bundler, such as a chunk over
-`chunkSizeWarningLimit` — is a failure to fix, never to silence by raising a
-threshold or allowing the lint. `<RUST_SKILL>`, when set, loads before a Rust
-gate. The agent runs a gate command itself only when it is short and finite;
-longer commands follow **Footer command — every reply** and are run by the user.
+A gate is the complete check set, run as one ordered sequence: narrow test →
+typecheck → lint → format → non-mutating format check → build. **The sequence
+stops at the first non-zero exit or warning/error output** (use `set -e` or
+`&&` so one failure cannot be masked by a later green step); the remaining
+steps do not run, the gate is not passed, and the agent fixes the cause and
+reruns from the start instead of reporting or waiting. Warnings fail a gate
+exactly like errors — compiler, linter, or bundler, such as a chunk over
+`chunkSizeWarningLimit` — never silence one by raising a threshold or allowing
+the lint. Show every step and the final exit code so "passed" cannot be
+confused with a skipped step. `<RUST_SKILL>`, when set, loads before a Rust
+gate.
 
 ## CI economy
 
@@ -54,13 +72,13 @@ job count and minutes.
 
 ## Read first
 
-- **A handoff wins.** Read it first and treat it as the whole context for the
-  turn. Then read only what the next command or next step names; in Build and
-  Verify, the work ticket and its parent Spec page that the handoff names are
-  the approved spec, read once through the adapter.
+- **A handoff wins.** If one exists for the current ticket or repo, read it
+  first and treat it as the whole context for the turn; then read only what
+  the next command or next step names. On a direct fast-path request that names
+  its own files, read those files instead.
 - Read `GLOSSARY.md` before exploring source, if it exists.
 - Never read build output, dependency trees, coverage, or lockfiles.
-- Search only when the glossary and the diff leave a real gap.
+- Search only when the glossary and the request leave a real gap.
 
 ## Capability skills
 
@@ -73,156 +91,141 @@ project's chosen UI layer on demand:
 - `--skill` adds a layer to core or a platform base (`--core --skill wayfinder`,
   `--platform fullstack --skill shadcn`, `--platform mobile --skill tamagui`).
 
-A frontend workspace change loads `frontend-design` plus its platform skill: on
-a web/fullstack workspace `frontend-design-web` and the declared UI layer
-(`shadcn` for `components.json`, `ui-sdk` for `@ui-sdk/*`); on a native mobile
-app `frontend-design-mobile` and the project's mobile skills
-(`building-native-ui` for Expo Router, `tamagui`, `material-design-3-ui` for
-Material 3). Never load web UI layers into a native app, and never install both
-web component layers. `wayfinder` is an optional on-demand multi-session Plan
-on-ramp; it is not in the core profile. `docs/agents/ui.md` compares the layers,
-the platform bases, and the declaration rules.
+On a frontend workspace change load `frontend-design` plus the platform skill
+(`frontend-design-web`, and `shadcn` for `components.json` or `ui-sdk` for
+`@ui-sdk/*`; `frontend-design-mobile`, and `building-native-ui` for Expo
+Router, `tamagui`, or `material-design-3-ui`). Never load web UI layers into a
+native app, never install both web component layers, and never load any skill
+unless the task matches it. `wayfinder` is optional and not in the core profile.
+`docs/agents/ui.md` compares the layers and declaration rules.
 
-## Delegation and foreground work
+## Execution
 
-- **You own the checks.** No subagent, ever, for the diff review, for a gate,
-  or for any CI/CD check. Run them in this session and read the result here.
-- **No background work.** Never spawn a subagent or shell job to watch, wait,
-  poll, or continue after the reply. Never background a command (`&`, `nohup`,
-  `setsid`), attach a supervised daemon, or run a poll loop. Run every short
-  finite step in the foreground in this session and state what returned in the
-  same reply.
-  A dev server is the user's: hand over the command and click path, never start
-  it. Anything that must be waited on goes to the footer for the user to run;
-  never wait or poll on it yourself.
-- **One active todo at a time.** Work only the todo item marked `in_progress`;
-  finish it or update it with the blocker before starting another. Never fan out
-  parallel work outside the todo list.
-- **Only immediate read-only delegation.** Delegate only read-only exploration
-  whose result the active todo consumes immediately; wait for it in the same
-  step and fold it in before marking the todo done. Never delegate the stage you
-  are in.
+- **Run finite commands yourself.** Run tests, typechecks, lints, format
+  checks, builds, installs, and tracker calls in the foreground and wait for
+  them. Seconds to a few minutes is normal. Never use `&`, `nohup`, `setsid`,
+  watchers, poll loops, or a subagent to watch, wait, or continue after the
+  reply.
+- **Skip only what cannot finish in the turn:** a dev server, watch mode,
+  interactive prompt, or external CI wait. Update the todo with what waits and
+  put the exact command in the footer for the user.
+- **You own review and checks.** Never delegate `git diff` review, a gate, or a
+  CI/CD check to a subagent. Delegate only immediate read-only exploration
+  whose result you consume in the same step.
+- **One active todo at a time** in the full cycle; mark it `in_progress` before
+  starting and `done` when its proof passes. Never leave a stale `in_progress`
+  item.
+- **No narration, no re-reads.** Act, report the result, stop at done. Do not
+  re-read a passing diff, re-run a passing check, restate the plan, or emit a
+  summary longer than the handoff needs. Batch independent reads, edits, and
+  checks into one turn.
 
 ## Footer command — every reply
 
-“Hand off to the user” in this contract means this **footer**, not the
-`skill://handoff` state file.
+End every reply with one footer line:
 
-- End every reply with a footer whose last line is
-  `**You run:** <exact command>` when the user must run something, or
-  `**You run:** none — <next step or what blocks>.` The footer is the only
-  place the user-facing next command lives; never bury it in prose or end a
-  turn without one. The handoff file records session state; the footer hands
-  the next command to the user.
-- **Agent-run commands are short and finite only.** The agent may run a command
-  itself only when it is non-interactive and expected to finish in a few
-  seconds (use a short timeout, at most 10 s). Anything longer — build, full
-  suite, install, watch, server, CI/external wait, interactive prompt, or any
-  command that does not return within the timeout — is never run by the agent,
-  foreground or background: cancel it, update the todo with what waits, end the
-  turn, and put the exact command in the footer for the user to run. Never leave
-  the user waiting on a silent command.
+`**You run:** <exact command>` when the user must run something (dev server,
+watch mode, interactive prompt, CI wait), or
+`**You run:** none — <next step or what blocks>.`
 
-## Speed
-
-The user delivers at the pace of your reply, so every turn is the shortest path
-from evidence to a finished step.
-
-- **One pass per change.** Batch every read, search, and edit before editing;
-  run the gate's short finite commands once, after the last edit of the change.
-- **No narration.** Never say what you are about to do, and never report a step
-  before it ran. The next message is a result, a question, or a handoff.
-- **Answer, don't ask.** A question the repo, the glossary, or the handoff can
-  answer is answered; ask only for a decision only the user can make.
-- **One form per round**, and the smallest one that settles the round.
-- Stop at done: no extra verification, no re-read of a passing diff, no summary
-  longer than the handoff needs.
+The footer is not the handoff file, and never offloads a finite check the agent
+can run itself.
 
 ## The 5-stage cycle
 
-One request, five stages, in this order. Do not skip a stage; do not run two at
-once.
-
-**Todos are the shared cursor — update them as you work.** Initialize `Plan`,
-`Task`, `Build`, `Verify`, `Reset`, with one todo per interview round plus
-"docs + ADR approved" inside `Plan`. The todo list is the only work queue: every
-unit of work is an item before it starts, and no work happens outside it. Mark
-the item `in_progress` before starting it and `done` the moment its proof
-passes — never in a batch at the end, never after a later step. Print the list
-at session start and after every status change, active stage first; keep a
-one-line marker (`Plan → Task → **Build** → Verify → Reset`) in each reply. A
-phase starts only after the previous one is done. Before every reply the list
-must match reality: no stale `in_progress` item left behind while a command,
-subagent, or background task still runs; if you are blocked or waiting on the
-user, name the active item and the blocker. A user must be able to read the list
-alone and know what is done and what is running now.
+Used when asked for the cycle or when the work needs a ticket. One request, five
+stages in order; each stage finishes before the next starts.
 
 ### 1. Plan — `skill://grill-with-docs` (or `skill://wayfinder`)
 
-Run `skill://grill-with-docs`: one `ask` form per round, one field per question,
-recommendation preselected, plus the optional **Ask me anything** field last.
-Interview until the goal, non-goals, files, contracts, proof, and rollback are
-unambiguous. It writes `GLOSSARY.md` and `docs/adr/` locally in the repo; it
-creates no tracker page and cuts no branch. No code before approval; if the
-request already names them, say so and move on. Optional aids before it:
-`/skill:product-brainstorming` for an open problem, `/skill:llm-wiki` for a
-persistent `docs/wiki/`; neither is a stage or a replacement for the interview.
-
-When the effort is too big for one agent session, start with
-`/skill:wayfinder` instead: it charts a shared map of decision tickets on the
-tracker, resolves them one at a time until the way to the destination is clear,
-then joins this chain at `skill://to-spec`.
+One `ask` form per round, one field per question, recommendation preselected,
+plus the optional **Ask me anything** field last. Interview until goal,
+non-goals, files, contracts, proof, and rollback are unambiguous. Writes
+`GLOSSARY.md` and `docs/adr/` locally; creates no tracker page and cuts no
+branch. No code before approval; if the request already names them, say so and
+move on. Optional aids before Plan: `/skill:product-brainstorming` for an open
+problem, `/skill:llm-wiki` for `docs/wiki/`. When the effort is too big for one
+session, `/skill:wayfinder` charts decision tickets and rejoins at `to-spec`.
 
 ### 2. Task — spec page, vertical-slice tickets, then a branch
 
-No Build before a work ticket; no branch before it. After the plan approval,
+No Build before a work ticket; no branch before it. After plan approval,
 `skill://to-spec` (after its seams + draft gate) publishes one **Spec** page at
-the adapter's `planned` role; `skill://to-tickets` resolves any task id, URL, or
-ticket reference in the prompt as the current candidate, searches the tracker
-for existing matches when none is given, and then requires both its breakdown
-quiz and a mandatory existing-versus-new target confirmation for every slice
-before it publishes the **vertical-slice work tickets** with their blocking
-edges, parented to the spec when there is one. Nothing is written before that
-target answer; an unresolved prompt reference stops the run instead of creating
-a replacement page. Skip `to-spec` only when the change fits one session and
-needs no spec page; `to-tickets` can slice the conversation directly.
+the adapter's `planned` role. `skill://to-tickets` resolves any task id, URL, or
+ticket reference in the prompt as the current candidate, searches for existing
+matches when none is given, requires its breakdown quiz and a mandatory
+existing-versus-new target confirmation for every slice, then publishes
+vertical-slice work tickets with blocking edges, parented to the spec. No write
+before the target answer; an unresolved prompt reference stops the run. Skip
+`to-spec` only when the change fits one session.
 
 Pick the first frontier work ticket (no open blocker, no assignee) and cut
 `<type>/<TICKET_PREFIX>-<n>` from `origin/<BASE_BRANCH>` on a clean tree — in
 its own worktree when `<WORKTREE_ROOT>` is set, leaving the main checkout on
-`<BASE_BRANCH>` (see **Worktrees**). `docs/agents/tracker.md` is the interface;
-the adapter skill is the only transport. If the adapter cannot run, stop — no
-`curl`, no fabricated page, no branch — write the approved local docs and close
-with the handoff.
+`<BASE_BRANCH>`. `docs/agents/tracker.md` is the interface; the adapter skill
+is the only transport. If the adapter cannot run, stop — no `curl`, no
+fabricated page, no branch.
 
-### 3. Build — `skill://tdd` (fresh context)
+### 3. Build — `skill://tdd`
 
-Read the work ticket the handoff names through the tracker adapter, and its
-parent Spec page when linked, before the first test: `What to build` and
-`Acceptance criteria` are the contract and test list; the spec carries the
-decisions and out of scope. Failing test first, then the smallest change that
-passes; refactor green. Run the touched stack's gate using only short finite
-commands; any longer command goes to the footer for the user. Tick each
-acceptance criterion through the adapter as its proof lands, do not mock the
-unit under test, and never broaden the ticket.
+Read the handoff when present, then the work ticket and parent Spec page once
+through the adapter: `What to build` and `Acceptance criteria` are the contract
+and test list; the spec carries decisions and out of scope. Failing test first,
+smallest change to pass, refactor green. Run the touched stack's gate; tick
+each acceptance criterion through the adapter as its proof lands. Continue in
+the current context; write the stage handoff so a fresh session can resume.
 
-### 4. Verify — `skill://code-review-and-quality` (fresh context)
+### 4. Verify — `skill://code-review-and-quality`
 
-Read the work ticket, its parent Spec page when linked, and the linked ADR ids.
-One `git diff` pass, read by you — never handed to a subagent — judged only
-against that spec: correctness, readability, architecture, security,
-performance; each acceptance criterion must be met and ticked where its proof
-exists. Label findings
-Required/Recommended/Optional; never rewrite silently. Keep findings in the
-handoff while any is open. Once every finding is fixed and the checks are green,
-update the pull request's status comment to **Approved** in place —
-`gh pr comment <n> --edit-last`, never a second comment — then ask the user for
-merge approval in one form (merge now, recommended when the gate holds, or
-hold). The verdict is not merge authorization.
+Run the review in one pass with a fixed checklist, in this order: (1) read the
+diff (`git diff --stat`, then changed files/ranges), ticket, parent spec, linked
+ADRs; (2) walk the five axes against the spec; (3) tick each acceptance
+criterion with its accepted proof; (4) run the full gate sequence yourself; (5)
+write the verdict, findings, and the gate checklist into the PR status comment.
+Use the checklist below as the todo breakdown — every item is checked only when
+its proof exists; no "maybe", no vague "mostly done", no waiting on yourself:
 
-### 5. Reset — `skill://handoff` (fresh context)
+```
+- [ ] Correctness: every acceptance criterion met and proven
+- [ ] Readability & simplicity
+- [ ] Architecture: follows existing patterns and boundaries
+- [ ] Security: input, secrets, auth, SQL, output, deps
+- [ ] Performance: evidence, no N+1 or unbounded work
+- [ ] Full gate: <stack> — test, typecheck, lint, format, format-check, build — all exit 0, zero warnings
+- [ ] Acceptance criteria ticked on the ticket where proof exists
+- [ ] Findings labeled Required/Recommended/Optional (or none)
+- [ ] Verdict: Approve | Request changes
+```
 
-Write the full handoff with the active todo, what shipped, what is open, and the
+Label findings Required/Recommended/Optional; never rewrite silently. Keep
+findings in the handoff while any is open. When any finding is open, the PR
+status comment says **Request changes** with the open findings and unchecked
+gate rows. When every finding is fixed and the full gate passed, update the PR
+status comment in place — `gh pr comment <n> --edit-last`, never a second
+comment — to **Approved** with every gate row shown as `- [x]` and its exit
+code, e.g.:
+
+```
+## Review — Approved
+
+- [x] Full gate passed: ts
+- [x] Gate: test — exit 0
+- [x] Gate: typecheck — exit 0
+- [x] Gate: lint — exit 0 (0 warnings)
+- [x] Gate: format — exit 0
+- [x] Gate: format-check — exit 0
+- [x] Gate: build — exit 0 (0 warnings)
+- [x] Acceptance criteria ticked (n/n)
+- [x] Findings: none open
+- [x] Verdict: Approve
+```
+
+Then ask for merge approval in one form (merge now, recommended when the gate
+holds, or hold). The verdict is not merge authorization.
+
+### 5. Reset — `skill://handoff`
+
+Write the handoff with the active todo, what shipped, what is open, and the
 exact next command. Then stop.
 
 ## Maintenance lane
@@ -230,48 +233,36 @@ exact next command. Then stop.
 A mechanical, reversible change may land directly on `<BASE_BRANCH>` without a
 ticket, branch, or pull request when it touches only documentation, checks, CI,
 version pins, ignore rules, or release housekeeping; moves no shipped skill,
-installer, lock format, adapter interface, stage, or gate; passes its short
-finite checks (long check commands are run by the user via the footer); and
-names its change and proof in the commit. It never weakens the merge
-gate; `docs/agents/review.md` owns the details.
+installer, lock format, adapter interface, stage, or gate; passes its checks;
+and names its change and proof in the commit. It never weakens the merge gate;
+`docs/agents/review.md` owns details.
 
 ## Context and handoffs
 
-Plan and Task share a session; Build, Verify, and Reset start fresh. The
-handoff is the transport; the work ticket and parent Spec page it names are the
-approved record, and Build and Verify read them through the adapter.
-`skill://handoff` owns the formats and start procedure.
+The handoff is the transport between sessions; the work ticket and parent Spec
+page it names are the approved record. `skill://handoff` owns formats and start.
 
-1. **Boundaries.** `[interview → approval → ticket/branch]` is one session. Every
-   stage boundary writes the full 40-line handoff, even when the next phase
-   continues here.
+1. **Boundaries.** Every stage boundary writes the full 40-line handoff, even
+   when the next phase continues in the same context.
 2. **File.** `$TMPDIR/<ticket>-handoff.md` once the branch names
    `<TICKET_PREFIX>-<n>`; before that `$TMPDIR/<repo>-handoff.md`. One per
    ticket; delete the repo file on the first ticket write; never commit it.
-3. **Every turn.** Rewrite the compact handoff (at most 12 lines) when files,
-   `HEAD`, the todo, next step, failing test, or a risk changed. Record only
-   non-derivable state: phase and active todo, `HEAD`, what landed, next step
-   and seam, one next command, failing test or repro, new risks, changed
-   invariants. Derive ticket, files, and skills; never append a history.
-4. **Start.** Read the branch and handoff first; in Build and Verify, read the
-   work ticket and its parent Spec page (when linked) once through the tracker
-   adapter — they are the approved spec, not a second summary. Equal `HEAD`
-   means run **Next command** only if it is short and finite; different means
-   read `git diff --stat <handoff-head>..HEAD` and only the files that change
-   the next command. A long, interactive, or waiting **Next command** follows
-   **Footer command — every reply** for the user. Never replay the transcript,
-   re-derive the plan, or re-run checks; re-read only the acceptance criterion
-   that is due.
+3. **State changes.** Rewrite the compact handoff (≤12 lines) when files,
+   `HEAD`, the todo, next step, a failing test, or a risk changed. A pure
+   question or read leaves it as-is. Record only non-derivable state: phase and
+   active todo, `HEAD`, what landed, next step and seam, one next command,
+   failing test or repro, new risks, changed invariants. Never append history.
+4. **Start.** Read the branch and handoff first when one exists; in Build and
+   Verify, read the ticket and parent spec once through the adapter. Equal
+   `HEAD` runs **Next command**; different reads `git diff --stat
+   <handoff-head>..HEAD` and only the files that change the next command. Never
+   replay the transcript, re-derive the plan, or re-run green checks.
 5. **Subagents.** Never write the file; end with a compact `## Handoff` block;
-   the parent folds it in. A delegated review, gate, or CI check is a review,
-   gate, or CI check you did not do — see **Delegation**.
+   the parent folds it in.
 6. **Token discipline.** Read only what the next command names. Prefer
    `git diff --stat`, ranges, and one test file. Read failing lines, not logs;
    batch independent calls. Never re-read context or restate the plan, diff, or
-   reply. Past roughly 200k input tokens, write the handoff and continue fresh.
-7. **Same or fresh.** Every reply says the handoff is current at the ticket (or
-   repo) path. At a user-waiting boundary, say the next phase starts fresh from
-   it, or that the host cannot.
+   reply. If context grows large, write the handoff and continue from it.
 
 ## Worktrees
 
@@ -285,90 +276,61 @@ main checkout while Build and Verify run beside it on the shared `.git`:
   branch, and two worktrees on one ticket would share
   `$TMPDIR/<ticket>-handoff.md`.
 - Every Build, Verify, and Reset command runs there; the handoff's **Next
-  command** starts with `cd` (and is a short finite command, or a footer handoff
-  to the user).
+  command** starts with `cd`.
 - Dependencies, generated files, env files, and the skills install are per
-  checkout: install them before the first gate. Dependency installs and
-  submodule setup are usually long — hand them to the user via the footer, never
-  run them yourself. Contract files are tracked, so `--with-docs` must not run
+  checkout: install them before the first gate. Dependency installs run in the
+  foreground like any other finite command; only a server or watch process goes
+  to the footer. Contract files are tracked, so `--with-docs` must not run
   again.
 - Merge serially: after any merge, rebase the next branch on
   `origin/<BASE_BRANCH>` and re-run its gate.
 
-`docs/agents/worktrees.md` owns the layout, cleanup, and failure modes; read it
-before creating a worktree.
+`docs/agents/worktrees.md` owns the layout, cleanup, and failure modes.
 
 ## Tracker
 
 - **Spec page.** `to-spec` publishes one Spec page (`Task type: Spec` in
   Notion) carrying `Problem Statement`, `Solution`, `User Stories`,
   `Implementation Decisions`, `Testing Decisions`, `Out of Scope`, and
-  `Further Notes`. It records decisions already made; it has no branch and stays
-  open until the work ships or is abandoned.
+  `Further Notes`. No branch; stays open until shipped or abandoned.
 - **Work ticket.** `to-tickets` publishes vertical-slice tickets with blocking
-  edges; each is a `Description` (one or two sentences: what it delivers) plus
-  `## Parent` (optional spec page), `## What to build`, `## Acceptance criteria`
-  (one checkbox per observable condition), `## Blocked by`, and `## Close` at
-  merge. No file paths or code snippets except a prototype excerpt. Under ~20
-  blocks / 4 KB; never `Phase N —`, `Decision record —`, `Fix record`,
-  `Execution log`, or `Planning log`. Titles are plain.
-- **Map and decision tickets.** `wayfinder` publishes one Map page
-  (`Task type: Map`) and its child decision tickets (`Type:` line, `## Question`,
-  `Blocked by`); it produces decisions, never implementation.
-- The skill's approval gate approves the drafted artifact body; `create` writes
-  it verbatim, and Build and Verify read the work ticket and parent Spec page
-  through the adapter. Later skills append comments and move status — planned at
-  creation, in-progress at Build, review while open, done at merge or
-  resolution.
+  edges; each is a `Description` plus `## Parent` (optional), `## What to
+  build`, `## Acceptance criteria` (one checkbox per observable condition),
+  `## Blocked by`, and `## Close` at merge. Under ~20 blocks / 4 KB; no file
+  paths or code snippets except a prototype excerpt; titles are plain.
+- **Map and decision tickets.** `wayfinder` publishes one Map page (`Task type:
+  Map`) and child decision tickets (`Type:` line, `## Question`, `Blocked
+  by`); it produces decisions, never implementation.
+- Approval gates approve the drafted body; `create` writes it verbatim. Later
+  skills append comments and move status — planned, in-progress, review, done.
 - **`done` gate.** Every acceptance criterion ticked and `## Close` naming the
-  merged PR. Tick through the adapter where the proof passes; an unchecked box
-  on a done ticket is a defect.
+  merged PR. Tick only where proof exists; never batch ticks.
 - Commit `type(<TICKET_PREFIX>-<n>): description`; one ticket, one commit.
-- Use the adapter skill for every tracker call — reads, creation, body writes,
-  ticks, comments, status — never a hand-rolled API call. Interface
-  `docs/agents/tracker.md`; worked adapter `adapters/notion/`.
+- Use the adapter skill for every tracker call; never hand-roll API calls.
+  Interface `docs/agents/tracker.md`; worked adapter `adapters/notion/`.
 
 ## Pull requests
 
-- Base `<BASE_BRANCH>`; title `type(<TICKET_PREFIX>-<n>): description`. The body
+- Base `<BASE_BRANCH>`; title `type(<TICKET_PREFIX>-<n>): description`. Body
   carries `## Risk`, `## Standards`, and `## Spec`.
-- **Create gate.** Never push or open a pull request on your own. Ask in one
-  form — open it now or hold, recommendation open — plus the optional **Ask me
-  anything** field; push and run `gh pr create` only after an explicit yes. One
-  PR per ticket.
-- **Merge gate.** Merge only when all three hold: the review returns **Approve**
-  with no Required findings, every check is green, and the user explicitly
-  approves the merge in this session. "Green", "LGTM", and plan approval are not
-  merge approval; never self-merge. Never wait or poll CI on your own, and never
-  spawn an agent to watch it — not even when the user says "merge when green".
-  Report the check status, update the todo, and end with the exact `gh pr checks`
-  or `gh pr merge` command in the footer for the user to run; when the gate holds,
-  ask for merge approval in one form — merge now or hold, plus the optional
-  **Ask me anything** field — and merge only on an explicit yes.
+- **Create gate.** Never push or open a PR on your own. Ask in one form — open
+  now or hold, recommendation open, optional **Ask me anything** — and push/run
+  `gh pr create` only after an explicit yes. One PR per ticket.
+- **Merge gate.** Merge only when the review returns **Approve** with no
+  Required findings, the full gate actually passed with every step shown `- [x]`
+  in the PR's **Approved** status comment, every CI check is green, and the user
+  explicitly approves the merge in this session. "Green", "LGTM", and plan
+  approval are not merge approval; never self-merge. Never poll CI or spawn an
+  agent to watch it. The PR status comment itself carries the full-gate
+  checklist with all steps checked and the final exit code; an unchecked step
+  means the gate did not pass. Report check status, end with the exact `gh pr
+  checks <n>` or `gh pr merge <n>` command in the footer; when the gate holds,
+  ask for merge approval in one form — merge now or hold, optional **Ask me
+  anything** — and merge only on an explicit yes.
 - When the gate holds, run `gh pr merge <n> --squash --delete-branch`. Never
-  `--merge` or `--rebase` unless the consumer's overlay explicitly allows it.
-- If the user holds or does not answer, leave the verdict and the exact merge
-  command in the reply, then stop. The CI gate and human risk lane are in
-  `docs/agents/review.md`.
-
-## Commands
-
-- **Short finite commands only.** The agent may run a command itself only when
-  it is non-interactive and expected to finish in a few seconds (short timeout,
-  at most 10 s). Long builds, installs, full suites, watch modes, servers, CI
-  waits, and interactive commands are never started; hand the exact command to
-  the user in the footer.
-- **Isolate to the active workspace.** Run the package or workspace script, not
-  a root-wide task, when one workspace is in scope.
-- **Tests run single-run.** Never watch mode.
-- **Narrowest check.** One test file, scoped lint and format, and the touched
-  stack's `typecheck` or the workspace's `typecheck` script; report the exact
-  commands. A root-wide check dumps context you pay for every turn.
-- A dev server is the user's: hand off the command and click-path, never start
-  it.
-- Never declare a change verified from a build artifact or a cached result.
-- A change touching only docs or config skips red/green: the touched stack's
-  format check and scoped lint are its test.
+  `--merge` or `--rebase` unless the consumer's overlay allows it.
+- If the user holds or does not answer, leave the verdict and exact merge
+  command in the reply, then stop. CI gate and risk lane: `docs/agents/review.md`.
 
 ## Conditional procedures
 
@@ -384,8 +346,8 @@ Read the linked file before acting when its condition holds:
 ## Decisions and ADRs
 
 A decision becomes an ADR only when it is hard to reverse, surprising without
-context, and the result of a real trade-off. Write `docs/adr/NNNN-kebab-title.md`
-(next number, never reused) with `Status`, `Date`, `Context`, `Decision`,
+context, and a real trade-off. Write `docs/adr/NNNN-kebab-title.md` (next
+number, never reused) with `Status`, `Date`, `Context`, `Decision`,
 `Alternatives`, `Consequences`, and add a row to `docs/adr/README.md`. Mark a
 reversed decision `Superseded by NNNN`, never delete it. Everything else stays
 in the plan and the ticket's `## Decisions`. `GLOSSARY.md` is vocabulary only;

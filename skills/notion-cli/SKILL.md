@@ -99,6 +99,6 @@ ntn api "v1/blocks/BLOCK_ID" -X PATCH -d '{"to_do":{"checked":true}}'
 - `ntn pages edit` replaces the whole content; never pass a partial body. Append with `PATCH v1/blocks/<page-id>/children`; tick acceptance criteria through their `to_do` blocks.
 - Archive pages with `{"in_trash": true}`; never hard-delete a page.
 - `page_size` caps at 100; when `.has_more` is true, re-query with `{"start_cursor":"<next_cursor>"}`.
-- Keep each `ntn` call short (non-interactive, ≤10 s timeout); a hanging or page-walking command is cancelled and handed to the user in the footer with the exact command.
+- Keep each `ntn` call non-interactive and wait for it; never background it or chain one into a poll loop.
 - One page per artifact, created only after its skill's approval gate; never commit task content, findings, or generated docs into the repo.
 - Never fall back to hand-written `curl` in the loop. If `ntn` cannot run, stop and report.

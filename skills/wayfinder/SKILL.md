@@ -8,7 +8,7 @@ A loose idea too big for one agent session, wrapped in fog: the route from here 
 
 ## Prerequisites
 
-Read `docs/agents/tracker.md` (**Operations**, **Artifact bodies → Map page and decision tickets**, **Lifecycle**) and load the tracker adapter skill before the first board call (worked example: `skill://notion-cli`). The interface owns map and ticket bodies, blocking convention, claims, frontier, and resolution format; this skill owns how to chart and work the map. If no tracker is configured, stop and tell the user to configure it rather than inventing a local store. Keep the todo list live for every step: mark the active item `in_progress` before starting and `done` immediately when it finishes; run in the foreground and never leave background agents or jobs running.
+Read `docs/agents/tracker.md` (**Operations**, **Artifact bodies → Map page and decision tickets**, **Lifecycle**) and load the tracker adapter skill before the first board call (worked example: `skill://notion-cli`). The interface owns map and ticket bodies, blocking convention, claims, frontier, and resolution format; this skill owns how to chart and work the map. If no tracker is configured, stop and tell the user to configure it rather than inventing a local store. Keep the todo list live: mark the active item `in_progress` before starting and `done` when it finishes; run tracker calls in the foreground.
 
 ## Plan, don't do
 
@@ -26,7 +26,7 @@ The map is one tracker page — an **index**, not a store. It carries Destinatio
 
 Every ticket is **HITL** (worked with a human who speaks for themselves) or **AFK** (agent alone). Its first body line is `Type: research | prototype | grilling | task`; the body never states the type, so read the line.
 
-- **Research** (AFK): reading docs, third-party APIs, or local knowledge to surface a fact a decision waits on. Resolved in the foreground by a read-only research pass in a fresh context (a subagent only when its result is consumed in this step); capture findings on the ticket. It always blocks the grilling ticket where the findings are discussed. Use when knowledge outside the working directory is required.
+- **Research** (AFK): reading docs, third-party APIs, or local knowledge to surface a fact a decision waits on. Resolve it directly with a read-only research pass; capture findings on the ticket. It always blocks the grilling ticket where the findings are discussed. Use when knowledge outside the working directory is required.
 - **Prototype** (HITL): build a small throwaway prototype/spike to settle how something should look or behave, link it from the ticket, and let the human choose. Never pick the winner for them.
 - **Grilling** (HITL): conversation, the default case. Call `skill://grilling` and `skill://domain-modeling`.
 - **Task** (HITL or AFK): manual work that must happen before a decision can be made — access, provisioning, moving data so its shape can be seen. It earns its place by unblocking a decision, not by delivering the destination. The agent drives it alone where it can; otherwise hand the human a precise checklist. The answer records facts later tickets depend on.
@@ -53,7 +53,7 @@ User invokes with a loose idea.
 2. **Map the frontier.** Grill breadth-first across the whole space to surface open decisions and takeable first steps. If no fog surfaces (route already clear, journey fits one session), stop and ask the user how to proceed instead of charting a map.
 3. **Create the map** through the adapter with its map marker (Notion: `Task type: Map`), filling Destination, Notes, Not yet specified, and Out of scope; Decisions so far starts empty.
 4. **Create specifiable tickets** as child pages of the map, then wire blocking edges in a second pass (pages need ids first). Use real ids, never placeholder `#<n>`, which auto-links to an unrelated page. Everything not yet specifiable stays in fog.
-5. **Resolve research tickets in the foreground.** Take each `research` ticket as its own todo item, one at a time: run a read-only research pass in a fresh context, capture findings on the ticket, and mark the todo done before the next. Never run research subagents in the background. If code is needed, use a throwaway `research/<name>` branch and open no PR.
+5. **Resolve research tickets directly.** Take each `research` ticket as its own todo item, one at a time: run a read-only research pass, capture findings on the ticket, and mark the todo done before the next. If code is needed, use a throwaway `research/<name>` branch and open no PR.
 6. Stop: charting is one session's work; it hand-resolves nothing.
 
 ### Work through the map

@@ -15,9 +15,9 @@ the adapted and vendored ones.
 | `to-spec`                       | Task — spec page              | one session            | user (`/skill:to-spec`)                                                        |
 | `to-tickets`                    | Task — vertical slices        | one session            | user (`/skill:to-tickets`)                                                     |
 | `notion-cli`                    | Task + wayfinder — adapter    | same session           | loaded by `to-spec`, `to-tickets`, and `wayfinder`; one worked tracker adapter |
-| `tdd`                           | Build                         | **fresh**              | agent reads `skill://tdd`                                                      |
-| `code-review-and-quality`       | Verify                        | **fresh**              | agent reads `skill://code-review-and-quality`                                  |
-| `handoff`                       | Reset + every turn            | same + **fresh**       | user (`/skill:handoff`) or the agent's state-change write                      |
+| `tdd`                           | Build                         | current or fresh       | agent reads `skill://tdd`                                                      |
+| `code-review-and-quality`       | Verify                        | current or fresh       | agent reads `skill://code-review-and-quality`                                  |
+| `handoff`                       | Reset + state turns           | current or fresh       | user (`/skill:handoff`) or the agent's state-change write                      |
 | `wayfinder`                     | On demand — multi-session map | one session per ticket | user (`/skill:wayfinder`); installed with `--core --skill wayfinder`           |
 | `diagnosing-bugs`               | On demand — debugging         | current session        | user or agent reads it                                                         |
 | `improve-codebase-architecture` | On demand — audits            | current session        | user (`/skill:improve-codebase-architecture`)                                  |
@@ -56,48 +56,41 @@ The core profile never carries platform or UI-layer skills.
   artifact body templates, and lifecycle; adapters own transport mapping; skills
   point there instead of duplicating templates. Keep `SKILL.md` lean and move
   deep detail into references loaded on demand.
+- **Fast path:** a direct fix, tweak, update, or refactor request goes straight
+  to the named files, the edit, the touching checks, and the report — no
+  interview, spec, ticket, branch, or PR unless the user asks. Load only the
+  skills the touched surface needs.
+- **No re-reading, no stalled foreground commands:** run finite commands yourself
+  and wait for them; never re-read a passing diff or re-run a green check.
 
-**Todos are the user-visible progress and work is foreground-only.** The todo
-list is the only work queue: every unit of work is an item before it starts and
-no work happens outside it. Mark the active item `in_progress` before starting
-and `done` the moment its proof passes — never in a batch at the end. Print the
-list at session start and after every status change; before every reply it must
-match reality, with no stale `in_progress` item while anything still runs. Run
-every step in the foreground in this session: no background commands (`&`,
-`nohup`, `setsid`, managed daemons), no poll loops, no agents spawned to watch,
-wait, or continue after the reply. Only read-only delegation whose result the
-active todo consumes immediately is allowed, and it is waited on within that
-step. One active todo at a time; if blocked or waiting on the user, name the
-active item and the blocker. **Agent-run commands are short finite only:**
-non-interactive, expected to finish in a few seconds (short timeout, at most
-10 s); long builds, installs, full suites, watch/server/CI/external waits, and
-interactive commands are never started and go to the footer for the user.
-Skills reinforce this in their start/finish sections; `skill://handoff` does not
-rewrite until the visible list is current.
+**Foreground work.** In the cycle, the todo list is the work queue: mark the
+active item `in_progress` before starting and `done` when its proof passes, and
+keep it matching reality. Run every non-interactive command (tests, builds,
+installs, gates, `ntn` calls) yourself in the foreground and wait for it; hold
+the todo and do not end the turn on a command that has already finished. Never
+spawn watchers, `&`, `nohup`, `setsid`, managed daemons, poll loops, or agents
+to watch, wait, or continue after the reply. Only a dev server, watch mode,
+interactive prompt, or external CI wait is skipped and handed to the user in the
+footer.
 
 **Footer command — hand off to the user, not the handoff file.** Every reply
 ends with the user-facing footer `**You run:** <exact command>` or
-`**You run:** none — <next step or what blocks>.` Anything long-running,
-interactive, a server/watcher, waiting on CI/external/user input, or outliving
-the reply is never started by the agent (foreground or background): update the
-todo with what waits, end the turn, and put the exact command in the footer for
-the user to run. Only short finite commands are agent-run; everything else is a
-footer handoff. The `skill://handoff` file is session state, separate from this
-footer.
+`**You run:** none — <next step or what blocks>.` It is for a command the user
+must run (server, watch mode, interactive prompt, CI wait), never for a finite
+check the agent can run itself. The `skill://handoff` file is session state,
+separate from this footer.
 
-**Every turn is resumable.** Plan and Task run in one session; Build, Verify,
-and Reset each start fresh. The handoff is current before every reply: a
-state-changing turn rewrites it as the compact 12-line turn handoff
+**Every turn is resumable.** The handoff is current before a reply that changes
+state: a state-changing turn rewrites it as the compact 12-line turn handoff
 (`$TMPDIR/<repo>-handoff.md` before the ticket branch,
 `$TMPDIR/<ticket>-handoff.md` after, and the repo file is deleted on the first
 ticket write), keyed per ticket so parallel worktrees never share one; a pure
-question leaves it as-is. Every stage boundary writes the
-full 40-line format. The next session compares the handoff's `HEAD` with
-`git rev-parse HEAD`; `skill://handoff` owns both formats and the stale-diff
-rule. A delegated agent never writes either file: its final message ends with a
-`## Handoff` block the parent folds in. Every reply says the handoff is current,
-so the user can continue here or start a fresh session; a boundary that waits on
-the user proposes the fresh session, or says the host cannot start one.
+question or read leaves it as-is. Every stage boundary writes the full 40-line
+format. The next session compares the handoff's `HEAD` with `git rev-parse
+HEAD`; `skill://handoff` owns both formats and the stale-diff rule. A delegated
+agent never writes either file: its final message ends with a `## Handoff` block
+the parent folds in. Build, Verify, and Reset continue in the current session
+unless the user starts a fresh one from the handoff.
 
 **The tracker is a skill, not a script.** `docs/agents/tracker.md` is the
 interface; an adapter skill is the only transport. `grill-with-docs` writes only
@@ -134,12 +127,14 @@ for a project that has neither installed, and how to switch.
 **Stack gates are scoped too.** `<STACKS>` in `CLAUDE.md` names the stacks the
 repo builds, and **Gates** installs one rule per stack at
 `.claude/rules/<stack>.md`: narrow test, typecheck, lint, format, format check,
-and warning-free build, all at zero errors and zero warnings. Claude Code loads
-the rule when a change touches its `paths`; a host without path-scoped rules
-reads the same file for the touched stack. Build and Verify run only the rule
-for the workspace the change touches. A warning is a failure to fix, never
-something to silence. A Rust change also loads the optional `<RUST_SKILL>`
-before its gate when the consumer sets it.
+and warning-free build — one ordered `set -e` sequence that stops at the first
+non-zero exit or warning, all at zero errors and zero warnings. A skipped or
+unproven step is a failure; the agent fixes the cause and reruns from the start
+instead of reporting done. Claude Code loads the rule when a change touches its
+`paths`; a host without path-scoped rules reads the same file for the touched
+stack. Build and Verify run only the rule for the workspace the change touches.
+A warning is a failure to fix, never something to silence. A Rust change also
+loads the optional `<RUST_SKILL>` before its gate when the consumer sets it.
 
 ## Invocation
 
@@ -169,9 +164,11 @@ before its gate when the consumer sets it.
 - `domain-modeling` is model-invocable for terminology, glossary, and ADR work;
   it follows the layout in `docs/agents/domain.md`.
 - `tdd` and `code-review-and-quality` are read by the agent to drive Build and
-  Verify; each runs the touched stack's gate and states its start (read the
-  handoff, read the work ticket and its parent Spec page through the adapter,
-  check `HEAD`) and finish (overwrite it for the next phase).
+  Verify; each reads the handoff when present, the work ticket and its parent
+  Spec page through the adapter, runs the touched stack's gate as one stop-on-
+  first-failure sequence, and writes the handoff for the next phase.
+  `code-review-and-quality` uses a fixed eight-item todo checklist and writes
+  the **Approved** PR status comment with every full-gate step checked `- [x]`.
 - `handoff` is the canonical writer: ticket path and repo fallback, compact
   12-line turn format, full 40-line stage format, `HEAD` guard, subagent block,
   and the rule never to commit it.

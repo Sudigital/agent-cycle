@@ -105,7 +105,7 @@ lock records the tag and hashes without a commit.
 | Path                       | Purpose                                                                                                                                                     |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `skills/`                  | The twenty-five portable skills, one directory per skill; the core profile is nine, `--platform` adds a platform base, and `--skill` adds on-demand layers. |
-| `CLAUDE.md`                | The workflow contract: five stages, the approval gate, gate-rule resolution, handoffs, token discipline.                                                    |
+| `CLAUDE.md`                | The workflow contract: fast path, five stages, approval gates, gate rules, handoffs, execution rules.                                                       |
 | `AGENTS.md`                | Relative symlink to `CLAUDE.md` for hosts that read that name.                                                                                              |
 | `docs/agents/gates/`       | Per-stack check-gate templates, installed as `.claude/rules/<stack>.md`.                                                                                    |
 | `docs/agents/tracker.md`   | The tracker interface every adapter implements.                                                                                                             |
@@ -136,31 +136,30 @@ Every adapted or vendored skill carries its upstream license text as
    frontier ticket and branches from it.
 3. **Build** — read the work ticket and its parent Spec page, then red, green,
    refactor, in the smallest workspace.
-4. **Verify** — one review pass over the diff, findings labeled; the verdict is
-   Approve or Request changes, and the risk lane in `docs/agents/review.md`
-   decides who must look.
+4. **Verify** — one review pass over the diff on a fixed eight-item todo
+   checklist; findings labeled; the full gate runs as one ordered sequence that
+   stops at the first failure or warning; the verdict is Approve or Request
+   changes, and the **Approved** PR comment shows every full-gate step checked
+   `- [x]`. The risk lane in `docs/agents/review.md` decides who must look.
 5. **Reset** — a compact handoff kept current, full at stage boundaries: the
    active todo and the exact next command.
 
-Build, Verify, and Reset each run in a fresh context. The handoff is the
-transport between them; the work ticket and its parent Spec page are the
-approved record, and Build and Verify read them through the tracker adapter.
-Every reply keeps that handoff current — a 12-line rewrite when state changed,
-the full format at a stage boundary — so a session can be forked at any turn or
-continued in place. The todo list is the shared cursor and the user's progress
-view: print it at session start and after every status change, mark the active
-item `in_progress` before starting and `done` the moment its proof passes, and
-never leave a stale item while work continues. Work is foreground-only and one
-active todo at a time: no background commands and no agents spawned to watch or
-wait; if blocked, the active item and blocker are named in the reply and handoff.
-Every reply ends with a user-facing footer that hands over the next command:
-`**You run:** <exact command>` or
-`**You run:** none — <next step or what blocks>.` The agent itself runs only
-short finite commands (non-interactive, expected to finish in a few seconds,
-≤10 s timeout); long builds, installs, full suites, watch/server modes, CI or
-external waits, and interactive commands are never started — update the todo and
-hand the exact command to the user in that footer. The footer is separate from
-the `handoff` skill file (which records resumable session state).
+A direct request — a fix, tweak, update, or refactor — skips the cycle: the
+agent reads the named files, edits, runs the touching checks itself, and
+reports, with no interview, spec, ticket, or branch unless the user asks. The
+five-stage cycle runs when the user asks for it or the work needs a ticket.
+Build, Verify, and Reset can continue in the current context or start fresh from
+the handoff; the handoff is the transport between sessions and the work ticket
+and its parent Spec page are the approved record. A state-changing turn rewrites
+the 12-line handoff; a stage boundary writes the full format. The todo list is
+the work queue and progress view, kept current as each proof passes. Work is
+foreground-only: the agent runs tests, builds, installs, gates, and tracker
+calls itself and waits for them; never background a command or spawn an agent to
+watch or wait. Only a dev server, watch mode, interactive prompt, or external CI
+wait is skipped. Every reply ends with a user-facing footer,
+`**You run:** <exact command>` or `**You run:** none — <next step or what blocks>.`,
+for commands the user must run. The footer is separate from the `handoff` skill
+file (which records resumable session state).
 
 After `--with-docs` and the configuration in `CLAUDE.md`, the pipeline is
 identical whichever adapter is installed: the worked Notion adapter saves the

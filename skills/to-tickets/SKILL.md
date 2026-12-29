@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Break a plan, spec, or conversation into **tickets**: tracer-bullet vertical slices, each declaring the tickets that block it, published through the tracker adapter.
 
-Read `docs/agents/tracker.md` — its **Artifact bodies → Work ticket** section owns the body template, **Operations** the interface, and **Lifecycle** the status flow. Load the tracker adapter skill before the first board call (worked example: `skill://notion-cli`). If no tracker is configured, stop and tell the user to configure it. Keep the Task todo current — mark each step `in_progress` before starting and `done` immediately when it passes — and stay in the foreground.
+Read `docs/agents/tracker.md` — its **Artifact bodies → Work ticket** section owns the body template, **Operations** the interface, and **Lifecycle** the status flow. Load the tracker adapter skill before the first board call (worked example: `skill://notion-cli`). If no tracker is configured, stop and tell the user to configure it.
 
 ## Process
 
@@ -16,7 +16,7 @@ Read `docs/agents/tracker.md` — its **Artifact bodies → Work ticket** sectio
 2. **Explore if needed.** Look for prefactoring that makes the change easy first. "Make the change easy, then make the easy change."
 3. **Draft vertical slices.**
    - Each slice is a narrow but complete path through every layer (schema, API, UI, tests): vertical, not a horizontal layer slice.
-   - A completed slice is demoable or verifiable on its own and fits one fresh context window.
+   - A completed slice is demoable or verifiable on its own and fits one context window.
    - Prefix/prefactoring comes first in the order.
    - Give each ticket its blocking edges: the tickets that must finish before it starts; no blockers means start immediately.
    - **Wide refactor exception:** one mechanical change whose blast radius breaks thousands of sites at once cannot land green as a vertical slice. Sequence it **expand-contract**: add the new form beside the old (expand), migrate call sites in batches each blocked by the expand (keeping CI green batch to batch), then delete the old form in a ticket blocked by every batch. Never combine migration and deletion in one ticket.
@@ -33,4 +33,4 @@ Report created ids, titles, URLs, and blocking edges, naming which existing page
 
 ## Frontier
 
-Work the **frontier** (open tickets with every blocker done, first in map/spec order); the tracker's **Lifecycle** and adapter's frontier rules define claim, build, and close. `skill://tdd` builds one frontier ticket in a fresh context.
+Work the **frontier** (open tickets with every blocker done, first in map/spec order); the tracker's **Lifecycle** and adapter's frontier rules define claim, build, and close. `skill://tdd` builds one frontier ticket.
