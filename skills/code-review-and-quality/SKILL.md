@@ -7,13 +7,28 @@ description: Conducts multi-axis code review. Use before merging any change. Use
 
 ## Start and finish
 
-Start: read the handoff per `skill://handoff`, read the work ticket it names and its parent Spec page when linked through the tracker adapter (`Description`, `What to build`, `Acceptance criteria` with its ticks, `Blocked by`; spec's `Problem Statement`, `Solution`, `Implementation Decisions`, `Testing Decisions`, `Out of Scope`), and read the linked ADRs; compare the handoff's `HEAD` with `git rev-parse HEAD`; a mismatch means read `git diff --stat` and only the hunks that change the review. Do not read the previous transcript, the whole repository, or the ticket's older history. Finish: overwrite the handoff with findings by severity, open risks, the verdict (**Approve** or **Request changes**), and the `gh pr checks` command. When every finding is fixed and the checks are green, update the pull request's status comment to `**Approved**` in place and ask the user for merge approval in one form, per **The merge gate** below. Never run `gh pr merge` without the explicit yes. If no pull request exists, do not push or open one either: ask first.
+Start: read the handoff if the session has one, the work ticket it names and its parent Spec page through the tracker adapter when linked, and the linked ADRs. Review only `git diff`: start with `git diff --stat`, read changed files and the ranges they need. Do not read the previous transcript, the whole repository, or the ticket's older history. Finish: overwrite the handoff with findings by severity, open risks, the verdict (**Approve** or **Request changes**), the full-gate checklist, and the `gh pr checks` command. When every finding is fixed and the full gate passed, update the PR status comment to **Approved** in place (`gh pr comment <n> --edit-last`) with every full-gate step shown `- [x]`, then ask for merge approval.
+
+## Review todo breakdown
+
+Create these todos in order before reading the diff; mark each `done` only when its concrete output exists (no vague "reviewed" or waiting on anything). It is a fixed checklist, not an open-ended study:
+
+1. `Read diff` — `git diff --stat` and changed files/ranges read once.
+2. `Check correctness` — every acceptance criterion mapped to a test/observation; edge/error/state paths checked.
+3. `Check readability & architecture` — names, flow, boundaries, existing patterns.
+4. `Check security` — input, secrets, auth, SQL, output, deps.
+5. `Check performance` — evidence, N+1, unbounded work, hot-path objects.
+6. `Run full gate` — the touched stack's ordered gate sequence, one foreground run; stop at the first failed step and fix it.
+7. `Tick ticket criteria` — tick each criterion through the adapter where its proof exists.
+8. `Write verdict and PR comment` — findings by severity, verdict, then the **Approved** comment with the full-gate checkboxes.
+
+Keep the list short (these eight items, not dozens); skip an axis only when the diff touches nothing it governs, and say so in the PR comment. Mark each item `done` the moment its concrete output exists — never leave one `in_progress` while waiting on the user, CI, or another tool; a review never blocks on an external wait.
 
 ## Overview
 
 Multi-dimensional code review with quality gates. Every change gets reviewed before merge — no exceptions. Review covers five axes: correctness, readability, architecture, security, and performance.
 
-**The approval standard:** Approve a change when it definitely improves overall code health, even if it isn't perfect. Perfect code doesn't exist — the goal is continuous improvement. Don't block a change because it isn't exactly how you would have written it. If it improves the codebase and follows the project's conventions, approve it.
+**The approval standard:** Approve a change when it definitely improves overall code health, even if it isn't perfect. Don't block a change because it isn't exactly how you would have written it. If it improves the codebase and follows the project's conventions, approve it.
 
 ## The Five-Axis Review
 
@@ -31,7 +46,7 @@ Flag the structural problem with the move that fixes it: a typed model or dispat
 
 ## Review Process
 
-Understand the intent and the spec, then read the tests before the implementation: they reveal intent and coverage. Answer "would the tests catch a regression?" by experiment, not by reading — invert one condition the change adds (drop a negation, swap `&&` for `||`), run the narrow suite only if it finishes in seconds, restore the file. A mutation that stays green is a finding: name the missing test case. Then walk the implementation once with the five axes. Keep the Verify todo current: mark each review step `in_progress` before it runs and `done` as soon as its proof passes. Run only short finite commands yourself (non-interactive, seconds, ≤10 s timeout); long builds/suites go to the user in the footer. Never delegate the review or run it in the background.
+Work top to bottom in one pass; do not loop back over files already read. Read the spec and acceptance criteria, then the tests, then the implementation once. For "would the tests catch a regression?" inspect the assertions; mutate one condition only when a narrow test runs in seconds. Then run the full gate sequence (stopping at the first non-zero exit or warning) and collect the verdict. Never delegate the review, never run it in the background, and never re-run a check to confirm a finding.
 
 ### Categorize findings
 
@@ -47,21 +62,11 @@ Label every comment with its severity so the author knows what's required vs opt
 | **Optional:** / **Consider:** | Suggestion | Worth considering but not required |
 | **FYI** | Informational only | No action needed — context for future reference |
 
-This prevents authors from treating all feedback as mandatory and wasting time on optional suggestions.
-
 **Lead with what matters.** Order findings by leverage: correctness and security first, then structural regressions and missed simplifications, then everything else. Don't bury a real issue under cosmetic nits — a few high-conviction comments beat a long list. If you have one structural problem and ten nits, the structural problem *is* the review.
 
 ### Verify the verification
 
-Check the author's verification story:
-
-```
-- What tests were run?
-- Did the build pass?
-- Was the change tested manually?
-- Are there screenshots for UI changes?
-- Is there a before/after comparison?
-```
+Check the author's verification story: what tests were run, did the build pass, was the change tested manually, are there screenshots for UI changes, is there a before/after comparison.
 
 ## The merge gate
 
@@ -69,15 +74,32 @@ The review ends with a verdict, not a merge. A change is mergeable only when thi
 
 - **Findings open** — the verdict is **Request changes**, the findings stay in the handoff, and no status comment is posted yet.
 - **No pull request yet** — ask the create gate first (`CLAUDE.md` → **Pull requests**). Once it exists, post the same `**Approved**` status comment and ask to merge.
-- **All fixed** — re-check that each finding is closed and the gate is green, update the pull request's status comment to `**Approved**` in place (`gh pr comment <n> --edit-last`), naming what changed since the last round. Edit the existing comment; never post a second status comment.
+- **All fixed** — re-check that each finding is closed and the full gate passed (all steps exited 0, zero warnings), update the pull request's status comment to `**Approved**` in place (`gh pr comment <n> --edit-last`), naming what changed since the last round. Edit the existing comment; never post a second status comment.
+- **Every Approved comment shows the full-gate checklist** — one markdown checkbox per gate step, every step `- [x]` with its exit code, in place, edited on later rounds, never omitted:
+
+  ```markdown
+  ## Review — Approved
+
+  - [x] Full gate passed: <stack>
+  - [x] Gate: test — exit 0
+  - [x] Gate: typecheck — exit 0
+  - [x] Gate: lint — exit 0 (0 warnings)
+  - [x] Gate: format — exit 0
+  - [x] Gate: format-check — exit 0
+  - [x] Gate: build — exit 0 (0 warnings)
+  - [x] Acceptance criteria ticked (n/n)
+  - [x] Findings: none open
+  - [x] Verdict: Approve
+  ```
+
+  An unchecked step, a missing step row, or a comment without this block means the gate has not passed and the merge gate does not hold.
 - **Ask to merge** — in one form: merge now (recommended when the gate holds) or hold, plus the optional **Ask me anything** field. Propose `gh pr merge <n> --squash --delete-branch` and stop.
-- **Merge** — only after an explicit yes. Never self-merge, and never treat a plan approval, a green check, or "LGTM" as merge approval.
+- **Merge** — only after an explicit yes and only when the **Approved** comment carries every full-gate checkbox checked. Never self-merge, and never treat a plan approval, a green check, or "LGTM" as merge approval.
 
 ## See Also
 
 - For project-specific security and performance rules, read the consumer's overlay (`docs/agents/domain.md` and its linked guidance).
 - For the CI gate and the human risk lane, read `docs/agents/review.md` when it exists.
-- Review `git diff` once; findings land on the PR when one exists, otherwise in the handoff doc.
 - Read `REVIEW-REFERENCE.md` only when the review needs change sizing, dependency review, manual-review cadence, the full checklist, or the rationalization/red-flag lists.
 
 ## Verification
@@ -88,8 +110,8 @@ After review is complete:
 
 - [ ] All Critical issues are resolved
 - [ ] All Required (no-prefix) changes are resolved or explicitly deferred with justification
-- [ ] Tests pass
-- [ ] Build succeeds
+- [ ] Full gate: every step ran in order and exited 0 with zero warnings (stop at first failure)
+- [ ] PR **Approved** comment shows every full-gate step as `- [x]`
 - [ ] The verification story is documented (what changed, how it was verified)
 - [ ] The PR status comment reads **Approved** — edited in place, never a second comment
 - [ ] Merge approval requested in one form; `gh pr merge` waits for the explicit yes

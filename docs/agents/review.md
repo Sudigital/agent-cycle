@@ -5,21 +5,36 @@ mandatory reviewer: a change merges only after the checks are green. The gate is
 per stack (`CLAUDE.md` → **Gates**): each stack's rule at
 `.claude/rules/<stack>.md` carries that stack's full check set, a change passes
 the gate of every stack it touches at zero errors and zero warnings, and CI
-runs each declared stack's full suite. The agent itself runs only short finite
-commands (non-interactive, seconds, ≤10 s timeout); longer checks go to the user
-in the footer and resume when they paste the result. A warning fails the gate; fix its cause
+runs each declared stack's full suite. The agent runs the checks itself, in the
+foreground, and waits for the result; only a long-running server or watch
+process goes to the footer for the user. A warning fails the gate; fix its cause
 rather than raising a threshold or allowing the lint. A review that finds no issues
 does not replace the checks, and a green check does not replace the review.
 
 ## Review scope
 
 Start with `git diff --stat`; read only changed files, the ticket's spec, and
-the linked ADR ids, plus the ranges those files need. Do not read the whole repository, re-read a file already in context, or
-re-run a check to confirm a finding. One pass, one verdict. Keep findings in the
-handoff while any is open. Once every finding is fixed and the checks are green,
-update the pull request's status comment to **Approved** in place —
-`gh pr comment <n> --edit-last`, never a second comment — and ask the user for
+the linked ADR ids, plus the ranges those files need. Do not read the whole
+repository, re-read a file already in context, or re-run a check to confirm a
+finding. One pass, one verdict; use the fixed eight-item todo checklist in
+`code-review-and-quality` so every step has a concrete output. Keep findings in
+the handoff while any is open. Once every finding is fixed and the full gate
+passed, update the pull request's status comment to **Approved** in place —
+`gh pr comment <n> --edit-last`, never a second comment — with the full-gate
+checklist showing every step `- [x]` and its exit code, then ask the user for
 merge approval.
+
+## Full gate
+
+The full gate is the touched stack's ordered sequence — narrow test, typecheck,
+lint, format, non-mutating format check, build — run in one foreground command
+that stops on the first failure (`set -e`/`&&` plus a warning/error scan; the
+template is in `docs/agents/gates/ts.md`). A non-zero exit, a warning, or an
+unimplemented step is a failure: fix the cause and rerun from step 1; never
+call the gate passed on partial output and never hand the turn back while it is
+unfinished. The **Approved** PR comment records the full gate plus one `- [x]`
+row per step with its result; a missing or unchecked step row does not satisfy
+the merge gate.
 
 ## Risk lane
 

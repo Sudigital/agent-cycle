@@ -13,29 +13,27 @@ docs early. If your host does not resolve skill://, read the matching
 skills/<name>/SKILL.md instead.
 
 Run the five-stage cycle A to Z: Plan -> Task -> Build -> Verify -> Reset. Do not
-skip a stage and do not run two at once. The visible todo list is the only work
-queue and the user's progress view: put every unit of work on it before starting,
-mark each item in_progress before starting it and done the moment its proof
-passes (never batched), and print it at session start and after every status
-change with the active stage visible in every reply. Before every reply the list
-must match reality — no stale in_progress item; if blocked or waiting on me, name
-the active item and the blocker. A phase starts only after the previous one is
-done. Work only in the foreground, one active todo at a time: never background a
-command or spawn an agent to watch, wait, poll, or continue after the reply. Run
-only short finite commands yourself: non-interactive, expected to finish in a
-few seconds (short timeout, at most 10 s); report what returned. End every reply
-with a footer whose last line is `**You run:** <exact command>` when I should
-run something, or `**You run:** none — <next step or what blocks>.` Never start a
-long-running, interactive, server/watcher, external-wait, build, full-suite,
-install, or watch command (foreground or background): cancel/skip it, update the
-todo, end the turn, and put the exact command in that footer for me to run. This
-footer is not the handoff file.
+skip a stage and do not run two at once. For a direct fix, tweak, update,
+refactor, or "make X faster" request, skip the cycle: read the named files, make
+the change, run the touching checks yourself, and report — no interview, spec,
+tracker page, ticket, branch, or PR unless I ask. In the cycle, the visible todo
+list is the work queue and progress view: put every unit of work on it before
+starting, mark each item in_progress before starting it and done the moment its
+proof passes, and keep it matching reality. A phase starts only after the
+previous one is done. Work in the foreground, one active todo at a time: run
+every non-interactive command (tests, builds, installs, gates, tracker calls)
+yourself and wait for it; never background a command or spawn an agent to watch,
+wait, poll, or continue after the reply. Only a dev server, watch mode,
+interactive prompt, or external CI wait is skipped: update the todo, end the
+turn, and put the exact command in the footer for me to run. End every reply with
+`**You run:** <exact command>` when I must run something, or `**You run:** none —
+<next step or what blocks>.` The footer is not the handoff file.
 
 Inputs:
 - Goal: <what to change and why>
 - Repo: <path or URL>
 - Tracker: <data source>; ticket prefix: <PREFIX>; base branch: <BASE>
-- Stacks: <ts, rust, ...>; one gate rule per stack at `.claude/rules/<stack>.md` (test, typecheck, lint, format, format-check, build); each gate passes only at zero errors and zero warnings
+- Stacks: <ts, rust, ...>; one gate rule per stack at `.claude/rules/<stack>.md` (test, typecheck, lint, format, format-check, build); the gate runs as one ordered sequence that stops at the first non-zero exit or warning; each gate passes only at zero errors and zero warnings
 - CI economy: before changing workflows, count triggers × jobs × matrix; tags only in release, one full gate on the minimum Node version, fail-fast and cancel-in-progress concurrency, no duplicate PR-merge or fixture runs; ask me before adding a workflow, tag trigger, schedule, or larger matrix
 - Platform skills: <fullstack, mobile, or none>; install the base with `--platform` and the project's UI layer with `--skill` (e.g. `--platform fullstack --skill shadcn`)
 - Worktrees: <one checkout, or WORKTREE_ROOT for one checkout per ticket>
@@ -47,15 +45,16 @@ unavailable or the working tree is unclean, stop and report the exact problem;
 never invent a ticket, a branch, or a passing check.
 
 ## Context budget
-Read the handoff first; read only what the next command names. Use
-`git diff --stat` before a full diff, and range reads before whole files. Cap
-tool output to failing lines and scoped tests; no full suite or watch mode.
-Batch independent reads, searches, and checks into one turn. Do not restate the
-plan, diff, or previous reply. Keep the handoff current before every reply:
-rewrite the compact 12-line turn handoff when state changed, and write the full
-40-line handoff at every stage boundary. Build it from state already held; never
-re-read it to rewrite it. If a stage grows past roughly 200k input tokens, write
-the handoff and continue in a fresh session.
+Read the handoff first when one exists; on a direct fast-path request read the
+named files instead. Read only what the next command names. Use `git diff --stat`
+before a full diff, and range reads before whole files. Cap tool output to
+failing lines and scoped tests; no full suite or watch mode. Batch independent
+reads, searches, and checks into one turn. Do not restate the plan, diff, or
+previous reply. Keep the handoff current before a reply that changes state:
+rewrite the compact 12-line turn handoff, and write the full 40-line handoff at
+every stage boundary. Build it from state already held; never re-read it to
+rewrite it. If context grows large, write the handoff and continue from it in
+this session or a fresh one.
 
 ## Plan
 Use skill://grill-with-docs for a single-session change, or skill://wayfinder
@@ -87,49 +86,52 @@ configured, create the branch in its own worktree under `<WORKTREE_ROOT>` and
 make `cd <worktree>` the first part of the next command.
 
 ## Build
-Use skill://tdd. Read the handoff first, then read the work ticket it names and
-its parent Spec page when linked through the tracker adapter: `What to build`
-and `Acceptance criteria` are the contract and test list; the spec carries the
-decisions and out of scope. When the handoff names a worktree, prefix your short
-finite commands with `cd` into it; never run long builds, installs, or full
-suites yourself — put the exact command in the footer for me. Write the failing
-test first, one acceptance criterion per slice, then the smallest change that
-passes it. Tick each acceptance criterion through the adapter only where its
-proof exists. Run only the touched stack's rule at `.claude/rules/<stack>.md`:
-narrow test, typecheck, lint, format, format check, and build, all at zero errors
-and zero warnings — each command only if it finishes in seconds, otherwise hand
-it to me in the footer. Do not run another stack's gate or the full suite. A
-warning fails the gate — fix the cause, never raise a threshold or allow the
-lint. Load the configured Rust skill before a Rust gate. Rename
+Use skill://tdd. Read the handoff when present, then read the work ticket it
+names and its parent Spec page when linked through the tracker adapter: `What to
+build` and `Acceptance criteria` are the contract and test list; the spec carries
+the decisions and out of scope. When the handoff names a worktree, prefix your
+commands with `cd` into it; run finite builds, installs, and tests yourself in
+the foreground and wait — only a server or watch process goes in the footer.
+Write the failing test first, one acceptance criterion per slice, then the
+smallest change that passes it. Tick each acceptance criterion through the
+adapter only where its proof exists. Run only the touched stack's rule at
+`.claude/rules/<stack>.md`: narrow test, typecheck, lint, format, format check,
+and build as one `set -e` sequence that stops at the first non-zero exit or
+warning; all at zero errors and zero warnings. Do not run another stack's gate
+or the full suite. A warning fails the gate — fix the cause, never raise a
+threshold or allow the lint. Load the configured Rust skill before a Rust gate.
+Rename
 any generated Drizzle migration to a deterministic
 `<sequence>_<snake_case>.sql` name and update its journal tag; never keep the
 random suffix.
 
 ## Verify
-Use skill://code-review-and-quality in a fresh context. Read the work ticket the
-handoff names, its parent Spec page when linked, and the linked ADRs through the
+Use skill://code-review-and-quality. Read the work ticket the handoff names, its
+parent Spec page when linked, and the linked ADRs through the
 tracker adapter; review `git diff` only: start with `git diff --stat`, read only
 changed files and ranges, and do not re-run checks to confirm a finding. Judge
 each acceptance criterion and the spec's decisions/out-of-scope against the
-diff. Label findings Required/Recommended/Optional, and end with a verdict:
-Approve or Request changes. Keep findings in the handoff while any is open and
-post no PR status comment yet. Once every finding is fixed
-and the checks are green, update the PR status comment to Approved in place
-(`gh pr comment <n> --edit-last`, never a second comment), then ask me to merge
-in one form — merge now or hold, optional **Ask me anything** field last. Do not
-merge without my explicit yes.
+diff. Use the fixed eight-item review todo checklist (diff, correctness,
+readability/architecture, security, performance, full gate, tick criteria,
+verdict/comment). Label findings Required/Recommended/Optional, and end with a
+verdict: Approve or Request changes. Keep findings in the handoff while any is
+open and post no PR status comment yet. Once every finding is fixed and the full
+gate passed (every step exited 0 with zero warnings), update the PR status
+comment to Approved in place (`gh pr comment <n> --edit-last`, never a second
+comment) with every full-gate step shown as `- [x]` and its exit code, then ask
+me to merge in one form — merge now or hold, optional **Ask me anything** field
+last. Do not merge without my explicit yes.
 
 ## Reset
-Use skill://handoff. Keep the handoff current before every reply: rewrite the
-compact 12-line turn handoff only when the turn changed files, HEAD, the todo,
-the next step, the failing test, or a risk; a pure question leaves it as-is.
-Record only non-derivable state and derive ticket, branch, files, and suggested
-skills. At every stage boundary write the full 40-line stage handoff. Never
-commit it. Say the handoff is current so I can continue here or start a fresh
-session; at a boundary, say the next stage starts fresh from the file, or that
-the host cannot start one. When you delegate, require the subagent's final
-message to end with a `## Handoff` block on the compact fields, and fold it in
-before your next reply.
+Use skill://handoff. Keep the handoff current before a reply that changes state:
+rewrite the compact 12-line turn handoff only when the turn changed files, HEAD,
+the todo, the next step, the failing test, or a risk; a pure question leaves it
+as-is. Record only non-derivable state and derive ticket, branch, files, and
+suggested skills. At every stage boundary write the full 40-line stage handoff.
+Never commit it. Say the handoff is current so I can continue here or start a
+fresh session. When you delegate, require the subagent's final message to end
+with a `## Handoff` block on the compact fields, and fold it in before your next
+reply.
 
 ## Browser relay forms
 Attach only with `app: "relay"` and an explicit `target`; never a throwaway
@@ -141,9 +143,9 @@ unverified dropdowns, and fields the page revealed after a change.
 ## Completion
 Continue automatically from each stage to the next. Do not stop at the plan, the
 ticket, the branch, or green tests. Stop only at the plan approval, the
-pull-request approval, the merge approval, a long or blocking command you hand
-to me in the footer, or a real blocker whose missing input you have reported.
-Resume when I reply with the command result.
+pull-request approval, the merge approval, a long-running server or watch
+process you hand to me in the footer, or a real blocker whose missing input you
+have reported. Resume when I reply with the command result.
 
 Merge only when all three hold: the review says Approve with no Required
 findings, every check is green, and I explicitly say "merge". When they hold, ask

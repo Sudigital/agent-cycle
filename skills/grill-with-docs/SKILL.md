@@ -10,11 +10,11 @@ Runs **Plan**: one-session planning that locks requirements and the local paper 
 
 ## Start
 
-Read `GLOSSARY.md` and load `skill://grilling` and `skill://domain-modeling`; they own the interview and the paper trail. If the branch names `<TICKET>` and `$TMPDIR/<ticket>-handoff.md` exists, read it per `skill://handoff` and continue from its next command. Initialize the cycle todos: `Plan`, `Task`, `Build`, `Verify`, `Reset`, with one todo per interview round plus "docs + ADR approved" in `Plan`. Update the list before every round: mark the active item `in_progress` first and `done` the moment the answer settles it; keep the work in the foreground.
+Read `GLOSSARY.md` and load `skill://grilling` and `skill://domain-modeling`; they own the interview and the paper trail. If the branch names `<TICKET>` and `$TMPDIR/<ticket>-handoff.md` exists, read it per `skill://handoff` and continue from its next command. Initialize the cycle todos: `Plan`, `Task`, `Build`, `Verify`, `Reset`, with one todo per interview round plus "docs + ADR approved" in `Plan`. Mark the active item `in_progress` before starting and `done` the moment the answer settles it.
 
 ## 1. Interview
 
-Run `skill://grilling` — design tree, frontier rounds, one `ask` form per round, recommendation preselected. The plan must end up naming the goal and non-goals, files/workspaces, contracts that move, the test that proves it, and the rollback (or why none is needed), plus the material `skill://to-spec` will record. Nothing replaces the grilling discipline.
+Run `skill://grilling` — design tree, frontier rounds, one `ask` form per round, recommendation preselected. The plan must end up naming the goal and non-goals, files/workspaces, contracts that move, the test that proves it, and the rollback (or why none is needed), plus the material `skill://to-spec` will record. Keep rounds small: only the frontier. Do not ask what the repo can answer.
 
 ## 2. Paper trail locally
 

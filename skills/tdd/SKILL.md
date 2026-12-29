@@ -5,13 +5,13 @@ description: Test-driven development. Use when the user wants to build features 
 
 # Test-Driven Development
 
-TDD is the red → green loop. This skill is the reference that makes that loop produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop. Every section applies on every cycle: consult them before and during the loop, not after.
+TDD is the red → green loop. This skill is the reference that makes that loop produce tests worth keeping: what a good test is, where tests go, the anti-patterns, and the rules of the loop.
 
 When exploring the codebase, read `GLOSSARY.md` (if it exists) so test names and interface vocabulary match the project's domain language, and respect the ADRs in `docs/adr/` for the area you're touching.
 
 ## Start and finish
 
-Start: read the handoff per `skill://handoff`, then read the work ticket the handoff names and its parent Spec page when linked through the tracker adapter — `Description`, `What to build`, `Acceptance criteria`, and `Blocked by` on the ticket, plus `Problem Statement`, `Solution`, `Implementation Decisions`, `Testing Decisions`, and `Out of Scope` on the spec, are the approved contract. Compare the handoff's `HEAD` with `git rev-parse HEAD`, print the active todo stage, and run its **Next command** only if it is short and finite. Read nothing else until that command or the next step names it. Keep the Build todo live: one item per red→green slice, marked `in_progress` before the failing test and `done` immediately after the implementation and proof pass. Run only short finite commands yourself (non-interactive, seconds, ≤10 s timeout); if a test, build, or install would take longer or wait, cancel/skip it, mark the todo, and hand the exact command to the user in the footer. Never run in the background. Finish: overwrite the same file with the Verify handoff — verdict-ready state, exact review command, `HEAD` you produced.
+Start: read the handoff if the session has one, then read the work ticket and its parent Spec page once through the tracker adapter if they are not already in context — `What to build` and `Acceptance criteria` are the contract and test list; the spec carries the decisions and out of scope. Run the handoff's **Next command** when its `HEAD` matches; otherwise read only what the next step names. Keep the Build todo current: one item per red→green slice, marked `in_progress` before the failing test and `done` immediately after the implementation and proof pass. Run the touched stack's gate and tick each acceptance criterion through the adapter as its proof lands.
 
 ## What a good test is
 
