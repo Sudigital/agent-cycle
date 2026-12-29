@@ -102,10 +102,12 @@ the user proposes the fresh session, or says the host cannot start one.
 **The tracker is a skill, not a script.** `docs/agents/tracker.md` is the
 interface; an adapter skill is the only transport. `grill-with-docs` writes only
 local docs (`GLOSSARY.md`, `docs/adr/`); `to-spec` publishes the Spec page,
-`to-tickets` publishes the vertical-slice work tickets with blocking edges, and
-`wayfinder` publishes the map and decision tickets. Every board call goes
-through the adapter. The worked Notion adapter is `adapters/notion/`, with the
-agent skill at `skills/notion-cli/`.
+`to-tickets` resolves any prompt task id, URL, or ticket reference as the current
+candidate, asks its existing-versus-new target confirmation for every slice, and
+publishes the vertical-slice work tickets with blocking edges; `wayfinder`
+publishes the map and decision tickets. Every board call goes through the
+adapter. The worked Notion adapter is `adapters/notion/`, with the agent skill
+at `skills/notion-cli/`.
 
 **Frontend skills are separated by platform.** `frontend-design` is the shared
 design skill; `frontend-design-web` adds browser rules, `frontend-design-mobile`
@@ -157,9 +159,13 @@ before its gate when the consumer sets it.
   `grill-with-docs` for single-session planning.
 - `to-spec` publishes one Spec page into the tracker without a new interview;
   `to-tickets` slices a spec or conversation into vertical-slice work tickets
-  with blocking edges and a breakdown quiz. Neither creates a branch; Build
-  cuts the branch for one frontier work ticket. Their body templates live in
-  `docs/agents/tracker.md`, not duplicated in the skills.
+  with blocking edges, after its breakdown quiz and its mandatory
+  existing-versus-new target confirmation for every slice. A prompt task id,
+  URL, or ticket reference is resolved as the current target candidate, an
+  unresolved reference stops the run, and no tracker write happens before the
+  target answer. Neither creates a branch; Build cuts the branch for one
+  frontier work ticket. Their body templates live in `docs/agents/tracker.md`,
+  not duplicated in the skills.
 - `domain-modeling` is model-invocable for terminology, glossary, and ADR work;
   it follows the layout in `docs/agents/domain.md`.
 - `tdd` and `code-review-and-quality` are read by the agent to drive Build and
