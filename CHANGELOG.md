@@ -5,6 +5,28 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.13.3] - 2026-12-29
+
+### Fixed
+
+- **`to-tickets` target confirmation.** `/skill:to-tickets` now resolves any
+  prompt-supplied tracker page id, URL, or ticket reference as the current
+  target candidate, searches for existing matches when none is supplied, and
+  requires a mandatory existing-versus-new target confirmation for every slice
+  before any tracker write. An unresolved prompt reference stops the run
+  instead of creating a replacement page, and breakdown approval no longer
+  implies permission to write.
+
+### Changed
+
+- `skills/to-tickets/SKILL.md` adds read-only **Resolve target** and mandatory
+  **Confirm target** steps; `docs/agents/tracker.md` records the second approval
+  gate, the `find` ticket-reference input, target resolution in Lifecycle, and
+  supplied-reference-first plus archived-page restoration in Recovery.
+- `CLAUDE.md` Task stage, `docs/agents/skills.md`, `docs/agents/prompt.md`, and
+  the README cycle and skill overview now describe the same target confirmation
+  gate and prompt-task-id rule.
+
 ## [0.13.2] - 2026-12-28
 
 ### Changed
@@ -382,6 +404,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README quick start installs the contract the skills reference, and the
   commit caveat for tarball installs is documented.
 
+[0.13.3]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.13.3
 [0.13.2]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.13.2
 [0.13.1]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.13.1
 [0.13.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.13.0
