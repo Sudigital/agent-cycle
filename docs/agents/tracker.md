@@ -35,7 +35,7 @@ adapter's business.
 
 | Operation     | Input                                                                         | Result                             |
 | ------------- | ----------------------------------------------------------------------------- | ---------------------------------- |
-| `find`        | title fragment or page id                                                     | candidates: id, title, status, url |
+| `find`        | title fragment, ticket reference, or page id                                  | candidates: id, title, status, url |
 | `read`        | page id                                                                       | properties, body, comments         |
 | `create`      | title, type, priority, effort, points, description, body, parent?, blockedBy? | the page                           |
 | `appendBody`  | page id, Markdown                                                             | section appended to the body       |
@@ -52,9 +52,14 @@ the page with `read` first. `appendBody`/`appendPlan` append; they never replace
 `tick` checks one acceptance criterion (or checklist item) on a work ticket.
 
 Approval gates: `grill-with-docs` writes only local docs; `to-spec`'s gate
-approves the seams and drafted spec; `to-tickets`'s quiz approves the vertical
-slice breakdown. `create` writes the approved spec or ticket body verbatim;
-nothing is published to the tracker before its gate.
+approves the seams and drafted spec; `to-tickets` has two gates — its breakdown
+quiz approves the vertical slice breakdown, and its target confirmation approves
+every slice's existing-versus-new tracker target before any write. The target
+gate resolves a prompt-supplied page id, URL, or ticket reference as the current
+candidate; `find` and `read` are the only tracker calls allowed before it, and no
+write happens until the user answers. Neither `to-tickets` gate waives the other.
+`create` writes the approved spec or ticket body verbatim; nothing is published
+to the tracker before its gates.
 
 ## Canonical statuses
 
@@ -154,10 +159,16 @@ claim is the `Assignee` property.
 2. **Spec.** `to-spec` (after its seams + draft gate) publishes one Spec page at
    `planned` with the approved draft verbatim. Skip it when the work fits one
    session and needs no spec page.
-3. **Tickets.** `to-tickets` (after its breakdown quiz) publishes the
-   vertical-slice work tickets at `planned`, blockers first, with the parent
-   spec page when there is one. Search first; never open a second page for the
-   same slice.
+3. **Tickets.** `to-tickets` first resolves any prompt-supplied page id, URL, or
+   ticket reference as the current candidate using read-only `read`/`find`
+   (an unresolved reference stops the run with the failed lookup and no write),
+   then asks its mandatory existing-versus-new target confirmation for every
+   slice. After both that confirmation and its breakdown quiz, it publishes the
+   approved vertical-slice work tickets at `planned`, blockers first, with the
+   parent spec page when there is one. Reuse approved existing pages without
+   `create`; create one page per approved new slice; leave any prompt-supplied
+   page untouched unless the confirmation states a relationship. Search first;
+   never open a second page for the same slice.
 4. **Build.** Pick the first frontier work ticket (no open blocker, no
    assignee). Cut `<type>/<PREFIX>-<n>` from `origin/<BASE_BRANCH>`, read the
    ticket and its parent Spec page through the adapter, move the ticket to
@@ -183,8 +194,12 @@ merge.
 
 ## Recovery
 
+- **Supplied reference first.** Resolve a prompt-supplied page id, URL, or ticket
+  reference with `read`/`find` before any write; an unresolved reference stops
+  the run with the failed lookup and never creates a replacement page.
 - Branch gone: find the work ticket by title and id before creating one.
-- Page archived: restore it (`in_trash: false`).
+- Page archived: restore it (`in_trash: false`) instead of creating a second
+  page.
 - Page wrong: edit the body with `replaceBody` (read the full page first) and
   comment why; never open a second page.
 - Wayfinder map stale: update the map and affected tickets, comment on any
