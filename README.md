@@ -31,7 +31,7 @@ Two properties keep the token cost low and the copy auditable:
 A fresh project installs the skills and the contract they reference:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.13.3 install --target . --both --with-docs
+npx github:Sudigital/agent-cycle#v0.14.0 install --target . --both --with-docs
 ```
 
 That writes `.omp/skills/` and `.claude/skills/`, copies `CLAUDE.md`,
@@ -46,21 +46,21 @@ platforms. Platform base rules and optional layers install only by flag:
 
 ```bash
 # core + shared frontend-design + the platform's separated design rules
-npx github:Sudigital/agent-cycle#v0.13.3 install --target . --both --with-docs --platform fullstack
-npx github:Sudigital/agent-cycle#v0.13.3 install --target . --both --with-docs --platform mobile
+npx github:Sudigital/agent-cycle#v0.14.0 install --target . --both --with-docs --platform fullstack
+npx github:Sudigital/agent-cycle#v0.14.0 install --target . --both --with-docs --platform mobile
 
 # add the project's on-demand layer (pick one per layer)
-npx github:Sudigital/agent-cycle#v0.13.3 install --target . --both --with-docs --platform fullstack --skill shadcn
-npx github:Sudigital/agent-cycle#v0.13.3 install --target . --both --with-docs --platform fullstack --skill ui-sdk
-npx github:Sudigital/agent-cycle#v0.13.3 install --target . --both --with-docs --platform mobile --skill building-native-ui
-npx github:Sudigital/agent-cycle#v0.13.3 install --target . --both --with-docs --platform mobile --skill tamagui,material-design-3-ui
+npx github:Sudigital/agent-cycle#v0.14.0 install --target . --both --with-docs --platform fullstack --skill shadcn
+npx github:Sudigital/agent-cycle#v0.14.0 install --target . --both --with-docs --platform fullstack --skill ui-sdk
+npx github:Sudigital/agent-cycle#v0.14.0 install --target . --both --with-docs --platform mobile --skill building-native-ui
+npx github:Sudigital/agent-cycle#v0.14.0 install --target . --both --with-docs --platform mobile --skill tamagui,material-design-3-ui
 
 # optional multi-session planning map, or any other on-demand skill, added to core
-npx github:Sudigital/agent-cycle#v0.13.3 install --target . --both --with-docs --core --skill wayfinder
+npx github:Sudigital/agent-cycle#v0.14.0 install --target . --both --with-docs --core --skill wayfinder
 
 # every skill, or named skills only
-npx github:Sudigital/agent-cycle#v0.13.3 install --target . --both --with-docs --all
-npx github:Sudigital/agent-cycle#v0.13.3 install --target . --both --with-docs --skill pentest --skill shadcn
+npx github:Sudigital/agent-cycle#v0.14.0 install --target . --both --with-docs --all
+npx github:Sudigital/agent-cycle#v0.14.0 install --target . --both --with-docs --skill pentest --skill shadcn
 ```
 
 `--platform fullstack` adds `frontend-design` and `frontend-design-web`;
@@ -77,8 +77,8 @@ profile asserts one.
 Skills only, into an existing project:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.13.3 install --target .omp/skills
-npx github:Sudigital/agent-cycle#v0.13.3 install --target .claude/skills
+npx github:Sudigital/agent-cycle#v0.14.0 install --target .omp/skills
+npx github:Sudigital/agent-cycle#v0.14.0 install --target .claude/skills
 ```
 
 The skills reference `docs/agents/` and `adapters/`; copy those from a checkout
@@ -90,8 +90,8 @@ Each skills install writes `.skills-lock.json`; `--with-docs` also writes
 installed from a git checkout, and a SHA-256 per file. Verify at any time:
 
 ```bash
-npx github:Sudigital/agent-cycle#v0.13.3 --check --target .omp/skills
-npx github:Sudigital/agent-cycle#v0.13.3 --check --target . --both --with-docs
+npx github:Sudigital/agent-cycle#v0.14.0 --check --target .omp/skills
+npx github:Sudigital/agent-cycle#v0.14.0 --check --target . --both --with-docs
 ```
 
 `--check` recomputes the hashes and exits non-zero when a file is missing,

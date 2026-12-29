@@ -5,6 +5,36 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.14.0] - 2026-12-29
+
+### Changed
+
+- **Fast path for direct requests.** `CLAUDE.md` now sends a concrete fix,
+  tweak, update, or refactor straight to reading the named files, editing,
+  running the touching checks, and reporting — no interview, spec, tracker
+  page, ticket, branch, or PR unless the user asks. The five-stage cycle remains
+  for work that needs a ticket or spans sessions.
+- **Foreground execution instead of 10 s caps and footer offload.** Finite
+  commands (tests, builds, installs, gates, tracker calls) run in the agent's
+  foreground and are awaited. Only dev servers, watch modes, interactive
+  prompts, and external CI waits go to the user footer. Removed the mandatory
+  fresh context per stage.
+- **Full gate is a stop-on-first-failure sequence.** The gate runs narrow test
+  → typecheck → lint → format → format-check → build in one ordered run that
+  stops at the first non-zero exit or warning/error output; `docs/agents/gates/`
+  ships a `run_step` bash template that fails on both. A warning or skipped
+  step fails the gate; never report "passed" on partial output.
+- **Review is a fixed eight-item todo checklist** with a concrete `done` output
+  per item (diff, correctness, readability/architecture, security, performance,
+  full gate, tick criteria, verdict/comment) and never blocks on an external
+  wait.
+- **Every Approved PR comment shows the full-gate checklist** with one
+  `- [x]` row per step and its exit code; the merge gate requires every row
+  checked.
+- Core skills trimmed and synced to the contract: `handoff`, `tdd`,
+  `code-review-and-quality`, `grilling`, `grill-with-docs`, `to-spec`,
+  `to-tickets`, `wayfinder`, `notion-cli`.
+
 ## [0.13.3] - 2026-12-29
 
 ### Fixed
@@ -404,6 +434,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The README quick start installs the contract the skills reference, and the
   commit caveat for tarball installs is documented.
 
+[0.14.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.14.0
 [0.13.3]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.13.3
 [0.13.2]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.13.2
 [0.13.1]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.13.1
