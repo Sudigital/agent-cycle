@@ -8,11 +8,6 @@ cycle (interview → approval → spec/tickets → TDD → review → handoff), 
 curated skills drawn from multiple authors, and a copy-in installer that
 verifies every file by SHA-256.
 
-A direct request — a fix, tweak, update, or refactor — takes the fast path: the
-agent reads the named files, edits, runs the touching checks itself, and
-reports, with no interview, spec, ticket, or branch unless you ask. Run the
-five-stage cycle when you want the full flow or the work needs a ticket.
-
 The kit is prose, not a framework. It ships a workflow-only contract, a tracker
 interface with a worked Notion adapter, and an installer that records exactly
 what it copied. There are no runtime dependencies, the installer creates no

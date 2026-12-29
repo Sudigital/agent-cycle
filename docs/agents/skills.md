@@ -63,19 +63,15 @@ The core profile never carries platform or UI-layer skills.
 - **No re-reading, no stalled foreground commands:** run finite commands yourself
   and wait for them; never re-read a passing diff or re-run a green check.
 
-**Fast path, and foreground work.** A direct request (fix, tweak, update,
-refactor, "make X faster") goes straight to reading the named files, editing,
-running the touching checks in the foreground, and reporting — no interview,
-spec, tracker page, ticket, or branch unless the user asks for one. The
-five-stage cycle runs when the user asks for it or the work needs a ticket. In
-the cycle, the todo list is the work queue: mark the active item `in_progress`
-before starting and `done` when its proof passes, and keep it matching reality.
-Run every non-interactive command (tests, builds, installs, gates, `ntn` calls)
-yourself in the foreground and wait for it; hold the todo and do not end the
-turn on a command that has already finished. Never spawn watchers, `&`, `nohup`,
-`setsid`, managed daemons, poll loops, or agents to watch, wait, or continue
-after the reply. Only a dev server, watch mode, interactive prompt, or external
-CI wait is skipped and handed to the user in the footer.
+**Foreground work.** In the cycle, the todo list is the work queue: mark the
+active item `in_progress` before starting and `done` when its proof passes, and
+keep it matching reality. Run every non-interactive command (tests, builds,
+installs, gates, `ntn` calls) yourself in the foreground and wait for it; hold
+the todo and do not end the turn on a command that has already finished. Never
+spawn watchers, `&`, `nohup`, `setsid`, managed daemons, poll loops, or agents
+to watch, wait, or continue after the reply. Only a dev server, watch mode,
+interactive prompt, or external CI wait is skipped and handed to the user in the
+footer.
 
 **Footer command — hand off to the user, not the handoff file.** Every reply
 ends with the user-facing footer `**You run:** <exact command>` or
