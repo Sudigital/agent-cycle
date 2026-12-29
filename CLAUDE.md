@@ -177,11 +177,15 @@ then joins this chain at `skill://to-spec`.
 
 No Build before a work ticket; no branch before it. After the plan approval,
 `skill://to-spec` (after its seams + draft gate) publishes one **Spec** page at
-the adapter's `planned` role; `skill://to-tickets` (after its breakdown quiz)
-publishes the **vertical-slice work tickets** with their blocking edges, parented
-to the spec when there is one. Skip `to-spec` only when the change fits one
-session and needs no spec page; `to-tickets` can slice the conversation
-directly.
+the adapter's `planned` role; `skill://to-tickets` resolves any task id, URL, or
+ticket reference in the prompt as the current candidate, searches the tracker
+for existing matches when none is given, and then requires both its breakdown
+quiz and a mandatory existing-versus-new target confirmation for every slice
+before it publishes the **vertical-slice work tickets** with their blocking
+edges, parented to the spec when there is one. Nothing is written before that
+target answer; an unresolved prompt reference stops the run instead of creating
+a replacement page. Skip `to-spec` only when the change fits one session and
+needs no spec page; `to-tickets` can slice the conversation directly.
 
 Pick the first frontier work ticket (no open blocker, no assignee) and cut
 `<type>/<TICKET_PREFIX>-<n>` from `origin/<BASE_BRANCH>` on a clean tree — in

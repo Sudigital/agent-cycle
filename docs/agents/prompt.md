@@ -73,9 +73,13 @@ re-negotiate them during Build or redo them in `to-spec`.
 After I approve the plan: use skill://to-spec to publish one Spec page at the
 adapter's `planned` role (show the seams and drafted spec in one ask form;
 nothing is written before my answer), then use skill://to-tickets to break the
-spec or conversation into vertical-slice work tickets with blocking edges (show
-the numbered breakdown with blocked-by edges and quiz me before publishing;
-publish blockers first, parent them to the spec page, set them `planned`). If
+spec or conversation into vertical-slice work tickets with blocking edges.
+Resolve any task id, URL, or ticket reference I give you as the current target
+candidate; if none is given, search by proposed title or summary; an unresolved
+reference stops the run. Show the numbered breakdown with blocked-by edges and
+quiz me, then always ask an existing-versus-new target confirmation listing every
+slice before publishing — no tracker write happens before that answer. Publish
+blockers first, parent them to the spec page, set them `planned`. If
 the change fits one session and needs no spec page, skip `to-spec`. Pick the
 first frontier work ticket (no open blocker, no assignee) and cut
 `<type>/<PREFIX>-<n>` from `origin/<BASE>` on a clean tree. When worktrees are

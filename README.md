@@ -129,8 +129,11 @@ Every adapted or vendored skill carries its upstream license text as
    session: `wayfinder` charts a map of decision tickets and rejoins at
    `to-spec`.
 2. **Task** — `to-spec` publishes one Spec page into the tracker; `to-tickets`
-   slices it (or the conversation) into vertical-slice work tickets with
-   blocking edges; Build picks a frontier ticket and branches from it.
+   resolves any prompt task id, URL, or ticket reference as the current target,
+   searches for existing matches when none is given, and confirms
+   existing-versus-new for every slice after its breakdown quiz before it
+   publishes vertical-slice work tickets with blocking edges; Build picks a
+   frontier ticket and branches from it.
 3. **Build** — read the work ticket and its parent Spec page, then red, green,
    refactor, in the smallest workspace.
 4. **Verify** — one review pass over the diff, findings labeled; the verdict is
@@ -236,8 +239,10 @@ guides) load only when the skill names them, so a skill's `SKILL.md` stays lean.
 `grill-with-docs` writes decisions into local `GLOSSARY.md` and `docs/adr/`; it
 publishes nothing to the tracker. `wayfinder` (for work too big for one session)
 charts decision tickets on the tracker and hands off to `to-spec`. `to-spec`
-publishes the Spec page; `to-tickets` publishes the vertical-slice work tickets
-with blocking edges; each work ticket gets its own branch and fresh Build/Verify
+publishes the Spec page; `to-tickets` resolves a prompt task id, URL, or ticket
+reference as the current candidate, asks existing-versus-new for every slice
+before any tracker write, and publishes the vertical-slice work tickets with
+blocking edges; each work ticket gets its own branch and fresh Build/Verify
 sessions.
 
 On web/fullstack, pick one UI layer: `shadcn` when the components come from the
