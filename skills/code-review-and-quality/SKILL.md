@@ -7,22 +7,25 @@ description: Conducts multi-axis code review. Use before merging any change. Use
 
 ## Start and finish
 
-Start: read the handoff if the session has one, the work ticket it names and its parent Spec page through the tracker adapter when linked, and the linked ADRs. Review only `git diff`: start with `git diff --stat`, read changed files and the ranges they need. Do not read the previous transcript, the whole repository, or the ticket's older history. Finish: overwrite the handoff with findings by severity, open risks, the verdict (**Approve** or **Request changes**), the full-gate checklist, and the `gh pr checks` command. When every finding is fixed and the full gate passed, update the PR status comment to **Approved** in place (`gh pr comment <n> --edit-last`) with every full-gate step shown `- [x]`, then ask for merge approval.
+Start: read the handoff if the session has one. Use its **Acceptance criteria** and **Out of scope** as the review contract; fetch the work ticket and parent Spec page through the tracker adapter only when the handoff lacks them or when ticking/commenting. Read linked ADRs only for the paths in the diff. Review only `git diff`: start with `git diff --stat`, read changed files and the ranges they need. Do not read the previous transcript, the whole repository, or the ticket's older history. Finish: overwrite the handoff with findings by severity, open risks, the verdict (**Approve** or **Request changes**), the full-gate checklist (gate command, stamp HEAD + worktree digest, reused or run), and the `gh pr checks` command. When every finding is fixed and the full gate passed, update the PR status comment to **Approved** in place (`gh pr comment <n> --edit-last`) with the gate stamp and every full-gate step shown `- [x]`, then ask for merge approval.
 
 ## Review todo breakdown
 
-Create these todos in order before reading the diff; mark each `done` only when its concrete output exists (no vague "reviewed" or waiting on anything). It is a fixed checklist, not an open-ended study:
+Create these four todos in order before reading the diff; mark each `done` only when its concrete output exists (no vague "reviewed" or waiting on anything). It is a fixed checklist, not an open-ended study:
 
-1. `Read diff` — `git diff --stat` and changed files/ranges read once.
-2. `Check correctness` — every acceptance criterion mapped to a test/observation; edge/error/state paths checked.
-3. `Check readability & architecture` — names, flow, boundaries, existing patterns.
-4. `Check security` — input, secrets, auth, SQL, output, deps.
-5. `Check performance` — evidence, N+1, unbounded work, hot-path objects.
-6. `Run full gate` — the touched stack's ordered gate sequence, one foreground run; stop at the first failed step and fix it.
-7. `Tick ticket criteria` — tick each criterion through the adapter where its proof exists.
-8. `Write verdict and PR comment` — findings by severity, verdict, then the **Approved** comment with the full-gate checkboxes.
+1. `Read diff` — start `<GATE_COMMAND>` in the background first when no matching passed stamp exists (see Process); then `git diff --stat` and changed files/ranges read once.
+2. `Check correctness vs criteria` — every handoff acceptance criterion mapped to a test/observation; edge/error/state paths checked.
+3. `Check quality` — readability and architecture always; security and performance only when the diff touches input boundaries, auth, SQL, deps, sync/async work, loops/fetching, or hot paths — otherwise record one `Security/performance: N/A — no governed surface` line and do not inspect them.
+4. `Gate, tick, verdict, PR comment` — collect the gate result and fix the first failed step; then in one adapter pass tick each proven acceptance criterion and post/edit the **Approved** comment with the gate stamp and full-gate checkboxes.
 
-Keep the list short (these eight items, not dozens); skip an axis only when the diff touches nothing it governs, and say so in the PR comment. Mark each item `done` the moment its concrete output exists — never leave one `in_progress` while waiting on the user, CI, or another tool; a review never blocks on an external wait.
+Keep the list to these four items. Scope depth to the **Review lanes** below rather than expanding the pass. Mark each item `done` the moment its concrete output exists — never leave one `in_progress` while waiting on the user, CI, or another tool; a review never blocks on an external wait.
+
+## Review lanes
+
+- **Compact (default)** — the four-item checklist. Do not read `REVIEW-REFERENCE.md`. This covers docs, copy, tests, scripts, refactors, and small feature changes.
+- **Full** — only for risk-lane changes (migrations/schema, auth/permissions, payments/webhooks, deploy/key handling, public contracts such as APIs, events, or file formats), a diff over ~1000 changed lines, or a disputed finding. Run all five axes below and read `REVIEW-REFERENCE.md` **The Review Checklist**.
+- **Route to human** — a diff over ~1000 changed lines that is not a single mechanical change (rename/delete/generated) or any risk-lane change gets a human risk-lane review; stop the agent pass at the size/risk boundary instead of expanding agent time. Split oversized changes first (`REVIEW-REFERENCE.md` → **Change Sizing**).
+- **No loop** — collect all findings in one pass, fix them in one batch, re-check only the fixed findings, and rerun the gate once on the new HEAD; do not re-read files already in context.
 
 ## Overview
 
@@ -32,7 +35,7 @@ Multi-dimensional code review with quality gates. Every change gets reviewed bef
 
 ## The Five-Axis Review
 
-Every review evaluates these axes; use the full prompts in `REVIEW-REFERENCE.md` **The Review Checklist** when a change is large, risky, or disputed.
+The compact lane evaluates correctness, readability, and architecture always, plus security and performance only when the diff touches a governed surface. The full lane evaluates all five axes with the prompts in `REVIEW-REFERENCE.md` **The Review Checklist**.
 
 1. **Correctness** — every acceptance criterion satisfied and proven; edge, error, and state paths handled; tests test real behavior; no off-by-one, race, or inconsistent state.
 2. **Readability & simplicity** — clear names, straightforward flow, logical grouping, no clever tricks or dead code; fewer lines when possible; abstractions earn their complexity; bolted-on or repeated same-shape conditionals signal a missing model.
@@ -46,7 +49,7 @@ Flag the structural problem with the move that fixes it: a typed model or dispat
 
 ## Review Process
 
-Work top to bottom in one pass; do not loop back over files already read. Read the spec and acceptance criteria, then the tests, then the implementation once. For "would the tests catch a regression?" inspect the assertions; mutate one condition only when a narrow test runs in seconds. Then run the full gate sequence (stopping at the first non-zero exit or warning) and collect the verdict. Never delegate the review, never run it in the background, and never re-run a check to confirm a finding.
+Work top to bottom in one pass; do not loop back over files already read. Read the handoff acceptance criteria, then the tests in the diff, then the implementation once. For "would the tests catch a regression?" inspect the assertions; mutate one condition only when a narrow test runs in seconds. Before reading the diff, check the stack's gate stamp `<git-dir>/agent-cycle-gate-<stack>.json`: if its HEAD, worktree digest, step list, and exit 0 match the current checkout, reuse it instead of rerunning. Otherwise start `<GATE_COMMAND>` in the background before reading the diff, read the diff while it runs, collect the result before writing the verdict, and fix the first non-zero exit or warning by rerunning from step 1. Never delegate the review, never background anything else, never leave the gate running at the end of a reply, and never re-run a passing check to confirm a finding. Once the gate is green, tick the proven criteria and post or edit the Approved comment in one adapter pass.
 
 ### Categorize findings
 
@@ -75,12 +78,13 @@ The review ends with a verdict, not a merge. A change is mergeable only when thi
 - **Findings open** — the verdict is **Request changes**, the findings stay in the handoff, and no status comment is posted yet.
 - **No pull request yet** — ask the create gate first (`CLAUDE.md` → **Pull requests**). Once it exists, post the same `**Approved**` status comment and ask to merge.
 - **All fixed** — re-check that each finding is closed and the full gate passed (all steps exited 0, zero warnings), update the pull request's status comment to `**Approved**` in place (`gh pr comment <n> --edit-last`), naming what changed since the last round. Edit the existing comment; never post a second status comment.
-- **Every Approved comment shows the full-gate checklist** — one markdown checkbox per gate step, every step `- [x]` with its exit code, in place, edited on later rounds, never omitted:
+- **Every Approved comment shows the gate stamp and full-gate checklist** — the gate command, stamp HEAD + worktree digest, whether reused or run, and one markdown checkbox per gate step, every step `- [x]` with its exit code, in place, edited on later rounds, never omitted:
 
   ```markdown
   ## Review — Approved
 
   - [x] Full gate passed: <stack>
+  - [x] Gate stamp: <head> · <worktree-digest> · reused|ran
   - [x] Gate: test — exit 0
   - [x] Gate: typecheck — exit 0
   - [x] Gate: lint — exit 0 (0 warnings)
@@ -100,7 +104,7 @@ The review ends with a verdict, not a merge. A change is mergeable only when thi
 
 - For project-specific security and performance rules, read the consumer's overlay (`docs/agents/domain.md` and its linked guidance).
 - For the CI gate and the human risk lane, read `docs/agents/review.md` when it exists.
-- Read `REVIEW-REFERENCE.md` only when the review needs change sizing, dependency review, manual-review cadence, the full checklist, or the rationalization/red-flag lists.
+- Read `REVIEW-REFERENCE.md` only in the full lane (risk-lane change, over ~1000 changed lines, disputed finding) or when the review needs change sizing, dependency review, manual-review cadence, the full checklist, or the rationalization/red-flag lists.
 
 ## Verification
 
@@ -110,8 +114,8 @@ After review is complete:
 
 - [ ] All Critical issues are resolved
 - [ ] All Required (no-prefix) changes are resolved or explicitly deferred with justification
-- [ ] Full gate: every step ran in order and exited 0 with zero warnings (stop at first failure)
-- [ ] PR **Approved** comment shows every full-gate step as `- [x]`
+- [ ] Full gate: `docs/agents/gate-runner.mjs` ran in order and exited 0 with zero warnings, or a matching passed stamp was reused (stop at first failure)
+- [ ] PR **Approved** comment shows the gate stamp and every full-gate step as `- [x]`
 - [ ] The verification story is documented (what changed, how it was verified)
 - [ ] The PR status comment reads **Approved** — edited in place, never a second comment
 - [ ] Merge approval requested in one form; `gh pr merge` waits for the explicit yes

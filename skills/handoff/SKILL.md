@@ -12,7 +12,7 @@ Until the branch names a ticket, the file is `$TMPDIR/<repo>-handoff.md`, `<repo
 
 ## Turn handoff
 
-- **Format** — the compact fields in `CLAUDE.md` → **Context and handoffs** item 3, at most 12 lines, about 150 tokens. Derive ticket, branch, files, and suggested skills; do not add fields.
+- **Format** — the compact fields in `CLAUDE.md` → **Context and handoffs** item 3, at most 12 lines, about 150 tokens. Derive ticket, branch, files, and suggested skills; include `Criteria` as `<ticked>/<total> ticked; open: <ids or none>` while Verify is open so a fresh session knows what remains, without restating every criterion.
 - **Trigger** — the turn changed files, `HEAD`, the active todo, the next step, the failing test, or a risk. A pure question or read leaves the file as-is and current.
 - **Cost** — build it from state already in context. Do not re-read the handoff, ticket, plan, or diff to write it; do not paste it into the reply; never append a history.
 - **Message** — one short line when the file changed or the phase is a boundary; omit it on routine work inside a stage.
@@ -26,6 +26,8 @@ At a stage boundary, write the full format, at most 40 lines, in order:
 - **Branch** — `git rev-parse --abbrev-ref HEAD`.
 - **HEAD** — `git rev-parse HEAD`; the next phase compares this.
 - **What landed** — one line per behavior, not per file.
+- **Acceptance criteria** — the work ticket's acceptance criteria verbatim, one line per checkbox, so Verify reviews without fetching the ticket first.
+- **Out of scope** — the spec's out-of-scope section verbatim (or `none`), so Verify can check narrowed scope without fetching the spec first.
 - **Next step** — the first unticked acceptance criterion and its seam; the work ticket, parent Spec page, and remaining criteria stay on the tracker.
 - **Next command** — one command the next session runs first, or `none`; a server or interactive command goes to the user footer instead.
 - **Failing test or repro** — the command and its current result, or `none`.
@@ -34,7 +36,7 @@ At a stage boundary, write the full format, at most 40 lines, in order:
 - **Invariants** — the repo rules this phase must keep (subject scope, soft deletes, no `console.log`).
 - **Suggested skills** — only when the next stage needs one (`tdd` for Build, `code-review-and-quality` for Verify).
 
-Reference plans, ADRs, and issues by path or URL. Never restate them. Redact secrets, tokens, and personal data.
+Reference plans, ADRs, and issues by path or URL. Never restate them, except the acceptance criteria and out-of-scope lines Verify needs to review the diff without tracker fetches. Redact secrets, tokens, and personal data.
 
 ## Subagents
 
@@ -42,8 +44,8 @@ A delegated agent never writes the ticket or repo file; parallel slices would cl
 
 ## Start
 
-Read the branch, then the handoff file above if it exists; absent means start immediately, without a summary. Continue from **Next command** when its **HEAD** equals `git rev-parse HEAD`; a mismatch means read `git diff --stat <handoff-head>..HEAD` and only the files that change the next command. In Build and Verify, read the work ticket and its parent Spec page once through the tracker adapter if they are not already in context. Never replay the transcript, re-derive the plan, or re-run green checks; re-read only the acceptance criterion that is due.
+Read the branch, then the handoff file above if it exists; absent means start immediately, without a summary. Continue from **Next command** when its **HEAD** equals `git rev-parse HEAD`; a mismatch means read `git diff --stat <handoff-head>..HEAD` and only the files that change the next command. In Build, read the work ticket and its parent Spec page once through the tracker adapter if they are not already in context. In Verify, use the handoff's **Acceptance criteria** and **Out of scope**; fetch the ticket and spec only when the handoff lacks them or in the single adapter pass that ticks criteria and posts the Approved comment. Read ADRs only for paths in the diff. Never replay the transcript, re-derive the plan, or re-run green checks; re-read only the acceptance criterion that is due.
 
 ## Finish
 
-After the phase's checks pass, overwrite the file with the full **Stage handoff**. Never commit it: it lives in the temp directory, not the repo. Close the completed todo item before the next begins. When a PR is open and green, put `gh pr checks <n>` in **Next command** and record the review verdict. Once every finding is fixed, the review updates the PR status comment to **Approved** and asks the user for merge approval; until the explicit yes, keep `gh pr checks <n>` as the next command.
+After the phase's checks pass, overwrite the file with the full **Stage handoff**. Never commit it: it lives in the temp directory, not the repo. Close the completed todo item before the next begins. The gate stamp lives in `<git-dir>/agent-cycle-gate-<stack>.json`; do not copy it into the handoff — the gate script reuses it automatically when HEAD, worktree digest, and steps match. When a PR is open and green, put `gh pr checks <n>` in **Next command** and record the review verdict. Once every finding is fixed, the review updates the PR status comment to **Approved** and asks the user for merge approval; until the explicit yes, keep `gh pr checks <n>` as the next command.

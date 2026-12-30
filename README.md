@@ -102,22 +102,23 @@ lock records the tag and hashes without a commit.
 
 ## What is in the box
 
-| Path                       | Purpose                                                                                                                                                     |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `skills/`                  | The twenty-five portable skills, one directory per skill; the core profile is nine, `--platform` adds a platform base, and `--skill` adds on-demand layers. |
-| `CLAUDE.md`                | The workflow contract: fast path, five stages, approval gates, gate rules, handoffs, execution rules.                                                       |
-| `AGENTS.md`                | Relative symlink to `CLAUDE.md` for hosts that read that name.                                                                                              |
-| `docs/agents/gates/`       | Per-stack check-gate templates, installed as `.claude/rules/<stack>.md`.                                                                                    |
-| `docs/agents/tracker.md`   | The tracker interface every adapter implements.                                                                                                             |
-| `docs/agents/skills.md`    | Which stage loads which skill, and when.                                                                                                                    |
-| `docs/agents/ui.md`        | Platform skill sets and UI layers: shadcn/ui-sdk for fullstack, the mobile stack, and how to declare them.                                                  |
-| `docs/agents/domain.md`    | Glossary and ADR conventions the skills consume.                                                                                                            |
-| `docs/agents/review.md`    | CI gate, human risk lane, and generated-artefact review policy.                                                                                             |
-| `docs/agents/worktrees.md` | Single versus parallel tickets: worktree layout, per-worktree state, and merge order.                                                                       |
-| `docs/agents/prompt.md`    | Copy-paste prompt for running the whole cycle end to end.                                                                                                   |
-| `adapters/notion/`         | Worked adapter: `ntn` mechanics, schema, and status mapping.                                                                                                |
-| `provenance.json`          | One row per skill: path, classification, source, commit, license, license file.                                                                             |
-| `UPSTREAM.md`              | The upstream pins behind the adapted and vendored skills.                                                                                                   |
+| Path                          | Purpose                                                                                                                                                     |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `skills/`                     | The twenty-five portable skills, one directory per skill; the core profile is nine, `--platform` adds a platform base, and `--skill` adds on-demand layers. |
+| `CLAUDE.md`                   | The workflow contract: fast path, five stages, approval gates, gate rules, handoffs, execution rules.                                                       |
+| `AGENTS.md`                   | Relative symlink to `CLAUDE.md` for hosts that read that name.                                                                                              |
+| `docs/agents/gates/`          | Per-stack check-gate templates, installed as `.claude/rules/<stack>.md`.                                                                                    |
+| `docs/agents/gate-runner.mjs` | Portable gate runner: ordered steps, warning scan, log, and HEAD + worktree stamp reused once per change.                                                   |
+| `docs/agents/tracker.md`      | The tracker interface every adapter implements.                                                                                                             |
+| `docs/agents/skills.md`       | Which stage loads which skill, and when.                                                                                                                    |
+| `docs/agents/ui.md`           | Platform skill sets and UI layers: shadcn/ui-sdk for fullstack, the mobile stack, and how to declare them.                                                  |
+| `docs/agents/domain.md`       | Glossary and ADR conventions the skills consume.                                                                                                            |
+| `docs/agents/review.md`       | Gate script and stamp reuse, human risk lane, and generated-artefact review policy.                                                                         |
+| `docs/agents/worktrees.md`    | Single versus parallel tickets: worktree layout, per-worktree state, and merge order.                                                                       |
+| `docs/agents/prompt.md`       | Copy-paste prompt for running the whole cycle end to end.                                                                                                   |
+| `adapters/notion/`            | Worked adapter: `ntn` mechanics, schema, and status mapping.                                                                                                |
+| `provenance.json`             | One row per skill: path, classification, source, commit, license, license file.                                                                             |
+| `UPSTREAM.md`                 | The upstream pins behind the adapted and vendored skills.                                                                                                   |
 
 Every adapted or vendored skill carries its upstream license text as
 `LICENSE.txt` in its skill directory.
@@ -135,12 +136,20 @@ Every adapted or vendored skill carries its upstream license text as
    publishes vertical-slice work tickets with blocking edges; Build picks a
    frontier ticket and branches from it.
 3. **Build** — read the work ticket and its parent Spec page, then red, green,
-   refactor, in the smallest workspace.
-4. **Verify** — one review pass over the diff on a fixed eight-item todo
-   checklist; findings labeled; the full gate runs as one ordered sequence that
-   stops at the first failure or warning; the verdict is Approve or Request
-   changes, and the **Approved** PR comment shows every full-gate step checked
-   `- [x]`. The risk lane in `docs/agents/review.md` decides who must look.
+   refactor, in the smallest workspace; the stage handoff carries the acceptance
+   criteria and out-of-scope lines verbatim so Verify starts without tracker
+   fetches.
+4. **Verify** — one review pass over the diff on a fixed four-item todo
+   checklist (docs/scripts/small changes use the compact lane; risk-lane or
+   over ~1000 changed lines get the full five-axis lane or a human); findings
+   labeled; the touched stack's gate script runs the full
+   sequence, stops at the first failure or warning, and writes a stamp keyed by
+   HEAD + worktree so Verify reuses a matching Build stamp instead of rerunning
+   (otherwise it starts the gate in the background before reading the diff and
+   collects it before the verdict). The verdict is Approve or Request changes,
+   and the **Approved** PR comment shows the gate stamp and every full-gate step
+   checked `- [x]`. The risk lane in `docs/agents/review.md` decides who must
+   look.
 5. **Reset** — a compact handoff kept current, full at stage boundaries: the
    active todo and the exact next command.
 
@@ -154,9 +163,11 @@ and its parent Spec page are the approved record. A state-changing turn rewrites
 the 12-line handoff; a stage boundary writes the full format. The todo list is
 the work queue and progress view, kept current as each proof passes. Work is
 foreground-only: the agent runs tests, builds, installs, gates, and tracker
-calls itself and waits for them; never background a command or spawn an agent to
-watch or wait. Only a dev server, watch mode, interactive prompt, or external CI
-wait is skipped. Every reply ends with a user-facing footer,
+calls itself and waits for them; the single exception is the Verify gate run,
+started in the background before reading the diff and collected before the
+verdict. Never otherwise background a command or spawn an agent to watch or
+wait. Only a dev server, watch mode, interactive prompt, or external CI wait is
+skipped. Every reply ends with a user-facing footer,
 `**You run:** <exact command>` or `**You run:** none — <next step or what blocks>.`,
 for commands the user must run. The footer is separate from the `handoff` skill
 file (which records resumable session state).
@@ -256,14 +267,20 @@ project declares its choice, and covers switching.
 
 `CLAUDE.md` uses placeholders for the ticket prefix, tracker data source, base
 branch, the stacks the repo builds, and one full check gate per stack (narrow
-test, typecheck, lint, format, format check, and warning-free build). The `ts`
-block is the default; a `rust` block ships beside it with Cargo commands that
-deny warnings and an optional `<RUST_SKILL>` to load before the gate. A gate
-passes only at zero errors and zero warnings: a warning is a failure to fix,
-never something to silence with a higher threshold. A consumer fills in the
-blocks it uses and adds its product invariants in an overlay. The kit
-deliberately carries no product rules: its skills stay useful in any
-repository.
+test, typecheck, lint, format, format check, and warning-free build), defined
+once as that stack's gate script (`gate.config.json` + `gate-runner.mjs`) and
+called by the agent, CI, and release. A passed gate writes a stamp keyed by HEAD
+
+- worktree digest + steps; a matching stamp is reused instead of rerunning, and
+  Verify may start the gate in the background before reading the diff and must
+  collect it before the verdict. The `ts` block is the default; a `rust` block
+  ships beside it with Cargo commands that deny warnings and an optional
+  `<RUST_SKILL>` to load before the gate. A gate passes only at zero errors and
+  zero warnings: a warning is a failure to fix, never something to silence with a
+  higher threshold. A consumer fills in the
+  blocks it uses and adds its product invariants in an overlay. The kit
+  deliberately carries no product rules: its skills stay useful in any
+  repository.
 
 For a tracker other than Notion, implement the operations in
 `docs/agents/tracker.md` as one adapter skill and keep the six canonical status

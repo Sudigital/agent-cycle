@@ -12,12 +12,15 @@ rule loads when a change touches these paths; run it only for that change, and
 run another stack's rule too when its paths also match. Load the host's Rust
 conventions skill first when one is installed.
 
-**The full gate is the whole sequence below, in one foreground run. Stop on the
-first failed step** — do not continue to later steps, do not call the gate
-passed, and do not hand the turn to the user. Fix the cause and start the gate
-again from step 1. A warning is a failure just like an error: increase no
-threshold, allow no lint, silence no warning. When the sequence exits 0, the
-gate passed and every row can be marked passed.
+**The full gate is the whole sequence below, in one gate script.** Define it
+once as `<GATE_COMMAND>` (for example `cargo xtask gate` or
+`node docs/agents/gate-runner.mjs --stack rust --config gate.config.json`); the
+agent, CI, and release call that command, never the steps directly. Stop on the
+first failed step — do not continue to later steps, do not call the gate passed,
+and do not hand the turn to the user. Fix the cause and start the gate again
+from step 1. A warning is a failure just like an error: increase no threshold,
+allow no lint, silence no warning. When the sequence exits 0, the gate passed
+and every row can be marked passed.
 
 | Step | Placeholder                   | Meaning                                   | Example                                                    |
 | ---- | ----------------------------- | ----------------------------------------- | ---------------------------------------------------------- |
@@ -28,10 +31,14 @@ gate passed and every row can be marked passed.
 | 5    | `<RUST_FORMAT_CHECK_COMMAND>` | Non-mutating format check                 | `cargo fmt --check`                                        |
 | 6    | `<RUST_BUILD_COMMAND>`        | Build command, warnings denied            | `RUSTFLAGS="-D warnings" cargo build --all-targets`        |
 
-Put the whole sequence in one command/script that stops at the first failure.
-Use the same `run_step` template as `ts.md`, substituting the `<RUST_*>` rows,
-and keep `-D warnings` on every Cargo command. A non-zero exit, warning/error
-output, or skipped step fails the gate; fix the cause and rerun from step 1.
-Run the whole sequence yourself in the foreground and wait; only a watch mode,
-dev server, or interactive command goes to the user in the footer. Never report
-"passed" from partial output.
+Put the whole sequence in the stack's gate script using
+`docs/agents/gate-runner.mjs` and `gate.config.json` (see `ts.md` for the
+`gate.config.json` + `package.json` wiring), substituting the `<RUST_*>` rows
+and keeping `-D warnings` on every Cargo command. The runner scans for
+warning/error output, writes a passed stamp under `<git-dir>`, and reuses it
+while HEAD, worktree digest, and steps match (`docs/agents/review.md` →
+**Once per HEAD**). A non-zero exit, warning/error output, or skipped step fails
+the gate; fix the cause and rerun from step 1. Run the whole sequence yourself
+and wait; only the Verify gate run uses the background exception, and only a
+watch mode, dev server, or interactive command goes to the user in the footer.
+Never report "passed" from partial output.

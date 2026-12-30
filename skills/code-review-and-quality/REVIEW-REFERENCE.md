@@ -6,11 +6,13 @@ The operational rules stay in `SKILL.md`.
 
 ## When to Use
 
-- Before merging any PR or change
-- After completing a feature implementation
-- When another agent or model produced code you need to evaluate
-- When refactoring existing code
-- After any bug fix (review both the fix and the regression test)
+Loaded only by the full review lane (`SKILL.md` → **Review lanes**): a
+risk-lane change (migrations/schema, auth/permissions, payments/webhooks,
+deploy/key handling, public contracts), a diff over ~1000 changed lines, a
+disputed finding, a dependency change, a requested manual review, or when change
+sizing, the full checklist, or the rationalization/red-flag lists are needed.
+The compact lane (docs, copy, tests, scripts, refactors, small features) does
+not read this file.
 
 ## Change Sizing
 

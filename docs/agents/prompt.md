@@ -22,9 +22,12 @@ starting, mark each item in_progress before starting it and done the moment its
 proof passes, and keep it matching reality. A phase starts only after the
 previous one is done. Work in the foreground, one active todo at a time: run
 every non-interactive command (tests, builds, installs, gates, tracker calls)
-yourself and wait for it; never background a command or spawn an agent to watch,
-wait, poll, or continue after the reply. Only a dev server, watch mode,
-interactive prompt, or external CI wait is skipped: update the todo, end the
+yourself and wait for it; the single exception is the Verify gate run, which you
+may start in the background before reading the diff and must collect before
+writing the verdict or ending the turn. Never otherwise background a command or
+spawn an agent to watch, wait, poll, or continue after the reply. Only a dev
+server, watch mode, interactive prompt, or external CI wait is skipped: update
+the todo, end the
 turn, and put the exact command in the footer for me to run. End every reply with
 `**You run:** <exact command>` when I must run something, or `**You run:** none —
 <next step or what blocks>.` The footer is not the handoff file.
@@ -33,7 +36,7 @@ Inputs:
 - Goal: <what to change and why>
 - Repo: <path or URL>
 - Tracker: <data source>; ticket prefix: <PREFIX>; base branch: <BASE>
-- Stacks: <ts, rust, ...>; one gate rule per stack at `.claude/rules/<stack>.md` (test, typecheck, lint, format, format-check, build); the gate runs as one ordered sequence that stops at the first non-zero exit or warning; each gate passes only at zero errors and zero warnings
+- Stacks: <ts, rust, ...>; one gate rule per stack at `.claude/rules/<stack>.md` (test, typecheck, lint, format, format-check, build) and one gate script per stack (`<GATE_COMMAND>`, `gate.config.json` + `docs/agents/gate-runner.mjs`) that stops at the first non-zero exit or warning and writes a stamp under `<git-dir>`; each gate passes only at zero errors and zero warnings, a matching passed stamp is reused instead of rerun, and Verify may start the gate in the background before reading the diff and must collect it before the verdict
 - CI economy: before changing workflows, count triggers × jobs × matrix; tags only in release, one full gate on the minimum Node version, fail-fast and cancel-in-progress concurrency, no duplicate PR-merge or fixture runs; ask me before adding a workflow, tag trigger, schedule, or larger matrix
 - Platform skills: <fullstack, mobile, or none>; install the base with `--platform` and the project's UI layer with `--skill` (e.g. `--platform fullstack --skill shadcn`)
 - Worktrees: <one checkout, or WORKTREE_ROOT for one checkout per ticket>
@@ -89,17 +92,21 @@ make `cd <worktree>` the first part of the next command.
 Use skill://tdd. Read the handoff when present, then read the work ticket it
 names and its parent Spec page when linked through the tracker adapter: `What to
 build` and `Acceptance criteria` are the contract and test list; the spec carries
-the decisions and out of scope. When the handoff names a worktree, prefix your
+the decisions and out of scope. Write the stage handoff with those acceptance
+criteria and out-of-scope lines verbatim so Verify starts without tracker
+fetches. When the handoff names a worktree, prefix your
 commands with `cd` into it; run finite builds, installs, and tests yourself in
 the foreground and wait — only a server or watch process goes in the footer.
 Write the failing test first, one acceptance criterion per slice, then the
 smallest change that passes it. Tick each acceptance criterion through the
-adapter only where its proof exists. Run only the touched stack's rule at
-`.claude/rules/<stack>.md`: narrow test, typecheck, lint, format, format check,
-and build as one `set -e` sequence that stops at the first non-zero exit or
-warning; all at zero errors and zero warnings. Do not run another stack's gate
-or the full suite. A warning fails the gate — fix the cause, never raise a
-threshold or allow the lint. Load the configured Rust skill before a Rust gate.
+adapter only where its proof exists. Run only the touched stack's gate script
+`<GATE_COMMAND>` (rule at `.claude/rules/<stack>.md`: narrow test, typecheck,
+lint, format, format check, and build), which stops at the first non-zero exit
+or warning and writes a stamp under `<git-dir>`; all at zero errors and zero
+warnings. Reuse a stamp whose HEAD, worktree digest, and steps match. Do not run
+another stack's gate or the full suite. A warning fails the gate — fix the
+cause, never raise a threshold or allow the lint. Load the configured Rust
+skill before a Rust gate.
 Rename
 any generated Drizzle migration to a deterministic
 `<sequence>_<snake_case>.sql` name and update its journal tag; never keep the
@@ -111,16 +118,27 @@ parent Spec page when linked, and the linked ADRs through the
 tracker adapter; review `git diff` only: start with `git diff --stat`, read only
 changed files and ranges, and do not re-run checks to confirm a finding. Judge
 each acceptance criterion and the spec's decisions/out-of-scope against the
-diff. Use the fixed eight-item review todo checklist (diff, correctness,
-readability/architecture, security, performance, full gate, tick criteria,
-verdict/comment). Label findings Required/Recommended/Optional, and end with a
+diff. Use the fixed four-item review todo checklist (diff, correctness vs
+criteria, quality with security/performance only on a governed surface, gate +
+tick + verdict/comment). Use the handoff's verbatim acceptance criteria and out
+of scope; fetch the ticket/spec only when the handoff lacks them or in the one
+adapter pass that ticks criteria and posts the Approved comment, and read ADRs
+only for paths in the diff. Do not read `REVIEW-REFERENCE.md` in the compact
+lane; run the full five-axis pass only for risk-lane changes, diffs over ~1000
+changed lines, or disputed findings, and route oversized non-mechanical or
+risk-lane changes to a human rather than expanding the agent pass. Reuse a
+passed gate stamp when HEAD, worktree digest, and steps match; otherwise start
+`<GATE_COMMAND>` in the background before reading the diff and collect it before
+the verdict. Label findings Required/Recommended/Optional, and end with a
 verdict: Approve or Request changes. Keep findings in the handoff while any is
-open and post no PR status comment yet. Once every finding is fixed and the full
-gate passed (every step exited 0 with zero warnings), update the PR status
-comment to Approved in place (`gh pr comment <n> --edit-last`, never a second
-comment) with every full-gate step shown as `- [x]` and its exit code, then ask
-me to merge in one form — merge now or hold, optional **Ask me anything** field
-last. Do not merge without my explicit yes.
+open and post no PR status comment yet. Collect all findings once, fix them in
+one batch, re-check only the fixed findings, and rerun the gate once on the new
+HEAD. Once every finding is fixed and the full gate passed (every step exited 0
+with zero warnings), update the PR status comment to Approved in place
+(`gh pr comment <n> --edit-last`, never a second comment) with the gate stamp
+(HEAD + worktree digest, reused or ran) and every full-gate step shown as
+`- [x]` and its exit code, then ask me to merge in one form — merge now or hold,
+optional **Ask me anything** field last. Do not merge without my explicit yes.
 
 ## Reset
 Use skill://handoff. Keep the handoff current before a reply that changes state:

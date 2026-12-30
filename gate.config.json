@@ -1,0 +1,9 @@
+{
+  "ts": {
+    "test": "node --test scripts/*.test.mjs",
+    "lint": "node scripts/check-provenance.mjs && node scripts/check-release.mjs && node scripts/check-skill-refs.mjs",
+    "format": "npm run format",
+    "format-check": "npm run format:check",
+    "build": "node scripts/check-fixtures.mjs"
+  }
+}

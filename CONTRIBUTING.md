@@ -97,23 +97,21 @@ reinstall. Never leave the canonical text behind the consumer.
 
 ```bash
 npm ci
-node scripts/check-provenance.mjs
-node scripts/check-release.mjs
-node scripts/check-skill-refs.mjs
-node --test scripts/*.test.mjs
-node bin/agent-cycle.mjs install --target /tmp/agent-cycle-fixture
-node bin/agent-cycle.mjs --check --target /tmp/agent-cycle-fixture
-node bin/agent-cycle.mjs install --target /tmp/agent-cycle-project --both --with-docs
-node bin/agent-cycle.mjs --check --target /tmp/agent-cycle-project --both --with-docs
-npm run format:check
+npm run gate
 ```
 
-CI runs the same commands on Node 20, 22, and 24. A formatter pass must never
-rewrap skill prose: `skills/` and `adapters/` are excluded in `.oxfmtrc.json`.
+`npm run gate` is the single gate script (`gate.config.json` +
+`docs/agents/gate-runner.mjs`): it runs the step sequence in order, stops on the
+first failure or warning/error line, and writes a stamp under `<git-dir>` that
+is reused while HEAD, worktree digest, and steps match. It covers provenance,
+release metadata, skill references, checker tests, installer security and
+tarball fixtures, and format checks. CI runs the same gate on Node 20 and the
+compatibility tests on Node 22 and 24. A formatter pass must never rewrap skill
+prose: `skills/` and `adapters/` are excluded in `.oxfmtrc.json`.
 
 ## Branch protection
 
-`dev` is protected: pull requests require the three CI checks, and force-pushes
+`dev` is protected: pull requests require the full gate and compatibility checks, and force-pushes
 and deletion are blocked. Repository admins bypass the ruleset for the
 maintenance lane; the contract still requires a green suite before that push.
 
