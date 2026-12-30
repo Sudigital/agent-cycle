@@ -38,6 +38,7 @@ Inputs:
 - Tracker: <data source>; ticket prefix: <PREFIX>; base branch: <BASE>
 - Stacks: <ts, rust, ...>; one gate rule per stack at `.claude/rules/<stack>.md` (test, typecheck, lint, format, format-check, build) and one gate script per stack (`<GATE_COMMAND>`, `gate.config.json` + `docs/agents/gate-runner.mjs`) that stops at the first non-zero exit or warning and writes a stamp under `<git-dir>`; each gate passes only at zero errors and zero warnings, a matching passed stamp is reused instead of rerun, and Verify may start the gate in the background before reading the diff and must collect it before the verdict
 - CI economy: before changing workflows, count triggers × jobs × matrix; tags only in release, one full gate on the minimum Node version, fail-fast and cancel-in-progress concurrency, no duplicate PR-merge or fixture runs; ask me before adding a workflow, tag trigger, schedule, or larger matrix
+- Install audit: when installing the contract or on the first cycle in a newly adopted repo, audit `core.hooksPath`, `.husky/`, `lint-staged`, pre-commit/pre-push hooks, and `.github/workflows/`; in one form with recommendations preselected, ask me to confirm reducing CI to one gate job and removing husky hooks (the gate script replaces them) before changing anything
 - Platform skills: <fullstack, mobile, or none>; install the base with `--platform` and the project's UI layer with `--skill` (e.g. `--platform fullstack --skill shadcn`)
 - Worktrees: <one checkout, or WORKTREE_ROOT for one checkout per ticket>
 - Non-goals: <what is out of scope>

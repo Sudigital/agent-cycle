@@ -282,6 +282,11 @@ called by the agent, CI, and release. A passed gate writes a stamp keyed by HEAD
   deliberately carries no product rules: its skills stay useful in any
   repository.
 
+When the contract is installed into an existing project, the agent audits the
+repo's hooks and workflows first (`core.hooksPath`, `.husky/`, `lint-staged`,
+`.github/workflows/`) and asks in one form before reducing CI to a single gate
+job or removing husky hooks; the gate script replaces pre-commit checks.
+
 For a tracker other than Notion, implement the operations in
 `docs/agents/tracker.md` as one adapter skill and keep the six canonical status
 roles. The Notion adapter is the reference, not a dependency.

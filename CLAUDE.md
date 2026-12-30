@@ -83,6 +83,20 @@ once, not per matrix entry. Ask the user before adding a workflow, tag trigger,
 schedule, or larger matrix when Actions quota matters, and report the expected
 job count and minutes.
 
+## Install audit
+
+When installing this contract into a project (`--with-docs`) or on the first
+cycle in a repo that has just adopted it, audit `git config core.hooksPath`,
+`.husky/`, `lint-staged`, any pre-commit/pre-push hooks, and
+`.github/workflows/` before changing anything. In one `ask` form, recommend
+reducing CI to one full-gate job on the minimum supported version (compatibility
+tests only where the project needs them) and removing husky/pre-commit hooks
+because the gate script already enforces the same checks and hooks tax every
+commit and are bypassable. Ask the user to confirm each reduction or removal
+with its recommendation preselected and the optional **Ask me anything** field
+last; apply only after an explicit yes, and never delete a hook or workflow
+without confirmation. Keep the release workflow and scheduled upstream checks.
+
 ## Read first
 
 - **A handoff wins.** If one exists for the current ticket or repo, read it
