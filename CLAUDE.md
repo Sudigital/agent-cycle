@@ -46,16 +46,29 @@ it when a change touches a path in its `paths`, and a host without path-scoped
 rules reads it for the touched stack. Run only that stack's gate.
 
 A gate is the complete check set, run as one ordered sequence: narrow test →
-typecheck → lint → format → non-mutating format check → build. **The sequence
-stops at the first non-zero exit or warning/error output** (use `set -e` or
-`&&` so one failure cannot be masked by a later green step); the remaining
-steps do not run, the gate is not passed, and the agent fixes the cause and
-reruns from the start instead of reporting or waiting. Warnings fail a gate
-exactly like errors — compiler, linter, or bundler, such as a chunk over
-`chunkSizeWarningLimit` — never silence one by raising a threshold or allowing
-the lint. Show every step and the final exit code so "passed" cannot be
-confused with a skipped step. `<RUST_SKILL>`, when set, loads before a Rust
-gate.
+typecheck → lint → format → non-mutating format check → build. Each stack
+defines it once as `<GATE_COMMAND>` (e.g. `npm run gate`) backed by
+`docs/agents/gate-runner.mjs` and `gate.config.json`; the agent, CI, and release
+call that command, never the steps directly. **The sequence stops at the first
+non-zero exit or warning/error output** (the runner fails on both, plus a step
+that mutates the working tree or changes HEAD); the remaining steps do not run,
+the gate is not passed, and the agent fixes the cause and reruns from the start
+instead of reporting or waiting. Warnings fail a gate exactly like errors —
+compiler, linter, or bundler, such as a chunk over `chunkSizeWarningLimit` —
+never silence one by raising a threshold or allowing the lint. Show every step
+and the final exit code so "passed" cannot be confused with a skipped step.
+
+A passed run writes a stamp at `<git-dir>/agent-cycle-gate-<stack>.json` with
+the HEAD, worktree digest, step list, and exit code. **Once per HEAD:** before
+running the gate, read the stamp; when HEAD, the worktree digest, the step list,
+and exit 0 match the current checkout, reuse it and cite it — do not rerun. A
+changed file, new commit, failed stamp, or changed step invalidates it, so
+Verify reuses Build's passing gate without a second run. **Background during
+review:** in Verify only, when no matching passing stamp exists, start
+`<GATE_COMMAND>` in the background before reading the diff, read the diff while
+it runs, and collect the result before writing the verdict or ending the turn.
+Never end a reply with the gate still running, and never background any other
+command. `<RUST_SKILL>`, when set, loads before a Rust gate.
 
 ## CI economy
 
@@ -69,6 +82,20 @@ base branch while direct pushes still run; run expensive fixture/tarball checks
 once, not per matrix entry. Ask the user before adding a workflow, tag trigger,
 schedule, or larger matrix when Actions quota matters, and report the expected
 job count and minutes.
+
+## Install audit
+
+When installing this contract into a project (`--with-docs`) or on the first
+cycle in a repo that has just adopted it, audit `git config core.hooksPath`,
+`.husky/`, `lint-staged`, any pre-commit/pre-push hooks, and
+`.github/workflows/` before changing anything. In one `ask` form, recommend
+reducing CI to one full-gate job on the minimum supported version (compatibility
+tests only where the project needs them) and removing husky/pre-commit hooks
+because the gate script already enforces the same checks and hooks tax every
+commit and are bypassable. Ask the user to confirm each reduction or removal
+with its recommendation preselected and the optional **Ask me anything** field
+last; apply only after an explicit yes, and never delete a hook or workflow
+without confirmation. Keep the release workflow and scheduled upstream checks.
 
 ## Read first
 
@@ -105,7 +132,9 @@ unless the task matches it. `wayfinder` is optional and not in the core profile.
   checks, builds, installs, and tracker calls in the foreground and wait for
   them. Seconds to a few minutes is normal. Never use `&`, `nohup`, `setsid`,
   watchers, poll loops, or a subagent to watch, wait, or continue after the
-  reply.
+  reply — the single exception is the Verify gate run (see **Gates**), which is
+  started in the background, collected before the verdict, and never left
+  running at the end of a reply.
 - **Skip only what cannot finish in the turn:** a dev server, watch mode,
   interactive prompt, or external CI wait. Update the todo with what waits and
   put the exact command in the footer for the user.
@@ -171,27 +200,38 @@ fabricated page, no branch.
 Read the handoff when present, then the work ticket and parent Spec page once
 through the adapter: `What to build` and `Acceptance criteria` are the contract
 and test list; the spec carries decisions and out of scope. Failing test first,
-smallest change to pass, refactor green. Run the touched stack's gate; tick
-each acceptance criterion through the adapter as its proof lands. Continue in
-the current context; write the stage handoff so a fresh session can resume.
+smallest change to pass, refactor green. Run the touched stack's gate script;
+tick each acceptance criterion through the adapter as its proof lands. Continue
+in the current context; write the stage handoff with the ticket's acceptance
+criteria and the spec's out-of-scope lines verbatim so Verify starts without
+tracker fetches.
 
 ### 4. Verify — `skill://code-review-and-quality`
 
-Run the review in one pass with a fixed checklist, in this order: (1) read the
-diff (`git diff --stat`, then changed files/ranges), ticket, parent spec, linked
-ADRs; (2) walk the five axes against the spec; (3) tick each acceptance
-criterion with its accepted proof; (4) run the full gate sequence yourself; (5)
-write the verdict, findings, and the gate checklist into the PR status comment.
+Run the review in one pass with the fixed four-item checklist in
+`code-review-and-quality`, in this order: (1) check for a matching passing gate
+stamp, otherwise start `<GATE_COMMAND>` in the background, then read the diff
+(`git diff --stat`, then changed files/ranges); (2) check correctness against
+the handoff's **Acceptance criteria** and **Out of scope**; (3) check quality —
+readability and architecture always, security and performance only when the
+diff touches a governed surface (`docs/agents/review.md` → **Review lanes**);
+(4) collect the gate, then in one adapter pass tick each proven acceptance
+criterion and write the verdict, findings, and gate checklist into the PR
+status comment. Fetch the ticket/spec only if the handoff lacks criteria or in
+that adapter pass; read ADRs only for paths in the diff. Full five-axis depth
+and `REVIEW-REFERENCE.md` are reserved for the risk/full lane; a diff over
+~1000 changed lines that is not a single mechanical change routes to human
+review instead of expanding the agent pass. Collect all findings once, fix them
+in one batch, re-check only the fixed findings, and rerun the gate once on the
+new HEAD.
 Use the checklist below as the todo breakdown — every item is checked only when
 its proof exists; no "maybe", no vague "mostly done", no waiting on yourself:
 
 ```
-- [ ] Correctness: every acceptance criterion met and proven
-- [ ] Readability & simplicity
-- [ ] Architecture: follows existing patterns and boundaries
-- [ ] Security: input, secrets, auth, SQL, output, deps
-- [ ] Performance: evidence, no N+1 or unbounded work
-- [ ] Full gate: <stack> — test, typecheck, lint, format, format-check, build — all exit 0, zero warnings
+- [ ] Diff read once (`git diff --stat`, changed ranges)
+- [ ] Correctness: every acceptance criterion met and proven; edge/error/state paths checked
+- [ ] Quality: readability & architecture; security & performance only if governed surface touched (else N/A)
+- [ ] Full gate: <stack> — <GATE_COMMAND> exit 0 via matching stamp or fresh run; zero warnings
 - [ ] Acceptance criteria ticked on the ticket where proof exists
 - [ ] Findings labeled Required/Recommended/Optional (or none)
 - [ ] Verdict: Approve | Request changes
@@ -209,6 +249,7 @@ code, e.g.:
 ## Review — Approved
 
 - [x] Full gate passed: ts
+- [x] Gate stamp: <head> · <worktree-digest> · reused|ran
 - [x] Gate: test — exit 0
 - [x] Gate: typecheck — exit 0
 - [x] Gate: lint — exit 0 (0 warnings)
@@ -251,12 +292,17 @@ page it names are the approved record. `skill://handoff` owns formats and start.
    `HEAD`, the todo, next step, a failing test, or a risk changed. A pure
    question or read leaves it as-is. Record only non-derivable state: phase and
    active todo, `HEAD`, what landed, next step and seam, one next command,
-   failing test or repro, new risks, changed invariants. Never append history.
-4. **Start.** Read the branch and handoff first when one exists; in Build and
-   Verify, read the ticket and parent spec once through the adapter. Equal
-   `HEAD` runs **Next command**; different reads `git diff --stat
-   <handoff-head>..HEAD` and only the files that change the next command. Never
-   replay the transcript, re-derive the plan, or re-run green checks.
+   failing test or repro, new risks, changed invariants; while Verify is open,
+   include `Criteria: <ticked>/<total> ticked; open: <ids or none>`. Never
+   append history.
+4. **Start.** Read the branch and handoff first when one exists. In Build, read
+   the ticket and parent spec once through the adapter. In Verify, use the
+   handoff's verbatim **Acceptance criteria** and **Out of scope**; fetch the
+   ticket/spec only when the handoff lacks them or in the one adapter pass that
+   ticks criteria and posts the Approved comment. Equal `HEAD` runs **Next
+   command**; different reads `git diff --stat <handoff-head>..HEAD` and only
+   the files that change the next command. Never replay the transcript,
+   re-derive the plan, or re-run green checks.
 5. **Subagents.** Never write the file; end with a compact `## Handoff` block;
    the parent folds it in.
 6. **Token discipline.** Read only what the next command names. Prefer
@@ -317,16 +363,17 @@ main checkout while Build and Verify run beside it on the shared `.git`:
   now or hold, recommendation open, optional **Ask me anything** — and push/run
   `gh pr create` only after an explicit yes. One PR per ticket.
 - **Merge gate.** Merge only when the review returns **Approve** with no
-  Required findings, the full gate actually passed with every step shown `- [x]`
-  in the PR's **Approved** status comment, every CI check is green, and the user
-  explicitly approves the merge in this session. "Green", "LGTM", and plan
-  approval are not merge approval; never self-merge. Never poll CI or spawn an
-  agent to watch it. The PR status comment itself carries the full-gate
-  checklist with all steps checked and the final exit code; an unchecked step
-  means the gate did not pass. Report check status, end with the exact `gh pr
-  checks <n>` or `gh pr merge <n>` command in the footer; when the gate holds,
-  ask for merge approval in one form — merge now or hold, optional **Ask me
-  anything** — and merge only on an explicit yes.
+  Required findings, the full gate actually passed with the gate stamp and every
+  step shown `- [x]` in the PR's **Approved** status comment, every CI check is
+  green, and the user explicitly approves the merge in this session. "Green",
+  "LGTM", and plan approval are not merge approval; never self-merge. Never poll
+  CI or spawn an agent to watch it. The PR status comment itself carries the
+  full-gate checklist with the stamp, all steps checked, and the final exit
+  code; an unchecked step or missing stamp means the gate did not pass. Report
+  check status, end with the exact `gh pr checks <n>` or `gh pr merge <n>`
+  command in the footer; when the gate holds, ask for merge approval in one form
+  — merge now or hold, optional **Ask me anything** — and merge only on an
+  explicit yes.
 - When the gate holds, run `gh pr merge <n> --squash --delete-branch`. Never
   `--merge` or `--rebase` unless the consumer's overlay allows it.
 - If the user holds or does not answer, leave the verdict and exact merge

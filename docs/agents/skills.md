@@ -61,17 +61,21 @@ The core profile never carries platform or UI-layer skills.
   interview, spec, ticket, branch, or PR unless the user asks. Load only the
   skills the touched surface needs.
 - **No re-reading, no stalled foreground commands:** run finite commands yourself
-  and wait for them; never re-read a passing diff or re-run a green check.
+  and wait for them; never re-read a passing diff or re-run a green check. The
+  gate script's passed stamp is reused while HEAD, worktree digest, and steps
+  match.
 
 **Foreground work.** In the cycle, the todo list is the work queue: mark the
 active item `in_progress` before starting and `done` when its proof passes, and
 keep it matching reality. Run every non-interactive command (tests, builds,
 installs, gates, `ntn` calls) yourself in the foreground and wait for it; hold
-the todo and do not end the turn on a command that has already finished. Never
-spawn watchers, `&`, `nohup`, `setsid`, managed daemons, poll loops, or agents
-to watch, wait, or continue after the reply. Only a dev server, watch mode,
-interactive prompt, or external CI wait is skipped and handed to the user in the
-footer.
+the todo and do not end the turn on a command that has already finished. The
+single background exception is the Verify gate run: start `<GATE_COMMAND>`
+before reading the diff, read while it runs, and collect it before the verdict.
+Never otherwise spawn watchers, `&`, `nohup`, `setsid`, managed daemons, poll
+loops, or agents to watch, wait, or continue after the reply. Only a dev server,
+watch mode, interactive prompt, or external CI wait is skipped and handed to the
+user in the footer.
 
 **Footer command — hand off to the user, not the handoff file.** Every reply
 ends with the user-facing footer `**You run:** <exact command>` or
@@ -164,11 +168,17 @@ loads the optional `<RUST_SKILL>` before its gate when the consumer sets it.
 - `domain-modeling` is model-invocable for terminology, glossary, and ADR work;
   it follows the layout in `docs/agents/domain.md`.
 - `tdd` and `code-review-and-quality` are read by the agent to drive Build and
-  Verify; each reads the handoff when present, the work ticket and its parent
-  Spec page through the adapter, runs the touched stack's gate as one stop-on-
-  first-failure sequence, and writes the handoff for the next phase.
-  `code-review-and-quality` uses a fixed eight-item todo checklist and writes
-  the **Approved** PR status comment with every full-gate step checked `- [x]`.
+  Verify; Build reads the work ticket and parent Spec page through the adapter
+  and records their acceptance criteria and out-of-scope lines verbatim in the
+  handoff; both run or reuse the touched stack's gate script and write the next
+  handoff. Verify reviews from the handoff, fetching the ticket/spec only in the
+  single pass that ticks criteria and posts the Approved comment.
+- `code-review-and-quality` uses a fixed four-item todo checklist with
+  conditional lanes: compact by default (security/performance only when a
+  governed surface is touched), full five-axis + `REVIEW-REFERENCE.md` only for
+  risk-lane, over ~1000 changed lines, or disputed changes, and routes oversized
+  non-mechanical or risk-lane changes to a human. It writes the **Approved** PR
+  status comment with the gate stamp and every full-gate step checked `- [x]`.
 - `handoff` is the canonical writer: ticket path and repo fallback, compact
   12-line turn format, full 40-line stage format, `HEAD` guard, subagent block,
   and the rule never to commit it.
@@ -188,7 +198,7 @@ loads the optional `<RUST_SKILL>` before its gate when the consumer sets it.
 
 ## Review policy
 
-`docs/agents/review.md` carries the CI gate, the human risk lane, and the
+`docs/agents/review.md` carries the gate script and stamp reuse, the human risk lane, and the
 generated-artefact rules that `code-review-and-quality` reads.
 
 ## Editing

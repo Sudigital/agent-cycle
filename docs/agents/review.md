@@ -1,40 +1,84 @@
 # Review and merge policy
 
-`skill://code-review-and-quality` is the independent pass over a diff. CI is the
-mandatory reviewer: a change merges only after the checks are green. The gate is
-per stack (`CLAUDE.md` → **Gates**): each stack's rule at
-`.claude/rules/<stack>.md` carries that stack's full check set, a change passes
-the gate of every stack it touches at zero errors and zero warnings, and CI
-runs each declared stack's full suite. The agent runs the checks itself, in the
-foreground, and waits for the result; only a long-running server or watch
-process goes to the footer for the user. A warning fails the gate; fix its cause
-rather than raising a threshold or allowing the lint. A review that finds no issues
-does not replace the checks, and a green check does not replace the review.
+`skill://code-review-and-quality` is the independent pass over a diff. The
+stack's gate script is the mandatory check: a change merges only after the gate
+passes. The gate is per stack (`CLAUDE.md` → **Gates**): each stack's rule at
+`.claude/rules/<stack>.md` carries that stack's full check set and its one
+`<GATE_COMMAND>`, a change passes the gate of every stack it touches at zero
+errors and zero warnings, and CI runs each declared stack's gate command. The
+agent runs the script itself and waits for the result; the only background
+exception is the Verify gate run, started before reading the diff and collected
+before the verdict. Only a long-running server or watch process goes to the
+footer for the user. A warning fails the gate; fix its cause rather than raising
+a threshold or allowing the lint. A review that finds no issues does not replace
+the checks, and a green check does not replace the review.
 
 ## Review scope
 
-Start with `git diff --stat`; read only changed files, the ticket's spec, and
-the linked ADR ids, plus the ranges those files need. Do not read the whole
-repository, re-read a file already in context, or re-run a check to confirm a
-finding. One pass, one verdict; use the fixed eight-item todo checklist in
-`code-review-and-quality` so every step has a concrete output. Keep findings in
-the handoff while any is open. Once every finding is fixed and the full gate
-passed, update the pull request's status comment to **Approved** in place —
-`gh pr comment <n> --edit-last`, never a second comment — with the full-gate
-checklist showing every step `- [x]` and its exit code, then ask the user for
-merge approval.
+Start with `git diff --stat`; read only changed files and the ranges those files
+need. Use the Build handoff's verbatim **Acceptance criteria** and **Out of
+scope** as the review contract; fetch the work ticket and spec through the
+adapter only when the handoff lacks them or in the one pass that ticks criteria
+and posts the Approved comment. Read ADRs only for paths in the diff. Do not
+read the whole repository, re-read a file already in context, or re-run a check
+to confirm a finding. One pass, one verdict; use the fixed four-item todo
+checklist in `code-review-and-quality` so every step has a concrete output.
+Keep findings in the handoff while any is open. A passing gate stamp from Build
+is reused in Verify when its HEAD, worktree digest, and steps match; do not
+rerun it. Collect all findings once, fix them in one batch, re-check only the
+fixed findings, and rerun the gate once on the new HEAD. When every finding is
+fixed and the full gate passed, update the pull request's status comment to
+**Approved** in place — `gh pr comment <n> --edit-last`, never a second comment —
+with the full-gate checklist showing the gate stamp and every step `- [x]` and
+its exit code, then ask the user for merge approval.
+
+## Review lanes
+
+- **Compact (default)** — the four-item checklist: diff read once, correctness
+  against the handoff acceptance criteria, readability and architecture always,
+  security and performance only when the diff touches input boundaries, auth,
+  SQL, dependencies, sync/async work, loops/fetching, or hot paths (otherwise one
+  `Security/performance: N/A` line). Do not read `REVIEW-REFERENCE.md`. Covers
+  docs, copy, tests, scripts, refactors, and small features.
+- **Full** — only for risk-lane changes (migrations/schema, auth/permissions,
+  payments/webhooks, deploy/key handling, public contracts such as APIs, events,
+  or file formats), a diff over ~1000 changed lines, or a disputed finding. Run
+  all five axes and read `REVIEW-REFERENCE.md` **The Review Checklist**; a
+  risk-lane change also gets the human second pair of eyes from **Risk lane**.
+- **Route to human** — a diff over ~1000 changed lines that is not a single
+  mechanical change (rename/delete/generated) is split or routed to a human
+  rather than expanding agent review time; stop the agent pass at that size
+  boundary.
 
 ## Full gate
 
 The full gate is the touched stack's ordered sequence — narrow test, typecheck,
-lint, format, non-mutating format check, build — run in one foreground command
-that stops on the first failure (`set -e`/`&&` plus a warning/error scan; the
-template is in `docs/agents/gates/ts.md`). A non-zero exit, a warning, or an
-unimplemented step is a failure: fix the cause and rerun from step 1; never
-call the gate passed on partial output and never hand the turn back while it is
-unfinished. The **Approved** PR comment records the full gate plus one `- [x]`
-row per step with its result; a missing or unchecked step row does not satisfy
-the merge gate.
+lint, format, non-mutating format check, build — defined once in the stack's
+gate script (`<GATE_COMMAND>`, e.g. `npm run gate`, backed by
+`docs/agents/gate-runner.mjs` and `gate.config.json`) and invoked by the agent,
+CI, and release. The runner stops on the first non-zero exit or warning/error
+output, logs each step, and writes a stamp at
+`<git-dir>/agent-cycle-gate-<stack>.json` with the HEAD, worktree digest, step
+list, and exit code. A non-zero exit, a warning, a step that mutates the
+working tree or changes HEAD, or an unimplemented step is a failure: fix the
+cause and rerun from step 1; never call the gate passed on partial output and
+never hand the turn back while it is unfinished.
+
+**Once per HEAD.** Before running, read the stamp. When its HEAD, worktree
+digest, step list, and exit 0 match the current checkout, reuse it and cite it;
+do not rerun the gate. A changed file, new commit, failed stamp, or changed step
+invalidates it. This is what lets Verify reuse Build's passing gate.
+
+**Background during review.** In Verify only, when no matching passing stamp
+exists, start `<GATE_COMMAND>` in the background before reading the diff, read
+the diff while it runs, and collect the result before writing the verdict or
+ending the turn. Never end a reply with the gate still running, and never
+background any other command, watcher, poll loop, or subagent.
+
+The **Approved** PR comment records the gate command, the stamp HEAD and
+worktree digest, whether it was reused or run, and one `- [x]` row per step with
+its exit code; a missing or unchecked step row or a missing stamp does not
+satisfy the merge gate.
 
 ## Risk lane
 

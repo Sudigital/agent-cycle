@@ -45,8 +45,10 @@
   "type": "module",
   "scripts": {
     "check": "npm run provenance && npm run release:check && npm run refs && node bin/agent-cycle.mjs --check --target .tmp-skills",
+    "fixtures": "node scripts/check-fixtures.mjs",
     "format": "oxfmt --write .",
     "format:check": "oxfmt --check .",
+    "gate": "node docs/agents/gate-runner.mjs --stack ts --config gate.config.json",
     "provenance": "node scripts/check-provenance.mjs",
     "refs": "node scripts/check-skill-refs.mjs",
     "release:check": "node scripts/check-release.mjs",

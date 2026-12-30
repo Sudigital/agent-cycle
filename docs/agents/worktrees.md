@@ -65,7 +65,9 @@ agent-cycle install --target . --both        # skills only; contract files are t
 - Run dependency installs (`npm ci`, `cargo fetch`, `pnpm install`, etc.) and
   submodule fetches in the foreground and wait for them; they are finite, not a
   server or watcher. `agent-cycle install` and the gates also run in the
-  foreground.
+  foreground, except the Verify gate run (`docs/agents/review.md` →
+  **Background during review**). The gate stamp lives in the worktree's own
+  `<git-dir>`, so one worktree's stamp never satisfies another.
 - Do not run `--with-docs` again: `CLAUDE.md`, `docs/agents/`, and the gate rules
   are tracked, so they already arrived with the branch.
 - Copy env files from the main checkout by hand. Never commit them, and never
@@ -94,8 +96,9 @@ Parallel branches diverge the moment the first one merges:
 1. Open one PR per branch; the create gate and the merge gate are unchanged.
 2. Before each merge, `git fetch origin` and rebase that branch on
    `origin/<BASE_BRANCH>`.
-3. Re-run the touched stack's gate after the rebase. A green gate from before the
-   rebase proves nothing about the code being merged.
+3. Re-run the touched stack's gate script after the rebase. A green gate from
+   before the rebase proves nothing about the code being merged, and its HEAD
+   no longer matches so the stamp is not reused.
 4. Merge, then `git branch -d` and remove that worktree.
 
 `gh pr checks` and CI run per branch and per push; no extra setup is needed.
