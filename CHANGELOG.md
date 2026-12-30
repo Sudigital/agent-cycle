@@ -5,6 +5,42 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.0] - 2026-12-30
+
+### Added
+
+- **Single gate script with HEAD stamp reuse.** `docs/agents/gate-runner.mjs`
+  and `gate.config.json` define one ordered gate per stack that stops on the
+  first non-zero exit or warning/error output, logs each step, and writes a
+  passed stamp at `<git-dir>/agent-cycle-gate-<stack>.json` keyed by HEAD,
+  worktree digest, and step list. A matching passed stamp is reused instead of
+  rerunning; changed files, commits, failed runs, or step changes invalidate it.
+  CI, release, and `package.json` all call the same `npm run gate`.
+- **Verify gate runs in the background while the diff is read**, started before
+  reading the diff and collected before the verdict; the only background
+  exception.
+- **Installer security and tarball fixtures** extracted into
+  `scripts/check-fixtures.mjs` and run as the gate build step.
+- **Install audit.** Installing the contract or the first cycle in a newly
+  adopted repo audits `core.hooksPath`, `.husky/`, `lint-staged`, pre-commit
+  hooks, and workflows, then asks in one form before reducing CI or removing
+  husky hooks.
+
+### Changed
+
+- **Review collapsed to four todos with conditional lanes.** Compact is the
+  default: correctness against the handoff acceptance criteria, readability and
+  architecture always, security and performance only when the diff touches a
+  governed surface. Full five-axis + `REVIEW-REFERENCE.md` only for risk-lane
+  changes, diffs over ~1000 changed lines, or disputed findings; oversized
+  non-mechanical or risk-lane changes route to human review.
+- **Stage handoff carries acceptance criteria and out-of-scope verbatim**, so
+  Verify reviews without tracker fetches until the single tick/comment pass.
+  Findings are fixed in one batch with one gate rerun on the new HEAD.
+- **CI checks job is one `npm run gate` call**; release runs the same gate.
+- **Approved PR comment records the gate stamp** (HEAD + worktree digest,
+  reused or ran) alongside the per-step checklist.
+
 ## [0.14.0] - 2026-12-29
 
 ### Changed
@@ -481,3 +517,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   template.
 
 [0.1.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.1.0
+[0.15.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.15.0
