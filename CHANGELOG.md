@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.2] - 2026-12-31
+
+### Changed
+
+- **Release from merged `dev`.** Re-cut the release from PR #12's squash merge
+  commit (`6624cd9`) on `dev`; runtime files match `v0.15.1`, with no functional
+  changes.
+
 ## [0.15.1] - 2026-12-31
 
 ### Changed
@@ -527,5 +535,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   template.
 
 [0.1.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.1.0
+[0.15.2]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.15.2
 [0.15.1]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.15.1
 [0.15.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.15.0
