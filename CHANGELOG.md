@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.15.1] - 2026-12-31
+
+### Changed
+
+- **PR status comments use plain-text `[x]` rows.** The approved review comment
+  template no longer uses Markdown task-list syntax (`- [x]`), which GitHub
+  renders as editable checkboxes users can toggle. Rows are written as `[x]`
+  with no bullet or list marker; the rule is documented in `CLAUDE.md`, the
+  prompt/review/skills docs, and `skills/code-review-and-quality/SKILL.md`.
+
 ## [0.15.0] - 2026-12-30
 
 ### Added
@@ -517,4 +527,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   template.
 
 [0.1.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.1.0
+[0.15.1]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.15.1
 [0.15.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.15.0

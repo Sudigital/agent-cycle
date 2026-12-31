@@ -16,7 +16,7 @@ Create these four todos in order before reading the diff; mark each `done` only 
 1. `Read diff` — start `<GATE_COMMAND>` in the background first when no matching passed stamp exists (see Process); then `git diff --stat` and changed files/ranges read once.
 2. `Check correctness vs criteria` — every handoff acceptance criterion mapped to a test/observation; edge/error/state paths checked.
 3. `Check quality` — readability and architecture always; security and performance only when the diff touches input boundaries, auth, SQL, deps, sync/async work, loops/fetching, or hot paths — otherwise record one `Security/performance: N/A — no governed surface` line and do not inspect them.
-4. `Gate, tick, verdict, PR comment` — collect the gate result and fix the first failed step; then in one adapter pass tick each proven acceptance criterion and post/edit the **Approved** comment with the gate stamp and full-gate checkboxes.
+4. `Gate, tick, verdict, PR comment` — collect the gate result and fix the first failed step; then in one adapter pass tick each proven acceptance criterion and post/edit the **Approved** comment with the gate stamp and plain-text full-gate rows (`[x]`, never Markdown task-list checkboxes).
 
 Keep the list to these four items. Scope depth to the **Review lanes** below rather than expanding the pass. Mark each item `done` the moment its concrete output exists — never leave one `in_progress` while waiting on the user, CI, or another tool; a review never blocks on an external wait.
 
@@ -78,27 +78,27 @@ The review ends with a verdict, not a merge. A change is mergeable only when thi
 - **Findings open** — the verdict is **Request changes**, the findings stay in the handoff, and no status comment is posted yet.
 - **No pull request yet** — ask the create gate first (`CLAUDE.md` → **Pull requests**). Once it exists, post the same `**Approved**` status comment and ask to merge.
 - **All fixed** — re-check that each finding is closed and the full gate passed (all steps exited 0, zero warnings), update the pull request's status comment to `**Approved**` in place (`gh pr comment <n> --edit-last`), naming what changed since the last round. Edit the existing comment; never post a second status comment.
-- **Every Approved comment shows the gate stamp and full-gate checklist** — the gate command, stamp HEAD + worktree digest, whether reused or run, and one markdown checkbox per gate step, every step `- [x]` with its exit code, in place, edited on later rounds, never omitted:
+- **Every Approved comment shows the gate stamp and full-gate checklist** — the gate command, stamp HEAD + worktree digest, whether reused or run, and one plain-text `[x]` row per gate step with its exit code, in place, edited on later rounds, never omitted. Write each row as `[x] ...` with no bullet or list marker; never use Markdown task-list syntax (`- [x]` or `- [ ]`), because GitHub renders it as an interactive checkbox users can toggle:
 
   ```markdown
   ## Review — Approved
 
-  - [x] Full gate passed: <stack>
-  - [x] Gate stamp: <head> · <worktree-digest> · reused|ran
-  - [x] Gate: test — exit 0
-  - [x] Gate: typecheck — exit 0
-  - [x] Gate: lint — exit 0 (0 warnings)
-  - [x] Gate: format — exit 0
-  - [x] Gate: format-check — exit 0
-  - [x] Gate: build — exit 0 (0 warnings)
-  - [x] Acceptance criteria ticked (n/n)
-  - [x] Findings: none open
-  - [x] Verdict: Approve
+  [x] Full gate passed: <stack>
+  [x] Gate stamp: <head> · <worktree-digest> · reused|ran
+  [x] Gate: test — exit 0
+  [x] Gate: typecheck — exit 0
+  [x] Gate: lint — exit 0 (0 warnings)
+  [x] Gate: format — exit 0
+  [x] Gate: format-check — exit 0
+  [x] Gate: build — exit 0 (0 warnings)
+  [x] Acceptance criteria ticked (n/n)
+  [x] Findings: none open
+  [x] Verdict: Approve
   ```
 
-  An unchecked step, a missing step row, or a comment without this block means the gate has not passed and the merge gate does not hold.
+  A step row without `[x]`, a missing step row, or a comment without this block means the gate has not passed and the merge gate does not hold.
 - **Ask to merge** — in one form: merge now (recommended when the gate holds) or hold, plus the optional **Ask me anything** field. Propose `gh pr merge <n> --squash --delete-branch` and stop.
-- **Merge** — only after an explicit yes and only when the **Approved** comment carries every full-gate checkbox checked. Never self-merge, and never treat a plan approval, a green check, or "LGTM" as merge approval.
+- **Merge** — only after an explicit yes and only when the **Approved** comment carries every full-gate step row marked `[x]`. Never self-merge, and never treat a plan approval, a green check, or "LGTM" as merge approval.
 
 ## See Also
 
@@ -115,7 +115,7 @@ After review is complete:
 - [ ] All Critical issues are resolved
 - [ ] All Required (no-prefix) changes are resolved or explicitly deferred with justification
 - [ ] Full gate: `docs/agents/gate-runner.mjs` ran in order and exited 0 with zero warnings, or a matching passed stamp was reused (stop at first failure)
-- [ ] PR **Approved** comment shows the gate stamp and every full-gate step as `- [x]`
+- [ ] PR **Approved** comment shows the gate stamp and every full-gate step as plain-text `[x]`
 - [ ] The verification story is documented (what changed, how it was verified)
 - [ ] The PR status comment reads **Approved** — edited in place, never a second comment
 - [ ] Merge approval requested in one form; `gh pr merge` waits for the explicit yes

@@ -178,7 +178,8 @@ loads the optional `<RUST_SKILL>` before its gate when the consumer sets it.
   governed surface is touched), full five-axis + `REVIEW-REFERENCE.md` only for
   risk-lane, over ~1000 changed lines, or disputed changes, and routes oversized
   non-mechanical or risk-lane changes to a human. It writes the **Approved** PR
-  status comment with the gate stamp and every full-gate step checked `- [x]`.
+  status comment with the gate stamp and every full-gate step shown as plain-text
+  `[x]`, never a Markdown task-list checkbox.
 - `handoff` is the canonical writer: ticket path and repo fallback, compact
   12-line turn format, full 40-line stage format, `HEAD` guard, subagent block,
   and the rule never to commit it.

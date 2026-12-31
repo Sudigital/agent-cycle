@@ -138,7 +138,8 @@ HEAD. Once every finding is fixed and the full gate passed (every step exited 0
 with zero warnings), update the PR status comment to Approved in place
 (`gh pr comment <n> --edit-last`, never a second comment) with the gate stamp
 (HEAD + worktree digest, reused or ran) and every full-gate step shown as
-`- [x]` and its exit code, then ask me to merge in one form — merge now or hold,
+plain-text `[x]` (no bullet/list marker, never Markdown task-list checkboxes)
+and its exit code, then ask me to merge in one form — merge now or hold,
 optional **Ask me anything** field last. Do not merge without my explicit yes.
 
 ## Reset

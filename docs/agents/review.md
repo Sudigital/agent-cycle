@@ -29,8 +29,9 @@ rerun it. Collect all findings once, fix them in one batch, re-check only the
 fixed findings, and rerun the gate once on the new HEAD. When every finding is
 fixed and the full gate passed, update the pull request's status comment to
 **Approved** in place — `gh pr comment <n> --edit-last`, never a second comment —
-with the full-gate checklist showing the gate stamp and every step `- [x]` and
-its exit code, then ask the user for merge approval.
+with the full-gate checklist showing the gate stamp and every step as plain-text
+`[x]` (never a Markdown task-list checkbox) and its exit code, then ask the user
+for merge approval.
 
 ## Review lanes
 
@@ -76,9 +77,10 @@ ending the turn. Never end a reply with the gate still running, and never
 background any other command, watcher, poll loop, or subagent.
 
 The **Approved** PR comment records the gate command, the stamp HEAD and
-worktree digest, whether it was reused or run, and one `- [x]` row per step with
-its exit code; a missing or unchecked step row or a missing stamp does not
-satisfy the merge gate.
+worktree digest, whether it was reused or run, and one plain-text `[x]` row per
+step with its exit code; a missing step row, a row without `[x]`, or a missing
+stamp does not satisfy the merge gate. Write `[x]` with no bullet or list marker
+so GitHub does not render an interactive task-list checkbox.
 
 ## Risk lane
 
