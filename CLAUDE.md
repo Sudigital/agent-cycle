@@ -239,26 +239,30 @@ its proof exists; no "maybe", no vague "mostly done", no waiting on yourself:
 
 Label findings Required/Recommended/Optional; never rewrite silently. Keep
 findings in the handoff while any is open. When any finding is open, the PR
-status comment says **Request changes** with the open findings and unchecked
-gate rows. When every finding is fixed and the full gate passed, update the PR
-status comment in place — `gh pr comment <n> --edit-last`, never a second
-comment — to **Approved** with every gate row shown as `- [x]` and its exit
-code, e.g.:
+status comment says **Request changes** with the open findings and gate rows not
+yet marked `[x]`. When every finding is fixed and the full gate passed, update
+the PR status comment in place — `gh pr comment <n> --edit-last`, never a second
+comment — to **Approved** with every gate row shown as plain-text `[x]` and its
+exit code, e.g.:
+
+Write each row as `[x] ...` with no bullet or list marker. Do not use Markdown
+task-list syntax (`- [x]` or `- [ ]`) in a PR status comment: GitHub renders it
+as an interactive checkbox users can toggle, so it no longer proves the gate.
 
 ```
 ## Review — Approved
 
-- [x] Full gate passed: ts
-- [x] Gate stamp: <head> · <worktree-digest> · reused|ran
-- [x] Gate: test — exit 0
-- [x] Gate: typecheck — exit 0
-- [x] Gate: lint — exit 0 (0 warnings)
-- [x] Gate: format — exit 0
-- [x] Gate: format-check — exit 0
-- [x] Gate: build — exit 0 (0 warnings)
-- [x] Acceptance criteria ticked (n/n)
-- [x] Findings: none open
-- [x] Verdict: Approve
+[x] Full gate passed: ts
+[x] Gate stamp: <head> · <worktree-digest> · reused|ran
+[x] Gate: test — exit 0
+[x] Gate: typecheck — exit 0
+[x] Gate: lint — exit 0 (0 warnings)
+[x] Gate: format — exit 0
+[x] Gate: format-check — exit 0
+[x] Gate: build — exit 0 (0 warnings)
+[x] Acceptance criteria ticked (n/n)
+[x] Findings: none open
+[x] Verdict: Approve
 ```
 
 Then ask for merge approval in one form (merge now, recommended when the gate
@@ -364,13 +368,15 @@ main checkout while Build and Verify run beside it on the shared `.git`:
   `gh pr create` only after an explicit yes. One PR per ticket.
 - **Merge gate.** Merge only when the review returns **Approve** with no
   Required findings, the full gate actually passed with the gate stamp and every
-  step shown `- [x]` in the PR's **Approved** status comment, every CI check is
-  green, and the user explicitly approves the merge in this session. "Green",
-  "LGTM", and plan approval are not merge approval; never self-merge. Never poll
-  CI or spawn an agent to watch it. The PR status comment itself carries the
-  full-gate checklist with the stamp, all steps checked, and the final exit
-  code; an unchecked step or missing stamp means the gate did not pass. Report
-  check status, end with the exact `gh pr checks <n>` or `gh pr merge <n>`
+  step shown as plain-text `[x]` in the PR's **Approved** status comment, every
+  CI check is green, and the user explicitly approves the merge in this session.
+  "Green", "LGTM", and plan approval are not merge approval; never self-merge.
+  Never poll CI or spawn an agent to watch it. The PR status comment itself
+  carries the full-gate checklist with the stamp, all steps marked `[x]`, and the
+  final exit code; a step without `[x]` or a missing stamp means the gate did
+  not pass. PR status rows are plain text, never Markdown task-list checkboxes.
+  Report check status, end with the exact `gh pr checks <n>` or
+  `gh pr merge <n>`
   command in the footer; when the gate holds, ask for merge approval in one form
   — merge now or hold, optional **Ask me anything** — and merge only on an
   explicit yes.
