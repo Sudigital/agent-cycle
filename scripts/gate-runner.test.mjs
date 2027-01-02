@@ -125,6 +125,58 @@ test("a step that mutates the working tree fails instead of stamping", () => {
   assert.match(rerun.stdout, /gate: running ts gate/);
 });
 
+test("a timed out step fails the gate, kills its child, and is not reused", () => {
+  const cwd = repo();
+  const result = spawnSync(
+    process.execPath,
+    [
+      RUNNER,
+      "--cwd",
+      cwd,
+      "--stack",
+      "ts",
+      "--step",
+      "hang=node -e \"setTimeout(() => require('fs').writeFileSync('late.txt','late'), 900); setTimeout(() => {}, 5000)\"",
+      "--step-timeout",
+      "0.4",
+      "--step",
+      "never=node -e \"console.log('ran')\"",
+    ],
+    { encoding: "utf8" },
+  );
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /timed out after 0\.4s/);
+  assert.doesNotMatch(result.stdout, /never/);
+  assert.equal(exists(cwd, "late.txt"), false);
+  const stamp = JSON.parse(readFileSync(join(cwd, ".git", "agent-cycle-gate-ts.json"), "utf8"));
+  assert.equal(stamp.exit, 1);
+});
+
+test("a config step object sets its own timeout, and a changed timeout invalidates the stamp", () => {
+  const cwd = repo();
+  writeFileSync(
+    join(cwd, "gate.config.json"),
+    JSON.stringify({
+      ts: {
+        test: "node -e \"console.log('test')\"",
+        build: { command: "node -e \"console.log('build')\"", timeoutMs: 20000 },
+      },
+    }),
+  );
+  assert.equal(gate(cwd, ["--stack", "ts"]).status, 0);
+  writeFileSync(
+    join(cwd, "gate.config.json"),
+    JSON.stringify({
+      ts: {
+        test: "node -e \"console.log('test')\"",
+        build: { command: "node -e \"console.log('build')\"", timeoutMs: 30000 },
+      },
+    }),
+  );
+  const changed = gate(cwd, ["--stack", "ts"]);
+  assert.match(changed.stdout, /gate: running ts gate/);
+});
+
 test("changing the step list invalidates the stamp", () => {
   const cwd = repo();
   assert.equal(gate(cwd, ["--stack", "ts", "--step", 'a=node -e "process.exit(0)"']).status, 0);
@@ -148,6 +200,7 @@ test("config file selects a stack and its ordered steps", () => {
     stamp.steps.map((step) => step.name),
     ["test", "build"],
   );
+  assert.equal(stamp.steps[1].timeoutMs, 300000);
 });
 
 function exists(cwd, rel) {

@@ -109,7 +109,8 @@ lock records the tag and hashes without a commit.
 | `AGENTS.md`                   | Relative symlink to `CLAUDE.md` for hosts that read that name.                                                                                              |
 | `docs/agents/gates/`          | Per-stack check-gate templates, installed as `.claude/rules/<stack>.md`.                                                                                    |
 | `docs/agents/gate-runner.mjs` | Portable gate runner: ordered steps, warning scan, log, and HEAD + worktree stamp reused once per change.                                                   |
-| `docs/agents/tracker.md`      | The tracker interface every adapter implements.                                                                                                             |
+| `docs/agents/planning.md`     | Local planning docs: `wayfinder` maps/decisions and `to-spec` specs under `docs/planning/<effort-slug>/`; never tracker pages.                              |
+| `docs/agents/tracker.md`      | The tracker interface every adapter implements; only `to-tickets` writes work tickets to it.                                                                |
 | `docs/agents/skills.md`       | Which stage loads which skill, and when.                                                                                                                    |
 | `docs/agents/ui.md`           | Platform skill sets and UI layers: shadcn/ui-sdk for fullstack, the mobile stack, and how to declare them.                                                  |
 | `docs/agents/domain.md`       | Glossary and ADR conventions the skills consume.                                                                                                            |
@@ -127,28 +128,29 @@ Every adapted or vendored skill carries its upstream license text as
 
 1. **Plan** — `grill-with-docs` interviews until the work is unambiguous, writes
    `GLOSSARY.md` and `docs/adr/` locally, and settles the seams. Too big for one
-   session: `wayfinder` charts a map of decision tickets and rejoins at
-   `to-spec`.
-2. **Task** — `to-spec` publishes one Spec page into the tracker; `to-tickets`
-   resolves any prompt task id, URL, or ticket reference as the current target,
-   searches for existing matches when none is given, and confirms
-   existing-versus-new for every slice after its breakdown quiz before it
-   publishes vertical-slice work tickets with blocking edges; Build picks a
-   frontier ticket and branches from it.
-3. **Build** — read the work ticket and its parent Spec page, then red, green,
+   session: `wayfinder` charts a local map of decision files under
+   `docs/planning/<effort-slug>/` and rejoins at `to-spec`.
+2. **Task** — `to-spec` writes one spec to
+   `docs/planning/<effort-slug>/spec.md`; `to-tickets` resolves any prompt task
+   id, URL, or ticket reference as the current target, searches for existing
+   matches when none is given, and confirms existing-versus-new for every slice
+   after its breakdown quiz before it publishes vertical-slice work tickets with
+   blocking edges. `to-tickets` is the only skill that writes to the tracker;
+   Build picks a frontier ticket and branches from it.
+3. **Build** — read the work ticket and its local spec file, then red, green,
    refactor, in the smallest workspace; the stage handoff carries the acceptance
    criteria and out-of-scope lines verbatim so Verify starts without tracker
    fetches.
 4. **Verify** — one review pass over the diff on a fixed four-item todo
    checklist (docs/scripts/small changes use the compact lane; risk-lane or
    over ~1000 changed lines get the full five-axis lane or a human); findings
-   labeled; the touched stack's gate script runs the full
-   sequence, stops at the first failure or warning, and writes a stamp keyed by
-   HEAD + worktree so Verify reuses a matching Build stamp instead of rerunning
-   (otherwise it starts the gate in the background before reading the diff and
-   collects it before the verdict). The verdict is Approve or Request changes,
-   and the **Approved** PR comment shows the gate stamp and every full-gate step
-   as plain-text `[x]` (never a Markdown task-list checkbox). The risk lane in
+   labeled; the touched stack's gate script runs the full sequence in the
+   foreground, stops at the first failure, warning, or step timeout (default
+   5 minutes), and writes a stamp keyed by HEAD + worktree so Verify reuses a
+   matching Build stamp by citing the `reusing passed` line instead of rerunning
+   or reading the stamp. The verdict is Approve or Request changes, and the
+   **Approved** PR comment shows the gate stamp and every full-gate step as
+   plain-text `[x]` (never a Markdown task-list checkbox). The risk lane in
    `docs/agents/review.md` decides who must look.
 5. **Reset** — a compact handoff kept current, full at stage boundaries: the
    active todo and the exact next command.
@@ -159,23 +161,24 @@ reports, with no interview, spec, ticket, or branch unless the user asks. The
 five-stage cycle runs when the user asks for it or the work needs a ticket.
 Build, Verify, and Reset can continue in the current context or start fresh from
 the handoff; the handoff is the transport between sessions and the work ticket
-and its parent Spec page are the approved record. A state-changing turn rewrites
+and its local spec file are the approved record. A state-changing turn rewrites
 the 12-line handoff; a stage boundary writes the full format. The todo list is
 the work queue and progress view, kept current as each proof passes. Work is
 foreground-only: the agent runs tests, builds, installs, gates, and tracker
-calls itself and waits for them; the single exception is the Verify gate run,
-started in the background before reading the diff and collected before the
-verdict. Never otherwise background a command or spawn an agent to watch or
-wait. Only a dev server, watch mode, interactive prompt, or external CI wait is
-skipped. Every reply ends with a user-facing footer,
+calls itself and waits for them; never background a command or spawn an agent to
+watch or wait. Gate steps time out instead of hanging. Keep tool output to
+changed lines and failing tests, never dumping full diff or log. Only a dev
+server, watch mode, interactive prompt, or external CI wait is skipped. Every
+reply ends with a user-facing footer,
 `**You run:** <exact command>` or `**You run:** none — <next step or what blocks>.`,
 for commands the user must run. The footer is separate from the `handoff` skill
 file (which records resumable session state).
 
 After `--with-docs` and the configuration in `CLAUDE.md`, the pipeline is
 identical whichever adapter is installed: the worked Notion adapter saves the
-Spec page, map and decision tickets, and vertical-slice work tickets as pages
-in your Notion data source instead of GitHub issues.
+vertical-slice work tickets as pages in your Notion data source instead of
+GitHub issues; wayfinder maps/decisions and `to-spec` specs stay in
+`docs/planning/<effort-slug>/` in the repository.
 
 A merge needs the approving verdict, green checks, and the user's explicit
 approval; the agent never self-merges. Opening the pull request is a gate too:
@@ -207,33 +210,33 @@ blocker.
 
 ## Skills
 
-| Skill                           | Stage                                  |
-| ------------------------------- | -------------------------------------- |
-| `grill-with-docs`               | Plan — interview + local docs          |
-| `grilling`                      | Plan                                   |
-| `domain-modeling`               | Plan — paper trail                     |
-| `to-spec`                       | Task — spec page in tracker            |
-| `to-tickets`                    | Task — vertical-slice tickets          |
-| `notion-cli`                    | Task + wayfinder (worked adapter)      |
-| `tdd`                           | Build                                  |
-| `code-review-and-quality`       | Verify                                 |
-| `handoff`                       | Reset                                  |
-| `wayfinder`                     | On demand — multi-session decision map |
-| `diagnosing-bugs`               | On demand — debugging                  |
-| `improve-codebase-architecture` | On demand — audits                     |
-| `codebase-design`               | On demand — module vocabulary          |
-| `security-audit`                | On demand — security review            |
-| `pentest`                       | On demand — authorized dynamic testing |
-| `frontend-design`               | On demand — shared frontend design     |
-| `frontend-design-web`           | On demand — fullstack web              |
-| `frontend-design-mobile`        | On demand — mobile app                 |
-| `shadcn`                        | On demand — fullstack web UI layer     |
-| `ui-sdk`                        | On demand — fullstack web UI layer     |
-| `building-native-ui`            | On demand — mobile app (Expo)          |
-| `tamagui`                       | On demand — mobile app UI              |
-| `material-design-3-ui`          | On demand — mobile app (Material 3)    |
-| `product-brainstorming`         | Before Plan — optional ideation        |
-| `llm-wiki`                      | Before Plan — optional research wiki   |
+| Skill                           | Stage                                   |
+| ------------------------------- | --------------------------------------- |
+| `grill-with-docs`               | Plan — interview + local docs           |
+| `grilling`                      | Plan                                    |
+| `domain-modeling`               | Plan — paper trail                      |
+| `to-spec`                       | Task — local spec file                  |
+| `to-tickets`                    | Task — vertical-slice tickets (tracker) |
+| `notion-cli`                    | Task (worked adapter)                   |
+| `tdd`                           | Build                                   |
+| `code-review-and-quality`       | Verify                                  |
+| `handoff`                       | Reset                                   |
+| `wayfinder`                     | On demand — multi-session decision map  |
+| `diagnosing-bugs`               | On demand — debugging                   |
+| `improve-codebase-architecture` | On demand — audits                      |
+| `codebase-design`               | On demand — module vocabulary           |
+| `security-audit`                | On demand — security review             |
+| `pentest`                       | On demand — authorized dynamic testing  |
+| `frontend-design`               | On demand — shared frontend design      |
+| `frontend-design-web`           | On demand — fullstack web               |
+| `frontend-design-mobile`        | On demand — mobile app                  |
+| `shadcn`                        | On demand — fullstack web UI layer      |
+| `ui-sdk`                        | On demand — fullstack web UI layer      |
+| `building-native-ui`            | On demand — mobile app (Expo)           |
+| `tamagui`                       | On demand — mobile app UI               |
+| `material-design-3-ui`          | On demand — mobile app (Material 3)     |
+| `product-brainstorming`         | Before Plan — optional ideation         |
+| `llm-wiki`                      | Before Plan — optional research wiki    |
 
 The first nine rows are the shared core profile installed by default. The
 platform bases install only by flag: `--platform fullstack` adds
@@ -248,12 +251,13 @@ guides) load only when the skill names them, so a skill's `SKILL.md` stays lean.
 
 `grill-with-docs` writes decisions into local `GLOSSARY.md` and `docs/adr/`; it
 publishes nothing to the tracker. `wayfinder` (for work too big for one session)
-charts decision tickets on the tracker and hands off to `to-spec`. `to-spec`
-publishes the Spec page; `to-tickets` resolves a prompt task id, URL, or ticket
-reference as the current candidate, asks existing-versus-new for every slice
-before any tracker write, and publishes the vertical-slice work tickets with
-blocking edges; each work ticket gets its own branch and fresh Build/Verify
-sessions.
+charts decision files locally under `docs/planning/<effort-slug>/` and hands off
+to `to-spec`, which writes `docs/planning/<effort-slug>/spec.md`; only
+`to-tickets` writes to the tracker: it resolves a prompt task id, URL, or
+ticket reference as the current candidate, asks existing-versus-new for every
+slice before any tracker write, and publishes the vertical-slice work tickets
+with blocking edges; each work ticket gets its own branch and fresh
+Build/Verify sessions.
 
 On web/fullstack, pick one UI layer: `shadcn` when the components come from the
 shadcn registry and carry its styles, `ui-sdk` when `@ui-sdk/core` supplies the
@@ -270,17 +274,16 @@ branch, the stacks the repo builds, and one full check gate per stack (narrow
 test, typecheck, lint, format, format check, and warning-free build), defined
 once as that stack's gate script (`gate.config.json` + `gate-runner.mjs`) and
 called by the agent, CI, and release. A passed gate writes a stamp keyed by HEAD
-
-- worktree digest + steps; a matching stamp is reused instead of rerunning, and
-  Verify may start the gate in the background before reading the diff and must
-  collect it before the verdict. The `ts` block is the default; a `rust` block
-  ships beside it with Cargo commands that deny warnings and an optional
-  `<RUST_SKILL>` to load before the gate. A gate passes only at zero errors and
-  zero warnings: a warning is a failure to fix, never something to silence with a
-  higher threshold. A consumer fills in the
-  blocks it uses and adds its product invariants in an overlay. The kit
-  deliberately carries no product rules: its skills stay useful in any
-  repository.
+and worktree digest and steps; a matching stamp is reused instead of rerunning
+(the runner prints `reusing passed`), each step times out after 5 minutes
+(`timeoutMs` in `gate.config.json`), and the gate always runs in the foreground.
+The `ts` block is the default; a `rust` block ships beside it with Cargo
+commands that deny warnings and an optional `<RUST_SKILL>` to load before the
+gate. A gate passes only at zero errors and zero warnings: a warning is a
+failure to fix, never something to silence with a higher threshold. A consumer
+fills in the blocks it uses and adds its product invariants in an overlay. The
+kit deliberately carries no product rules: its skills stay useful in any
+repository.
 
 When the contract is installed into an existing project, the agent audits the
 repo's hooks and workflows first (`core.hooksPath`, `.husky/`, `lint-staged`,

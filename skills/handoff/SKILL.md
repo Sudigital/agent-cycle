@@ -28,7 +28,7 @@ At a stage boundary, write the full format, at most 40 lines, in order:
 - **What landed** — one line per behavior, not per file.
 - **Acceptance criteria** — the work ticket's acceptance criteria verbatim, one line per checkbox, so Verify reviews without fetching the ticket first.
 - **Out of scope** — the spec's out-of-scope section verbatim (or `none`), so Verify can check narrowed scope without fetching the spec first.
-- **Next step** — the first unticked acceptance criterion and its seam; the work ticket, parent Spec page, and remaining criteria stay on the tracker.
+- **Next step** — the first unticked acceptance criterion and its seam; the work ticket stays on the tracker, the local spec file stays under `docs/planning/<effort-slug>/spec.md`, and both keep the remaining criteria.
 - **Next command** — one command the next session runs first, or `none`; a server or interactive command goes to the user footer instead.
 - **Failing test or repro** — the command and its current result, or `none`.
 - **Files touched** — the paths the next phase will see in `git diff`.
@@ -44,7 +44,7 @@ A delegated agent never writes the ticket or repo file; parallel slices would cl
 
 ## Start
 
-Read the branch, then the handoff file above if it exists; absent means start immediately, without a summary. Continue from **Next command** when its **HEAD** equals `git rev-parse HEAD`; a mismatch means read `git diff --stat <handoff-head>..HEAD` and only the files that change the next command. In Build, read the work ticket and its parent Spec page once through the tracker adapter if they are not already in context. In Verify, use the handoff's **Acceptance criteria** and **Out of scope**; fetch the ticket and spec only when the handoff lacks them or in the single adapter pass that ticks criteria and posts the Approved comment. Read ADRs only for paths in the diff. Never replay the transcript, re-derive the plan, or re-run green checks; re-read only the acceptance criterion that is due.
+Read the branch, then the handoff file above if it exists; absent means start immediately, without a summary. Continue from **Next command** when its **HEAD** equals `git rev-parse HEAD`; a mismatch means read `git diff --stat <handoff-head>..HEAD` and only the files that change the next command. In Build, read the work ticket once through the tracker adapter and the local spec file its `## Parent` names if they are not already in context. In Verify, use the handoff's **Acceptance criteria** and **Out of scope**; fetch the ticket or read the spec file only when the handoff lacks them or in the single adapter pass that ticks criteria and posts the Approved comment. Read ADRs only for paths in the diff. Never replay the transcript, re-derive the plan, or re-run green checks; re-read only the acceptance criterion that is due.
 
 ## Finish
 

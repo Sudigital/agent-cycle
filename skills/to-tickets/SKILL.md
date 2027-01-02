@@ -1,18 +1,18 @@
 ---
 name: to-tickets
-description: Break a plan, spec, or the current conversation into vertical-slice tickets with blocking edges, and publish them to the tracker.
+description: Break a plan, spec file, or the current conversation into vertical-slice tickets with blocking edges, and publish them to the tracker.
 disable-model-invocation: true
 ---
 
 # To Tickets
 
-Break a plan, spec, or conversation into **tickets**: tracer-bullet vertical slices, each declaring the tickets that block it, published through the tracker adapter.
+Break a plan, spec file, or conversation into **tickets**: tracer-bullet vertical slices, each declaring the tickets that block it, published through the tracker adapter. This is the only skill that publishes to the tracker; the wayfinder map/decisions and the `to-spec` spec under `docs/planning/<effort-slug>/` are local input.
 
-Read `docs/agents/tracker.md` — its **Artifact bodies → Work ticket** section owns the body template, **Operations** the interface, and **Lifecycle** the status flow. Load the tracker adapter skill before the first board call (worked example: `skill://notion-cli`). If no tracker is configured, stop and tell the user to configure it.
+Read `docs/agents/tracker.md` — its **Artifact body → Work ticket** section owns the body template, **Operations** the interface, and **Lifecycle** the status flow; `docs/agents/planning.md` owns the local planning docs. Load the tracker adapter skill before the first board call (worked example: `skill://notion-cli`). If no tracker is configured, stop and tell the user to configure it.
 
 ## Process
 
-1. **Gather context.** Work from the conversation. If given a reference (spec page, ticket id, URL, or file), fetch it through the adapter and read its full body and comments. Read `GLOSSARY.md` and the ADRs in the area; use the project's vocabulary in every title and body.
+1. **Gather context.** Work from the conversation and any local planning files under `docs/planning/<effort-slug>/` (for example `spec.md`, `MAP.md`, decision files). If given a reference (spec file path, tracker page id, URL, or ticket id), read the local file directly or fetch the tracker page through the adapter. Read `GLOSSARY.md` and the ADRs in the area; use the project's vocabulary in every title and body.
 2. **Explore if needed.** Look for prefactoring that makes the change easy first. "Make the change easy, then make the easy change."
 3. **Draft vertical slices.**
    - Each slice is a narrow but complete path through every layer (schema, API, UI, tests): vertical, not a horizontal layer slice.
@@ -25,7 +25,7 @@ Read `docs/agents/tracker.md` — its **Artifact bodies → Work ticket** sectio
 6. **Confirm target.** Before any tracker write, ask one `ask` form per confirmation round listing every planned slice with its target — an existing page id, title, status, and URL, or "create new" — with the recommendation preselected and one optional free-text question field. A resolved prompt reference is the current candidate and preselects "use existing"; with no reference and a `find` match, preselect the best match; otherwise preselect "create new". The form still asks even when the prompt supplied an id or there is no existing candidate. No tracker write happens before the answer; a later target change requires a fresh confirmation.
    - **Use existing.** Read the full page before editing; update or reuse that page without calling `create` for it.
    - **Create new.** Call `create` once per approved new page. Leave a prompt-supplied page untouched and do not link it unless the confirmation states that relationship.
-7. **Publish.** Call `create` through the adapter in dependency order, blockers first, so edges reference real ids. One page per ticket, never a combined page. Use the approved Work ticket body verbatim (template in `docs/agents/tracker.md`), the parent Spec page when the source is a spec, and the adapter's `planned` role. Omit `## Blocked by` when the tracker records native edges. If the source is a spec page, link each ticket as its child where supported and never close or modify the parent spec. Reuse the existing targets or create only the new targets approved in step 6; never open a second ticket for the same slice.
+7. **Publish.** Call `create` through the adapter in dependency order, blockers first, so edges reference real ids. One page per ticket, never a combined page. Use the approved Work ticket body verbatim (template in `docs/agents/tracker.md`), name the local spec file as `## Parent` when the source is `docs/planning/<effort-slug>/spec.md`, and set the adapter's `planned` role. Omit `## Blocked by` when the tracker records native edges. Link each ticket as a child of the local spec's effort only by naming the spec path in `## Parent`; the spec file is never a tracker page and its tracker page is never created here. Reuse the existing targets or create only the new targets approved in step 6; never open a second ticket for the same slice.
 
 Acceptance criteria are observable and fail at the base commit: name the observation that would show each false. Avoid file paths and code snippets except a prototype snippet that encodes a decision more precisely than prose, trimmed to the decision-rich parts.
 
@@ -33,4 +33,4 @@ Report created ids, titles, URLs, and blocking edges, naming which existing page
 
 ## Frontier
 
-Work the **frontier** (open tickets with every blocker done, first in map/spec order); the tracker's **Lifecycle** and adapter's frontier rules define claim, build, and close. `skill://tdd` builds one frontier ticket.
+Work the **frontier** (open tickets with every blocker done, first in the local spec's or map's order); the tracker's **Lifecycle** and adapter's frontier rules define claim, build, and close. `skill://tdd` builds one frontier ticket.

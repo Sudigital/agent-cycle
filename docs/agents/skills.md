@@ -7,33 +7,33 @@ disagree.
 `repo-owned`, `adapted`, or `vendored`; `UPSTREAM.md` records the source pin for
 the adapted and vendored ones.
 
-| Skill                           | Stage                         | Context                | Written by                                                                     |
-| ------------------------------- | ----------------------------- | ---------------------- | ------------------------------------------------------------------------------ |
-| `grill-with-docs`               | Plan — interview + local docs | one session            | user (`/skill:grill-with-docs`)                                                |
-| `grilling`                      | Plan                          | same session           | agent, called from `grill-with-docs`                                           |
-| `domain-modeling`               | Plan — paper trail            | same session           | agent, called from `grill-with-docs`                                           |
-| `to-spec`                       | Task — spec page              | one session            | user (`/skill:to-spec`)                                                        |
-| `to-tickets`                    | Task — vertical slices        | one session            | user (`/skill:to-tickets`)                                                     |
-| `notion-cli`                    | Task + wayfinder — adapter    | same session           | loaded by `to-spec`, `to-tickets`, and `wayfinder`; one worked tracker adapter |
-| `tdd`                           | Build                         | current or fresh       | agent reads `skill://tdd`                                                      |
-| `code-review-and-quality`       | Verify                        | current or fresh       | agent reads `skill://code-review-and-quality`                                  |
-| `handoff`                       | Reset + state turns           | current or fresh       | user (`/skill:handoff`) or the agent's state-change write                      |
-| `wayfinder`                     | On demand — multi-session map | one session per ticket | user (`/skill:wayfinder`); installed with `--core --skill wayfinder`           |
-| `diagnosing-bugs`               | On demand — debugging         | current session        | user or agent reads it                                                         |
-| `improve-codebase-architecture` | On demand — audits            | current session        | user (`/skill:improve-codebase-architecture`)                                  |
-| `codebase-design`               | On demand — vocabulary        | current session        | agent reads `skill://codebase-design`                                          |
-| `security-audit`                | On demand — security          | current session        | agent reads `skill://security-audit` (guidance); user requests a full audit    |
-| `pentest`                       | On demand — dynamic test      | current session        | user, on an authorized local or staging target                                 |
-| `frontend-design`               | On demand — shared design     | current session        | agent, only when a frontend workspace changes; in either `--platform` base     |
-| `frontend-design-web`           | On demand — fullstack web     | current session        | in the `--platform fullstack` base                                             |
-| `frontend-design-mobile`        | On demand — mobile app        | current session        | in the `--platform mobile` base                                                |
-| `shadcn`                        | On demand — fullstack web     | current session        | `--platform fullstack --skill shadcn`                                          |
-| `ui-sdk`                        | On demand — fullstack web     | current session        | `--platform fullstack --skill ui-sdk`                                          |
-| `building-native-ui`            | On demand — mobile app        | current session        | `--platform mobile --skill building-native-ui`                                 |
-| `tamagui`                       | On demand — mobile app        | current session        | `--platform mobile --skill tamagui`                                            |
-| `material-design-3-ui`          | On demand — mobile app        | current session        | `--platform mobile --skill material-design-3-ui`                               |
-| `product-brainstorming`         | Before Plan — optional        | current session        | user (`/skill:product-brainstorming`)                                          |
-| `llm-wiki`                      | Before Plan — optional        | current session        | user (`/skill:llm-wiki ingest`, `query`, or `lint`)                            |
+| Skill                           | Stage                         | Context                  | Written by                                                                  |
+| ------------------------------- | ----------------------------- | ------------------------ | --------------------------------------------------------------------------- |
+| `grill-with-docs`               | Plan — interview + local docs | one session              | user (`/skill:grill-with-docs`)                                             |
+| `grilling`                      | Plan                          | same session             | agent, called from `grill-with-docs`                                        |
+| `domain-modeling`               | Plan — paper trail            | same session             | agent, called from `grill-with-docs`                                        |
+| `to-spec`                       | Task — local spec             | one session              | user (`/skill:to-spec`)                                                     |
+| `to-tickets`                    | Task — vertical slices        | one session              | user (`/skill:to-tickets`); the only tracker writer                         |
+| `notion-cli`                    | Task — adapter                | same session             | loaded by `to-tickets`; one worked tracker adapter                          |
+| `tdd`                           | Build                         | current or fresh         | agent reads `skill://tdd`                                                   |
+| `code-review-and-quality`       | Verify                        | current or fresh         | agent reads `skill://code-review-and-quality`                               |
+| `handoff`                       | Reset + state turns           | current or fresh         | user (`/skill:handoff`) or the agent's state-change write                   |
+| `wayfinder`                     | On demand — multi-session map | one session per decision | user (`/skill:wayfinder`); installed with `--core --skill wayfinder`        |
+| `diagnosing-bugs`               | On demand — debugging         | current session          | user or agent reads it                                                      |
+| `improve-codebase-architecture` | On demand — audits            | current session          | user (`/skill:improve-codebase-architecture`)                               |
+| `codebase-design`               | On demand — vocabulary        | current session          | agent reads `skill://codebase-design`                                       |
+| `security-audit`                | On demand — security          | current session          | agent reads `skill://security-audit` (guidance); user requests a full audit |
+| `pentest`                       | On demand — dynamic test      | current session          | user, on an authorized local or staging target                              |
+| `frontend-design`               | On demand — shared design     | current session          | agent, only when a frontend workspace changes; in either `--platform` base  |
+| `frontend-design-web`           | On demand — fullstack web     | current session          | in the `--platform fullstack` base                                          |
+| `frontend-design-mobile`        | On demand — mobile app        | current session          | in the `--platform mobile` base                                             |
+| `shadcn`                        | On demand — fullstack web     | current session          | `--platform fullstack --skill shadcn`                                       |
+| `ui-sdk`                        | On demand — fullstack web     | current session          | `--platform fullstack --skill ui-sdk`                                       |
+| `building-native-ui`            | On demand — mobile app        | current session          | `--platform mobile --skill building-native-ui`                              |
+| `tamagui`                       | On demand — mobile app        | current session          | `--platform mobile --skill tamagui`                                         |
+| `material-design-3-ui`          | On demand — mobile app        | current session          | `--platform mobile --skill material-design-3-ui`                            |
+| `product-brainstorming`         | Before Plan — optional        | current session          | user (`/skill:product-brainstorming`)                                       |
+| `llm-wiki`                      | Before Plan — optional        | current session          | user (`/skill:llm-wiki ingest`, `query`, or `lint`)                         |
 
 The first nine rows of the table are the installer's default core profile; the
 shared cycle skills. On-demand rows install by name (`--skill <name>`), with
@@ -52,30 +52,30 @@ The core profile never carries platform or UI-layer skills.
   frontmatter name and description until invoked; its `SKILL.md` loads on
   invocation; deep reference files (`references/`, `REVIEW-REFERENCE.md`,
   `REFERENCE.md`, UI-library guides) load only when the skill names them.
-- **Single source of truth:** `docs/agents/tracker.md` owns operations,
-  artifact body templates, and lifecycle; adapters own transport mapping; skills
-  point there instead of duplicating templates. Keep `SKILL.md` lean and move
-  deep detail into references loaded on demand.
+- **Single source of truth:** `docs/agents/tracker.md` owns tracker operations,
+  the work-ticket body template, and lifecycle; `docs/agents/planning.md` owns
+  the local planning docs (`MAP.md`, numbered decision files, `spec.md`);
+  adapters own transport mapping; skills point there instead of duplicating
+  templates. Keep `SKILL.md` lean and move deep detail into references loaded on
+  demand.
 - **Fast path:** a direct fix, tweak, update, or refactor request goes straight
   to the named files, the edit, the touching checks, and the report — no
   interview, spec, ticket, branch, or PR unless the user asks. Load only the
   skills the touched surface needs.
 - **No re-reading, no stalled foreground commands:** run finite commands yourself
   and wait for them; never re-read a passing diff or re-run a green check. The
-  gate script's passed stamp is reused while HEAD, worktree digest, and steps
-  match.
+  gate script reuses a passed stamp while HEAD, worktree digest, and steps
+  match; cite its `reusing passed` line instead of reading the stamp or log.
 
 **Foreground work.** In the cycle, the todo list is the work queue: mark the
 active item `in_progress` before starting and `done` when its proof passes, and
 keep it matching reality. Run every non-interactive command (tests, builds,
 installs, gates, `ntn` calls) yourself in the foreground and wait for it; hold
-the todo and do not end the turn on a command that has already finished. The
-single background exception is the Verify gate run: start `<GATE_COMMAND>`
-before reading the diff, read while it runs, and collect it before the verdict.
-Never otherwise spawn watchers, `&`, `nohup`, `setsid`, managed daemons, poll
+the todo and do not end the turn on a command that has already finished. Never
+spawn watchers, `&`, `nohup`, `setsid`, background jobs, managed daemons, poll
 loops, or agents to watch, wait, or continue after the reply. Only a dev server,
 watch mode, interactive prompt, or external CI wait is skipped and handed to the
-user in the footer.
+user in the footer. Gate steps time out instead of hanging (`docs/agents/review.md`).
 
 **Footer command — hand off to the user, not the handoff file.** Every reply
 ends with the user-facing footer `**You run:** <exact command>` or
@@ -98,13 +98,14 @@ unless the user starts a fresh one from the handoff.
 
 **The tracker is a skill, not a script.** `docs/agents/tracker.md` is the
 interface; an adapter skill is the only transport. `grill-with-docs` writes only
-local docs (`GLOSSARY.md`, `docs/adr/`); `to-spec` publishes the Spec page,
-`to-tickets` resolves any prompt task id, URL, or ticket reference as the current
-candidate, asks its existing-versus-new target confirmation for every slice, and
-publishes the vertical-slice work tickets with blocking edges; `wayfinder`
-publishes the map and decision tickets. Every board call goes through the
-adapter. The worked Notion adapter is `adapters/notion/`, with the agent skill
-at `skills/notion-cli/`.
+local docs (`GLOSSARY.md`, `docs/adr/`); `wayfinder` writes local
+`docs/planning/<effort-slug>/MAP.md` and numbered decision files; `to-spec`
+writes the local `docs/planning/<effort-slug>/spec.md`; only `to-tickets` writes
+to the tracker: it resolves any prompt task id, URL, or ticket reference as the
+current candidate, asks its existing-versus-new target confirmation for every
+slice, and publishes the vertical-slice work tickets with blocking edges. Every
+board call goes through the adapter. The worked Notion adapter is
+`adapters/notion/`, with the agent skill at `skills/notion-cli/`.
 
 **Frontend skills are separated by platform.** `frontend-design` is the shared
 design skill; `frontend-design-web` adds browser rules, `frontend-design-mobile`
@@ -153,26 +154,29 @@ loads the optional `<RUST_SKILL>` before its gate when the consumer sets it.
   creates no tracker page and cuts no branch; the settled plan feeds `to-spec`
   and `to-tickets`.
 - `wayfinder` is the on-demand multi-session Plan on-ramp (install with
-  `--core --skill wayfinder`): it charts a map of decision tickets on the
-  tracker, resolves them one at a time, and joins the chain at `to-spec`. Use
-  `grill-with-docs` for single-session planning.
-- `to-spec` publishes one Spec page into the tracker without a new interview;
-  `to-tickets` slices a spec or conversation into vertical-slice work tickets
-  with blocking edges, after its breakdown quiz and its mandatory
-  existing-versus-new target confirmation for every slice. A prompt task id,
-  URL, or ticket reference is resolved as the current target candidate, an
-  unresolved reference stops the run, and no tracker write happens before the
+  `--core --skill wayfinder`): it charts a map of decision files under
+  `docs/planning/<effort-slug>/`, resolves them one at a time, and joins the
+  chain at `to-spec`. Use `grill-with-docs` for single-session planning.
+- `to-spec` writes one spec to `docs/planning/<effort-slug>/spec.md` without a
+  new interview, and makes no tracker call; `to-tickets` slices a spec or
+  conversation into vertical-slice work tickets with blocking edges, after its
+  breakdown quiz and its mandatory existing-versus-new target confirmation for
+  every slice, and is the only skill that publishes to the tracker. A prompt
+  task id, URL, or ticket reference is resolved as the current target candidate,
+  an unresolved reference stops the run, and no tracker write happens before the
   target answer. Neither creates a branch; Build cuts the branch for one
-  frontier work ticket. Their body templates live in `docs/agents/tracker.md`,
-  not duplicated in the skills.
+  frontier work ticket. Planning bodies live in `docs/agents/planning.md` and
+  the work-ticket body in `docs/agents/tracker.md`, not duplicated in the
+  skills.
 - `domain-modeling` is model-invocable for terminology, glossary, and ADR work;
   it follows the layout in `docs/agents/domain.md`.
 - `tdd` and `code-review-and-quality` are read by the agent to drive Build and
-  Verify; Build reads the work ticket and parent Spec page through the adapter
-  and records their acceptance criteria and out-of-scope lines verbatim in the
-  handoff; both run or reuse the touched stack's gate script and write the next
-  handoff. Verify reviews from the handoff, fetching the ticket/spec only in the
-  single pass that ticks criteria and posts the Approved comment.
+  Verify; Build reads the work ticket through the adapter and the local spec
+  file named in its `## Parent`, and records their acceptance criteria and
+  out-of-scope lines verbatim in the handoff; both run or reuse the touched
+  stack's gate script and write the next handoff. Verify reviews from the
+  handoff, fetching the ticket or reading the spec file only when needed or in
+  the single adapter pass that ticks criteria and posts the Approved comment.
 - `code-review-and-quality` uses a fixed four-item todo checklist with
   conditional lanes: compact by default (security/performance only when a
   governed surface is touched), full five-axis + `REVIEW-REFERENCE.md` only for

@@ -63,15 +63,13 @@ list. `docs/agents/gate-runner.mjs` implements this; declare the ordered steps i
 ```
 
 A passing stamp is reused without rerunning while HEAD, the worktree digest,
-and the step list still match (`docs/agents/review.md` → **Once per HEAD**). In
-Verify the agent may start `<GATE_COMMAND>` in the background before reading the
-diff and must collect it before the verdict; every other finite command runs in
-the foreground and waits.
+and the step list still match (`docs/agents/review.md` → **Once per HEAD**).
+Run `<GATE_COMMAND>` in the foreground; the runner prints `reusing passed` when
+it reuses a stamp. Every finite command runs in the foreground and waits.
 
 Configure each tool to fail on warnings where it has the option (for example
 `oxlint --deny-warnings`, and throw from the bundler's `onwarn`). The runner
 also fails a step on warning/error output so a green exit code cannot hide one.
-Run the whole sequence yourself and wait; only the Verify gate run uses the
-background exception, and only a watch mode, dev server, or interactive command
-goes to the user in the footer. Never report "passed" from partial output or a
-skipped step.
+Run the whole sequence yourself and wait; never background it. Only a watch
+mode, dev server, or interactive command goes to the user in the footer. Never
+report "passed" from partial output or a skipped step.

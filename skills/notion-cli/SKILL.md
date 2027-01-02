@@ -12,7 +12,7 @@ description: >-
 
 # Notion CLI adapter
 
-The self-documenting `ntn` CLI is this adapter's only transport. The interface — operations, lifecycle, artifact bodies, and wayfinding rules — is `docs/agents/tracker.md`; `adapters/notion/SKILL.md` maps it to Notion. This file supplies the CLI mechanics, never the contract.
+The self-documenting `ntn` CLI is this adapter's only transport. The interface — operations, lifecycle, and the work-ticket body — is `docs/agents/tracker.md`; `adapters/notion/SKILL.md` maps it to Notion. Only `to-tickets` writes work tickets through this adapter; wayfinder and to-spec keep their records in local `docs/planning/<effort-slug>/` files. This file supplies the CLI mechanics, never the contract.
 
 ## Install and authenticate
 
@@ -100,5 +100,5 @@ ntn api "v1/blocks/BLOCK_ID" -X PATCH -d '{"to_do":{"checked":true}}'
 - Archive pages with `{"in_trash": true}`; never hard-delete a page.
 - `page_size` caps at 100; when `.has_more` is true, re-query with `{"start_cursor":"<next_cursor>"}`.
 - Keep each `ntn` call non-interactive and wait for it; never background it or chain one into a poll loop.
-- One page per artifact, created only after its skill's approval gate; never commit task content, findings, or generated docs into the repo.
+- One page per work ticket, created only after `to-tickets`' approval gates; never commit tracker content or findings into the repo (planning docs under `docs/planning/<effort-slug>/` are the local exception).
 - Never fall back to hand-written `curl` in the loop. If `ntn` cannot run, stop and report.

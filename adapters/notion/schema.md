@@ -1,18 +1,18 @@
 # Notion schema
 
-Notion properties, enums, block mapping, and wayfinding details for the tasks data source. The interface — operations, artifact body templates, lifecycle, and wayfinding rules — is `docs/agents/tracker.md`; transport mechanics (install, auth, query) are `skill://notion-cli`. The lifecycle in `CLAUDE.md` wins where they disagree.
+Notion properties, enums, and block mapping for the tasks data source. The interface — operations, work-ticket body template, and lifecycle — is `docs/agents/tracker.md`; transport mechanics (install, auth, query) are `skill://notion-cli`. Only `skill://to-tickets` writes work tickets here; wayfinder maps/decisions and to-spec specs stay local under `docs/planning/<effort-slug>/` (`docs/agents/planning.md`). The lifecycle in `CLAUDE.md` wins where they disagree.
 
 ## Enums
 
 **Status:** Not started | Planning | In progress | On Hold | Delayed | Code Review | Quality Assurance | Done | Archived
 
-**Task type (multi_select):** Task | Bug | Feature | Improvement | Polish | Performance | Refactor | Frontend | Backend | Infrastructure | Docs | Spec | Map
+**Task type (multi_select):** Task | Bug | Feature | Improvement | Polish | Performance | Refactor | Frontend | Backend | Infrastructure | Docs
 
 **Priority:** Critical | High | Medium | Low | Neutral
 
 **Effort level:** Small | Medium | Large
 
-`Points` is mandatory on the reference board; a consumer may drop it but must update this schema and its form defaults. `Description` is mandatory: one or two sentences naming the problem and the fix. A `Spec` or `Map` page keeps its `<PREFIX>-<n>` id so branches and PRs resolve.
+`Points` is mandatory on the reference board; a consumer may drop it but must update this schema and its form defaults. `Description` is mandatory: one or two sentences naming the problem and the fix. Only work tickets live on the board; planning files in `docs/planning/<effort-slug>/` keep no Notion page and no `<PREFIX>-<n>` id.
 
 ## Properties
 
@@ -33,22 +33,19 @@ Notion properties, enums, block mapping, and wayfinding details for the tasks da
 
 Write the approved body once at creation with `ntn pages edit <page-id> --content <markdown>`; `edit` replaces content, so never pass a partial body. Later sections append with `PATCH v1/blocks/<page-id>/children`.
 
-- **Work ticket**: `Description` property + body sections `## Parent` (optional spec title + `<PREFIX>-<n>`), `## What to build`, `## Acceptance criteria` (one `- [ ]` per criterion → Notion `to_do` blocks), `## Blocked by` (or `None (can start immediately)`; omit with native edges), and `## Close` at merge. Build ticks each `to_do` as its proof lands; Verify reads the rest.
-- **Spec page** (`Task type: Spec`): `Description` property + the Spec page body sections in `docs/agents/tracker.md`, written once at creation. No branch; close `Done` when work ships or is abandoned.
-- **Map page** (`Task type: Map`): `Description` property + the map sections (`Destination`, `Notes`, `Decisions so far`, `Not yet specified`, `Out of scope`) written at creation; update via read + full-body `edit`.
+- **Work ticket**: `Description` property + body sections `## Parent` (optional: the local `docs/planning/<effort-slug>/spec.md` title and path), `## What to build`, `## Acceptance criteria` (one `- [ ]` per criterion → Notion `to_do` blocks), `## Blocked by` (or `None (can start immediately)`; omit with native edges), and `## Close` at merge. Build ticks each `to_do` as its proof lands; Verify reads the rest.
 - A `Docs` page is documentation, not work: `Status: Done`, no branch.
+- Wayfinder maps/decisions and `to-spec` specs are **not** Notion pages: they live in `docs/planning/<effort-slug>/` (`docs/agents/planning.md`). Only work tickets are created on the board.
 
 ## Archive
 
 PATCH `{"in_trash": true}`; `archived` is the legacy field and new writes use `in_trash`. Never hard-delete a page.
 
-## Wayfinding operations
+## Work-ticket operations
 
-Used by `skill://wayfinder`; general rules are in `docs/agents/tracker.md` **Wayfinding operations**.
+Used by `skill://to-tickets`; general rules are in `docs/agents/tracker.md` **Operations** and **Lifecycle**.
 
-- **Map**: one page with `Task type: Map`.
-- **Decision ticket**: child page (`Task type: Task`) whose body starts with `Type: research | prototype | grilling | task`, then `## Question`, with `Part of: <MAP-PREFIX>-<n>` (or a parent relation). No triage role: `Status: Planning` (`planned`) while open, `Done` on resolution.
 - **Blocking**: Notion has no native dependency edge; write `Blocked by: <PREFIX>-<n>, <PREFIX>-<n>` near the top of the body. A ticket is unblocked when every listed blocker is `Done`.
-- **Frontier query**: among the map's open child pages with a `Type:` line, drop any with an `Assignee` or an open `Blocked by`; first in map order wins.
+- **Frontier query**: among the effort's open work tickets with a work-ticket body, drop any with an `Assignee` or an open `Blocked by`; first in spec or map order wins.
 - **Claim**: set `Assignee` before any work.
-- **Resolve**: post the answer with `POST v1/comments`, set the ticket `Status: Done`, then read the map and replace its full body with `ntn pages edit` to update `## Decisions so far` and `## Not yet specified`.
+- **Plan files**: `MAP.md`, decision files, and `spec.md` are local under `docs/planning/<effort-slug>/`; never create Notion pages for them.
