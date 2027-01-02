@@ -33,12 +33,12 @@ The canonical `planned` status and the triage role `ready-for-agent` both use
 `Planning`; a work ticket created by `to-tickets` is `planned` and
 agent-grabbable by construction, so do not run triage over it. The canonical
 `blocked` status and triage role `block` both use `Delayed`. Wayfinder decision
-tickets carry no triage label: claim them with the `Assignee` property.
+files and to-spec specs are local `docs/planning/<effort-slug>/` files, not
+board items, so they never carry a Notion status.
 
 When a skill mentions a role — "apply the AFK-ready triage label" — set the
 corresponding tracked value from this table through `skill://notion-cli`.
 
-`Status: Planning` lands a spec or map before work; the approval gate creates a
-work task at `Status: Planning`, and Build moves it to `In progress` (see
-`CLAUDE.md` → **The 5-stage cycle**). `Priority` distinguishes the agent-ready
-and human-ready variants.
+`to-tickets` creates each work ticket at `Status: Planning` after its approval
+gates, and Build moves it to `In progress` (see `CLAUDE.md` → **The 5-stage
+cycle**). `Priority` distinguishes the agent-ready and human-ready variants.

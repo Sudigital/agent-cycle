@@ -37,8 +37,8 @@ Put the whole sequence in the stack's gate script using
 and keeping `-D warnings` on every Cargo command. The runner scans for
 warning/error output, writes a passed stamp under `<git-dir>`, and reuses it
 while HEAD, worktree digest, and steps match (`docs/agents/review.md` →
-**Once per HEAD**). A non-zero exit, warning/error output, or skipped step fails
-the gate; fix the cause and rerun from step 1. Run the whole sequence yourself
-and wait; only the Verify gate run uses the background exception, and only a
-watch mode, dev server, or interactive command goes to the user in the footer.
-Never report "passed" from partial output.
+**Once per HEAD**). A non-zero exit, warning/error output, skipped step, or step
+timeout fails the gate; fix the cause and rerun from step 1. Run the whole
+sequence yourself and wait; never background it. Only a watch mode, dev server,
+or interactive command goes to the user in the footer. Never report "passed"
+from partial output.

@@ -65,9 +65,9 @@ agent-cycle install --target . --both        # skills only; contract files are t
 - Run dependency installs (`npm ci`, `cargo fetch`, `pnpm install`, etc.) and
   submodule fetches in the foreground and wait for them; they are finite, not a
   server or watcher. `agent-cycle install` and the gates also run in the
-  foreground, except the Verify gate run (`docs/agents/review.md` →
-  **Background during review**). The gate stamp lives in the worktree's own
-  `<git-dir>`, so one worktree's stamp never satisfies another.
+  foreground; never background them (`docs/agents/review.md`). The gate stamp
+  lives in the worktree's own `<git-dir>`, so one worktree's stamp never
+  satisfies another.
 - Do not run `--with-docs` again: `CLAUDE.md`, `docs/agents/`, and the gate rules
   are tracked, so they already arrived with the branch.
 - Copy env files from the main checkout by hand. Never commit them, and never

@@ -6,29 +6,30 @@ passes. The gate is per stack (`CLAUDE.md` → **Gates**): each stack's rule at
 `.claude/rules/<stack>.md` carries that stack's full check set and its one
 `<GATE_COMMAND>`, a change passes the gate of every stack it touches at zero
 errors and zero warnings, and CI runs each declared stack's gate command. The
-agent runs the script itself and waits for the result; the only background
-exception is the Verify gate run, started before reading the diff and collected
-before the verdict. Only a long-running server or watch process goes to the
-footer for the user. A warning fails the gate; fix its cause rather than raising
-a threshold or allowing the lint. A review that finds no issues does not replace
-the checks, and a green check does not replace the review.
+agent runs the script itself in the foreground and waits for the result (the
+runner prints `reusing passed` when a matching stamp exists). Never background
+it. Only a long-running server or watch process goes to the footer for the
+user. A warning fails the gate; fix its cause rather than raising a threshold or
+allowing the lint. A review that finds no issues does not replace the checks,
+and a green check does not replace the review.
 
 ## Review scope
 
 Start with `git diff --stat`; read only changed files and the ranges those files
 need. Use the Build handoff's verbatim **Acceptance criteria** and **Out of
-scope** as the review contract; fetch the work ticket and spec through the
-adapter only when the handoff lacks them or in the one pass that ticks criteria
-and posts the Approved comment. Read ADRs only for paths in the diff. Do not
+scope** as the review contract; fetch the work ticket through the adapter and
+read the local spec file its `## Parent` names only when the handoff lacks them
+or in the one pass that ticks criteria and posts the Approved comment. Read ADRs
+only for paths in the diff. Do not
 read the whole repository, re-read a file already in context, or re-run a check
 to confirm a finding. One pass, one verdict; use the fixed four-item todo
 checklist in `code-review-and-quality` so every step has a concrete output.
-Keep findings in the handoff while any is open. A passing gate stamp from Build
-is reused in Verify when its HEAD, worktree digest, and steps match; do not
-rerun it. Collect all findings once, fix them in one batch, re-check only the
-fixed findings, and rerun the gate once on the new HEAD. When every finding is
-fixed and the full gate passed, update the pull request's status comment to
-**Approved** in place — `gh pr comment <n> --edit-last`, never a second comment —
+Keep findings in the handoff while any is open. Running `<GATE_COMMAND>` reuses
+a matching Build stamp; do not read the stamp or log yourself. Collect all
+findings once, fix them in one batch, re-check only the fixed findings, and
+rerun the gate once on the new HEAD. When every finding is fixed and the full
+gate passed, update the pull request's status comment to **Approved** in place —
+`gh pr comment <n> --edit-last`, never a second comment —
 with the full-gate checklist showing the gate stamp and every step as plain-text
 `[x]` (never a Markdown task-list checkbox) and its exit code, then ask the user
 for merge approval.
@@ -65,16 +66,17 @@ working tree or changes HEAD, or an unimplemented step is a failure: fix the
 cause and rerun from step 1; never call the gate passed on partial output and
 never hand the turn back while it is unfinished.
 
-**Once per HEAD.** Before running, read the stamp. When its HEAD, worktree
-digest, step list, and exit 0 match the current checkout, reuse it and cite it;
-do not rerun the gate. A changed file, new commit, failed stamp, or changed step
-invalidates it. This is what lets Verify reuse Build's passing gate.
+**Once per HEAD.** Run `<GATE_COMMAND>`; the runner reads its stamp and prints
+`reusing passed` with HEAD and worktree digest when HEAD, worktree digest, step
+list, and exit 0 match the current checkout — cite that line instead of
+rerunning the steps. A changed file, new commit, failed stamp, or changed step
+invalidates it. This is what lets Verify reuse Build's passing gate without
+running or reading the stamp file itself.
 
-**Background during review.** In Verify only, when no matching passing stamp
-exists, start `<GATE_COMMAND>` in the background before reading the diff, read
-the diff while it runs, and collect the result before writing the verdict or
-ending the turn. Never end a reply with the gate still running, and never
-background any other command, watcher, poll loop, or subagent.
+**No background jobs.** Run the gate in the foreground and wait for it. Each
+step has a timeout (default 5 minutes, `timeoutMs` in `gate.config.json` or
+`--step-timeout <seconds>`), so a hung step fails with `timed out` instead of
+blocking. Never background a command, watcher, poll loop, or subagent.
 
 The **Approved** PR comment records the gate command, the stamp HEAD and
 worktree digest, whether it was reused or run, and one plain-text `[x]` row per

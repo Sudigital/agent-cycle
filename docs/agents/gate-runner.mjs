@@ -12,6 +12,7 @@ const WARNING_COUNT = /\b([0-9]+|no)\s+warnings?\b/i;
 const WARNING_OR_ERROR = /(^|[^A-Za-z0-9_])(warning|error)(\s*[:\[]| TS\d+)|^\(!\)/i;
 const STACK_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const MAX_BUFFER = 256 * 1024 * 1024;
+const DEFAULT_TIMEOUT_MS = 5 * 60 * 1000;
 
 function normalizeSteps(steps) {
   if (!Array.isArray(steps) || steps.length === 0) throw new Error("gate needs at least one step");
@@ -21,9 +22,11 @@ function normalizeSteps(steps) {
     const { name, command } = step;
     if (typeof name !== "string" || name.trim() === "") throw new Error(`gate step ${index} has no name`);
     if (typeof command !== "string" || command.trim() === "") throw new Error(`gate step ${name} has no command`);
+    const timeoutMs = step.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    if (!Number.isInteger(timeoutMs) || timeoutMs <= 0) throw new Error(`gate step ${name} has an invalid timeoutMs`);
     if (seen.has(name)) throw new Error(`duplicate gate step: ${name}`);
     seen.add(name);
-    return { name, command };
+    return { name, command, timeoutMs };
   });
 }
 
@@ -96,7 +99,12 @@ function writeStamp(path, stamp) {
 
 function sameSteps(a, b) {
   if (a.length !== b.length) return false;
-  return a.every((step, index) => step.name === b[index].name && step.command === b[index].command);
+  return a.every(
+    (step, index) =>
+      step.name === b[index].name &&
+      step.command === b[index].command &&
+      (step.timeoutMs ?? DEFAULT_TIMEOUT_MS) === (b[index].timeoutMs ?? DEFAULT_TIMEOUT_MS),
+  );
 }
 
 function scanWarnings(text) {
@@ -120,10 +128,24 @@ function runStep(step, cwd, logFile) {
     shell: true,
     encoding: "utf8",
     maxBuffer: MAX_BUFFER,
+    timeout: step.timeoutMs,
+    killSignal: "SIGKILL",
+    detached: true,
     env: { ...process.env, FORCE_COLOR: "0", NO_COLOR: "1" },
   });
+  if (result.error?.code === "ETIMEDOUT" && result.pid) {
+    try {
+      process.kill(-result.pid, "SIGKILL");
+    } catch {
+      // Process group already gone.
+    }
+  }
   const output = `${result.stdout ?? ""}${result.stderr ?? ""}`;
   appendFileSync(logFile, `\n==> ${step.name}: ${step.command}\n${output}`);
+  if (result.error?.code === "ETIMEDOUT") {
+    const seconds = step.timeoutMs % 1000 === 0 ? `${step.timeoutMs / 1000}` : `${(step.timeoutMs / 1000).toFixed(1)}`;
+    return { ok: false, exitCode: 1, reason: `timed out after ${seconds}s`, output };
+  }
   const exitCode = typeof result.status === "number" ? result.status : 1;
   const hits = scanWarnings(output);
   if (exitCode !== 0) return { ok: false, exitCode, reason: "non-zero exit", output };
@@ -196,7 +218,7 @@ export function runGate({ stack = "default", steps, cwd = process.cwd(), reuse =
         .join("\n");
       return fail(`at ${step.name} (${result.reason})`, detail);
     }
-    results.push({ name: step.name, command: step.command, exit: 0 });
+    results.push({ name: step.name, command: step.command, timeoutMs: step.timeoutMs, exit: 0 });
     logger.log(`    ${step.name} — exit 0`);
   }
 
@@ -240,11 +262,17 @@ export function loadGateSteps(config, stack) {
   const value = config[selected];
   if (Array.isArray(value)) return normalizeSteps(value);
   if (!value || typeof value !== "object") throw new Error(`gate stack ${selected} must list steps`);
-  return normalizeSteps(Object.entries(value).map(([name, command]) => ({ name, command })));
+  return normalizeSteps(
+    Object.entries(value).map(([name, entry]) => {
+      if (typeof entry === "string") return { name, command: entry };
+      if (!entry || typeof entry !== "object") throw new Error(`gate step ${name} must be a command string or object`);
+      return { name, command: entry.command, timeoutMs: entry.timeoutMs };
+    }),
+  );
 }
 
 function parseCli(argv) {
-  const options = { stack: null, config: null, cwd: null, reuse: true, steps: [], help: false };
+  const options = { stack: null, config: null, cwd: null, reuse: true, timeoutMs: undefined, steps: [], help: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     const value = () => {
@@ -265,6 +293,11 @@ function parseCli(argv) {
       const at = pair.indexOf("=");
       if (at <= 0 || at === pair.length - 1) throw new Error("--step needs name=command");
       options.steps.push({ name: pair.slice(0, at), command: pair.slice(at + 1) });
+    } else if (arg === "--step-timeout" || arg.startsWith("--step-timeout=")) {
+      const raw = arg === "--step-timeout" ? value() : arg.slice("--step-timeout=".length);
+      const seconds = Number(raw);
+      if (!Number.isFinite(seconds) || seconds <= 0) throw new Error("--step-timeout needs positive seconds");
+      options.timeoutMs = Math.round(seconds * 1000);
     } else throw new Error(`unknown argument: ${arg}`);
   }
   return options;
@@ -277,16 +310,17 @@ function main() {
 
 Usage:
   gate-runner --config gate.config.json --stack <name> [--cwd <dir>] [--no-reuse]
-  gate-runner --stack <name> --step <name>=<command> [--step <name>=<command>]... [--cwd <dir>]
+  gate-runner --stack <name> --step <name>=<command> [--step <name>=<command>]... [--step-timeout 120] [--cwd <dir>]
 
-Runs the stack's steps in order, fails on the first non-zero exit or warning/error
-line, and writes a passed stamp under the git directory keyed by HEAD and worktree.
-A passed stamp with the same HEAD, worktree, and steps is reused without rerunning.
+Runs the stack's steps in order, fails on the first non-zero exit, warning/error
+line, or step timeout (default 300s; set timeoutMs on a config step object), and
+writes a passed stamp under the git directory keyed by HEAD and worktree. A passed
+stamp with the same HEAD, worktree, and steps is reused without rerunning.
 `);
     return;
   }
   const cwd = resolve(options.cwd ?? process.cwd());
-  let steps = options.steps;
+  let steps = options.steps.map((step) => ({ ...step, timeoutMs: options.timeoutMs }));
   if (steps.length === 0) {
     const configFile = resolve(cwd, options.config ?? "gate.config.json");
     if (!existsSync(configFile)) throw new Error(`gate config not found: ${configFile} (pass --config or --step)`);
@@ -297,6 +331,9 @@ A passed stamp with the same HEAD, worktree, and steps is reused without rerunni
       throw new Error(`cannot parse ${configFile}: ${error.message}`);
     }
     steps = loadGateSteps(config, options.stack);
+  }
+  if (options.timeoutMs !== undefined) {
+    steps = steps.map((step) => ({ ...step, timeoutMs: options.timeoutMs }));
   }
   const result = runGate({ stack: options.stack ?? "default", steps, cwd, reuse: options.reuse });
   process.exitCode = result.exitCode;

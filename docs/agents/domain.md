@@ -13,6 +13,7 @@ Use one glossary at the repository root and a numbered ADR log.
 ├── GLOSSARY.md          ← ubiquitous language
 ├── docs/
 │   ├── adr/             ← architecture decisions, numbered
+│   ├── planning/        ← wayfinder maps/decisions and to-spec specs
 │   └── agents/          ← this interface, plus the consumer's overlay
 └── <source trees>/
 ```
@@ -36,8 +37,9 @@ Keep the paper trail small enough to load in one pass:
 - `GLOSSARY.md`: one entry per term, one or two sentences each. Vocabulary only;
   no spec, no implementation notes.
 - ADRs: at most 40 lines. If the decision needs more, it is not settled yet.
-- Specs (`skill://to-spec`): long enough to record the settled user stories and
-  decisions, one paragraph per section. Work tickets stay under ~20 blocks / 4 KB
+- Specs (`skill://to-spec`): local `docs/planning/<effort-slug>/spec.md`, long
+  enough to record the settled user stories and decisions, one paragraph per
+  section (`docs/agents/planning.md`). Work tickets stay under ~20 blocks / 4 KB
   as `docs/agents/tracker.md` defines.
 
 ## Decisions live in docs/adr/
