@@ -5,6 +5,30 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.16.0] - 2027-01-02
+
+### Added
+
+- **Internal planning docs.** Wayfinder maps/decisions and `to-spec` specs now
+  live under `docs/planning/<effort-slug>/` (`MAP.md`, `NNNN-<slug>.md`,
+  `spec.md`); `docs/agents/planning.md` defines the format. Only `to-tickets`
+  publishes work tickets to the tracker (`CLAUDE.md`, tracker docs, Notion
+  adapter, and skills updated).
+- **Per-step gate timeouts.** `docs/agents/gate-runner.mjs` accepts `timeoutMs`
+  per step in `gate.config.json` or `--step-timeout <seconds>` (default 300s),
+  kills the step process group on timeout, fails with `timed out after Xs`, and
+  records a failed stamp.
+
+### Changed
+
+- **Foreground-only gates.** Removed the Verify background-gate exception
+  across `CLAUDE.md`, `docs/agents/`, and skills; the gate runs in the
+  foreground and reports stamp reuse (`reusing passed`) itself.
+- **Leaner agent context.** Compacted `CLAUDE.md`, `docs/agents/prompt.md`,
+  and `skills/code-review-and-quality/SKILL.md`, removed duplicated review
+  instructions, and added token discipline (range reads, bounded output, no
+  log/stamp dumps).
+
 ## [0.15.2] - 2026-12-31
 
 ### Changed
@@ -535,6 +559,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   template.
 
 [0.1.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.1.0
+[0.16.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.16.0
 [0.15.2]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.15.2
 [0.15.1]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.15.1
 [0.15.0]: https://github.com/Sudigital/agent-cycle/releases/tag/v0.15.0
